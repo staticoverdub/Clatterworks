@@ -3,3 +3,8 @@ dist/
 test-results/
 playwright-report/
 .DS_Store
+
+# Raw songs from Suno (the processed, looped versions live in public/audio/music)
+audio/music/*.mp3
+audio/music/*.wav
+audio/seams/

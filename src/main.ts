@@ -11,8 +11,10 @@ import { PPM, STAGE_H, STAGE_W, View, artForPart, loadLevelArt, partBoundsPx, sy
 import { overlapping } from './sim/placement.ts';
 import { BENCH_LEVEL, LEVELS, assemble, placedPart, type LevelDef, type Placement } from './game/levels.ts';
 import * as progress from './game/progress.ts';
-import { buildTitleHamster, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
+import { SET_NAMES, buildTitleHamster, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
 import { plankArt } from './art/parts.ts';
+import { sound, type SoundMode } from './audio/sound.ts';
+import { GameSounds } from './audio/game-sounds.ts';
 import './style.css';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -47,7 +49,9 @@ let selected: string | null = null;
 let shownEvents = 0;
 let blocked: string | null = null;
 let winTimer = 0;
+let finishedSet = false; // this win completed a whole level set (first time)
 view.bind(sim);
+const sfx = new GameSounds();
 
 const goBtn = $('go') as HTMLButtonElement;
 const resetBtn = $('reset') as HTMLButtonElement;
@@ -63,6 +67,9 @@ const win = $('win');
 type Screen = 'players' | 'levels' | 'play';
 function show(screen: Screen) {
   for (const s of ['players', 'levels', 'play'] as const) $(`screen-${s}`).hidden = s !== screen;
+  document.body.classList.toggle('on-play', screen === 'play');
+  sound.setTrack(screen === 'players' ? 'title' : screen === 'levels' ? 'levels' : `set:${def.set}`);
+  if (screen !== 'play') sfx.stop();
   if (screen === 'play') app.ticker.start();
   else app.ticker.stop();
   if (screen === 'players') {
@@ -173,6 +180,8 @@ function setRunning(on: boolean) {
   if (on) selected = null;
   clearTimeout(winTimer);
   win.hidden = true;
+  sfx.stop();
+  if (on) sound.play('go');
   rebuild();
   goBtn.textContent = on ? '■ Stop' : '▶ Go';
   goBtn.classList.toggle('stop', on);
@@ -228,9 +237,13 @@ function showWin() {
   const i = LEVELS.findIndex((l) => l.id === def.id);
   const n = placedMeta.size;
   const next = LEVELS[i + 1];
-  $('win-note').textContent = next
-    ? `Solved with ${n} ${n === 1 ? 'part' : 'parts'} from the box.`
-    : 'That was the last puzzle for now. More are on the way!';
+  $('win-note').textContent = finishedSet
+    ? `You finished every puzzle in ${SET_NAMES[def.set] ?? 'this set'}! 🎉`
+    : next
+      ? `Solved with ${n} ${n === 1 ? 'part' : 'parts'} from the box.`
+      : 'That was the last puzzle for now. More are on the way!';
+  if (finishedSet) sound.playOnce('finale');
+  finishedSet = false;
   ($('win-next') as HTMLButtonElement).hidden = !next;
   win.hidden = false;
   ($(next ? 'win-next' : 'win-levels') as HTMLButtonElement).focus();
@@ -320,6 +333,7 @@ function placeFromTray(slot: number) {
     return;
   }
   selected = d.id;
+  sound.play('drop');
   afterEdit();
 }
 
@@ -382,6 +396,7 @@ app.canvas.addEventListener('pointerdown', (e) => {
   if (!id) return;
   const d = level.parts.find((q) => q.id === id)!;
   drag = { id, pointerId: e.pointerId, startX: p.x, startY: p.y, origX: d.x, origY: d.y, moved: false, validX: d.x, validY: d.y, fromTray: false, lift: 0, cx: 0, cy: 0 };
+  sound.play('pickup', 0.8);
 });
 
 window.addEventListener('pointermove', (e) => {
@@ -395,6 +410,7 @@ window.addEventListener('pointermove', (e) => {
     const { cx, cy } = centreOffset(d);
     drag = { id: d.id, pointerId: e.pointerId, startX: 0, startY: 0, origX: 0, origY: 0, moved: true, validX: null, validY: null, fromTray: true, lift: type === 'touch' ? 70 : 0, cx, cy };
     selected = d.id;
+    sound.play('pickup');
     renderTray();
   }
   if (!drag || e.pointerId !== drag.pointerId) return;
@@ -448,10 +464,12 @@ const endDrag = (e: PointerEvent) => {
     // Dropped on the box, or never found a free spot: back in the box.
     removePart(d.id);
     if (blocked) bump(tray);
+    else sound.play('return');
   } else if (blocked) {
     d.x = drag.validX!;
     d.y = drag.validY!;
-  }
+    sound.play('nope');
+  } else if (drag.moved) sound.play('drop');
   view.ghost = null;
   blocked = null;
   const moved = drag.moved;
@@ -477,6 +495,7 @@ function rotateSelected(dir: number) {
     bump(tools);
     return;
   }
+  sound.play('rotate', 1, { rate: dir > 0 ? 1.05 : 0.95 });
   afterEdit();
 }
 
@@ -497,11 +516,13 @@ function nudgeSelected(dx: number, dy: number) {
 function returnSelected() {
   if (!selected || !placedMeta.has(selected)) return;
   removePart(selected);
+  sound.play('return');
   afterEdit();
 }
 
 /** A little shake when something isn't allowed. */
 function bump(el: HTMLElement) {
+  sound.play('nope');
   el.classList.remove('bump');
   void el.offsetWidth;
   el.classList.add('bump');
@@ -589,13 +610,23 @@ app.ticker.add((t) => {
     // keep the celebration and swinging bits moving for a while
     if (sim.tick - sim.successTick < 240) sim.step();
   }
+  if (running) {
+    sfx.hits(sim);
+    sfx.frame(sim);
+  }
   while (shownEvents < sim.events.length) {
     const ev = sim.events[shownEvents++];
+    if (running) sfx.event(ev.text, sim);
     const li = document.createElement('li');
     li.textContent = `${EMOJI[ev.text] ?? '•'} ${ev.text}`;
     feed.prepend(li);
     if (ev.text === 'Goal reached!') {
-      if (!BENCH) progress.markSolved(def.id, placedMeta.size);
+      if (!BENCH) {
+        const setDone = () => LEVELS.filter((l) => l.set === def.set).every((l) => progress.current()?.solved[l.id]);
+        const before = setDone();
+        progress.markSolved(def.id, placedMeta.size);
+        finishedSet = !before && setDone();
+      }
       if (BENCH || view.debug) hashEl.textContent = `solved at ${(ev.tick / 60).toFixed(2)} s · state ${sim.stateHash()}`;
       winTimer = window.setTimeout(showWin, 1400);
     }
@@ -616,6 +647,7 @@ function clamp(v: number, lo: number, hi: number) {
     return level;
   },
   run: () => setRunning(true),
+  sound,
   stop: () => setRunning(false),
   /** Where a part's middle is on screen, in client pixels. */
   partScreen(id: string) {
@@ -633,6 +665,34 @@ function clamp(v: number, lo: number, hi: number) {
     return { x: r.left + view.root.x + x * CELL * PPM * s, y: r.top + view.root.y + sy(y * CELL) * s };
   },
 };
+
+// ---------- sound ----------
+
+// Browsers only allow audio after a tap or key press.
+const unlock = () => sound.unlock();
+window.addEventListener('pointerdown', unlock, { capture: true });
+window.addEventListener('keydown', unlock, { capture: true });
+const ICON: Record<SoundMode, [string, string]> = {
+  all: ['🔊', 'Sound on (tap for music off)'],
+  sfx: ['🔉', 'Music off (tap for all sound off)'],
+  off: ['🔇', 'Sound off (tap to turn it on)'],
+};
+for (const id of ['sound', 'sound-menu']) {
+  const b = $(id) as HTMLButtonElement;
+  b.onclick = () => sound.cycleMode();
+  sound.onMode((m) => {
+    b.textContent = ICON[m][0];
+    b.title = b.ariaLabel = ICON[m][1];
+  });
+}
+// A soft click for menu buttons (game buttons have their own sounds).
+const OWN_SOUND = new Set(['go', 'rotL', 'rotR', 'remove', 'sound', 'sound-menu']);
+document.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest('button');
+  if (b && !OWN_SOUND.has(b.id) && !b.classList.contains('slot') && b.id !== 'reset') sound.play('tap');
+  if (b?.id === 'reset') sound.play(resetArmed ? 'tap' : 'return');
+});
+$('title-hamster').addEventListener('click', () => sound.play('squeak', 1, { rate: 0.9 + Math.random() * 0.25 }));
 
 $('loading').remove();
 await route();

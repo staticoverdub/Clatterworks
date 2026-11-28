@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Clatterworks sounds</title>
+<style>body{font:16px/1.4 system-ui,sans-serif;background:#F3E3C3;color:#2b2420;max-width:820px;margin:30px auto;padding:0 20px}
+h1{margin:0 0 4px}h2{margin:26px 0 8px}table{border-collapse:collapse;width:100%}td{padding:8px 10px;border-bottom:2px solid #e2cfa6;vertical-align:middle}
+td:first-child{font-weight:700;width:170px}audio{height:34px}.note{opacity:.7}</style>
+<h1>Clatterworks sounds</h1><p class="note">Every effect in the game, after trimming and levelling. Refresh after changes. Made with ElevenLabs sound effects (raw takes in <code>audio/sfx-raw/</code>, processed by <code>tools/process-sfx.mjs</code>).</p>
+<h2>Machine</h2><table>
+<tr><td>impact-heavy</td><td>Bowling ball or weight landing</td><td><audio controls preload="none" src="../public/audio/sfx/impact-heavy.mp3"></audio></td></tr>
+<tr><td>crate</td><td>Wooden crate clunk</td><td><audio controls preload="none" src="../public/audio/sfx/crate.mp3"></audio></td></tr>
+<tr><td>boing</td><td>Rubber ball bounce</td><td><audio controls preload="none" src="../public/audio/sfx/boing.mp3"></audio></td></tr>
+<tr><td>marble</td><td>Marble click</td><td><audio controls preload="none" src="../public/audio/sfx/marble.mp3"></audio></td></tr>
+<tr><td>impact-wood-light</td><td>Light knock on a plank (layered under heavy hits)</td><td><audio controls preload="none" src="../public/audio/sfx/impact-wood-light.mp3"></audio></td></tr>
+<tr><td>metal</td><td>Hitting the hamster wheel, gears or pulley</td><td><audio controls preload="none" src="../public/audio/sfx/metal.mp3"></audio></td></tr>
+<tr><td>bowl</td><td>Something lands in the snack bowl</td><td><audio controls preload="none" src="../public/audio/sfx/bowl.mp3"></audio></td></tr>
+<tr><td>squeak</td><td>Hamster wakes up</td><td><audio controls preload="none" src="../public/audio/sfx/squeak.mp3"></audio></td></tr>
+<tr><td>wheel-loop</td><td>Hamster running (loops, volume follows wheel speed)</td><td><audio controls preload="none" loop src="../public/audio/sfx/wheel-loop.mp3"></audio></td></tr>
+<tr><td>conveyor-loop</td><td>Conveyor running (loops, volume follows belt speed)</td><td><audio controls preload="none" loop src="../public/audio/sfx/conveyor-loop.mp3"></audio></td></tr>
+<tr><td>button</td><td>Button pressed</td><td><audio controls preload="none" src="../public/audio/sfx/button.mp3"></audio></td></tr>
+<tr><td>snip</td><td>Scissors cut the rope</td><td><audio controls preload="none" src="../public/audio/sfx/snip.mp3"></audio></td></tr>
+<tr><td>pulley</td><td>Rope running over a pulley</td><td><audio controls preload="none" src="../public/audio/sfx/pulley.mp3"></audio></td></tr>
+<tr><td>win</td><td>Goal reached</td><td><audio controls preload="none" src="../public/audio/sfx/win.mp3"></audio></td></tr>
+</table>
+<h2>Building</h2><table>
+<tr><td>pickup</td><td>Pick a part up</td><td><audio controls preload="none" src="../public/audio/sfx/pickup.mp3"></audio></td></tr>
+<tr><td>drop</td><td>Put a part down</td><td><audio controls preload="none" src="../public/audio/sfx/drop.mp3"></audio></td></tr>
+<tr><td>return</td><td>Part goes back in the box</td><td><audio controls preload="none" src="../public/audio/sfx/return.mp3"></audio></td></tr>
+<tr><td>nope</td><td>Not allowed (overlap, no room)</td><td><audio controls preload="none" src="../public/audio/sfx/nope.mp3"></audio></td></tr>
+<tr><td>rotate</td><td>Tilt a plank</td><td><audio controls preload="none" src="../public/audio/sfx/rotate.mp3"></audio></td></tr>
+<tr><td>go</td><td>Press Go</td><td><audio controls preload="none" src="../public/audio/sfx/go.mp3"></audio></td></tr>
+<tr><td>tap</td><td>Menu buttons</td><td><audio controls preload="none" src="../public/audio/sfx/tap.mp3"></audio></td></tr>
+</table><h2>Music</h2><p class="note">Processed songs, levelled to the same loudness. In the game each one plays from the start, then loops between the two times shown, forever, without a gap.</p><table><tr><td>Title theme (player picker)<br><span class="note">loops 3.5–83.2 s</span></td><td><audio controls preload="none" src="../public/audio/music/title.mp3"></audio><br><span class="note">The loop join: 4 s before the loop end, then the jump back. Listen for a hiccup at the 4-second mark.</span><br><audio controls preload="none" src="seams/title.mp3"></audio></td></tr>
+<tr><td>Level select<br><span class="note">loops 12.0–85.8 s</span></td><td><audio controls preload="none" src="../public/audio/music/levels.mp3"></audio><br><span class="note">The loop join: 4 s before the loop end, then the jump back. Listen for a hiccup at the 4-second mark.</span><br><audio controls preload="none" src="seams/levels.mp3"></audio></td></tr>
+<tr><td>Set 1 · The Workshop<br><span class="note">loops 49.4–111.4 s</span></td><td><audio controls preload="none" src="../public/audio/music/set-workshop.mp3"></audio><br><span class="note">The loop join: 4 s before the loop end, then the jump back. Listen for a hiccup at the 4-second mark.</span><br><audio controls preload="none" src="seams/set-workshop.mp3"></audio></td></tr>
+<tr><td>Set 2 · Hamster House<br><span class="note">loops 22.9–90.4 s</span></td><td><audio controls preload="none" src="../public/audio/music/set-hamster.mp3"></audio><br><span class="note">The loop join: 4 s before the loop end, then the jump back. Listen for a hiccup at the 4-second mark.</span><br><audio controls preload="none" src="seams/set-hamster.mp3"></audio></td></tr>
+<tr><td>Set 3 · Up and Away<br><span class="note">loops 11.2–71.2 s</span></td><td><audio controls preload="none" src="../public/audio/music/set-pulleys.mp3"></audio><br><span class="note">The loop join: 4 s before the loop end, then the jump back. Listen for a hiccup at the 4-second mark.</span><br><audio controls preload="none" src="seams/set-pulleys.mp3"></audio></td></tr>
+<tr><td>Free play / sandbox<br><span class="note">loops 11.1–158.5 s</span></td><td><audio controls preload="none" src="../public/audio/music/sandbox.mp3"></audio><br><span class="note">The loop join: 4 s before the loop end, then the jump back. Listen for a hiccup at the 4-second mark.</span><br><audio controls preload="none" src="seams/sandbox.mp3"></audio></td></tr>
+<tr><td>Finale (plays once)<br><span class="note"></span></td><td><audio controls preload="none" src="../public/audio/music/finale.mp3"></audio></td></tr></table>

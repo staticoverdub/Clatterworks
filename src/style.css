@@ -241,3 +241,9 @@ body.running .tray { opacity: .5; }
 @media (prefers-reduced-motion: reduce) {
   .win-card, .title-hamster .wheel { animation: none; }
 }
+
+/* ---------- sound button ---------- */
+.sound { font-size: 28px; padding: 0; }
+.sound.floating { position: fixed; top: 14px; right: 16px; z-index: 20; }
+body.on-play .sound.floating { display: none; }
+.title-hamster { cursor: pointer; }

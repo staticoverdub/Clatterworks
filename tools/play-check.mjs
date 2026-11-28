@@ -63,6 +63,9 @@ if (p0) {
 await page.tap('#go');
 await page.waitForSelector('#win:not([hidden])', { timeout: 15000 }).catch(() => {});
 check(await page.isVisible('#win'), 'win card shows after Go');
+const heard = await page.evaluate(() => window.__cw.sound.log.slice());
+console.log('  sounds:', heard.join(' '));
+for (const s of ['tap', 'pickup', 'go', 'impact-heavy', 'win']) check(heard.includes(s), `heard "${s}"`);
 await page.screenshot({ path: `${out}/4-win.png` });
 
 // Next level, then drag a part out and back into the box.
@@ -92,6 +95,17 @@ await page.goto('http://localhost:5173/#/play/wake-up');
 await page.waitForSelector('#screen-play:not([hidden])');
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${out}/6-hamster-level.png` });
+// Solve it by keyboard (tap the box, nudge into place) and listen for the hamster.
+await page.locator('.slot').first().tap();
+const bowlAt = await page.evaluate(() => window.__cw.level.parts.find((p) => p.id === 'bowl'));
+await page.evaluate(({ x, y }) => { const b = window.__cw.level.parts.find((p) => p.id === 'bowl'); b.x = x; b.y = y; }, { x: 20, y: 0 });
+void bowlAt;
+await page.evaluate(() => window.__cw.stop());
+await page.tap('#go');
+await page.waitForSelector('#win:not([hidden])', { timeout: 15000 }).catch(() => {});
+const heard3 = await page.evaluate(() => window.__cw.sound.log.slice());
+for (const s of ['bowl', 'squeak', 'crate', 'win', 'music:set:hamster', 'music:finale']) check(heard3.includes(s), `level 3: heard "${s}"`);
+check(await page.isVisible('#win'), 'level 3 solved');
 
 check(errors.length === 0, `no page errors ${errors.join(' | ')}`);
 await browser.close();

@@ -1,0 +1,43 @@
+{
+  "title": {
+    "file": "title.mp3",
+    "loopStart": 3.52943,
+    "loopEnd": 83.21027,
+    "gain": 1
+  },
+  "levels": {
+    "file": "levels.mp3",
+    "loopStart": 11.9815,
+    "loopEnd": 85.8295,
+    "gain": 1
+  },
+  "set:workshop": {
+    "file": "set-workshop.mp3",
+    "loopStart": 49.41206,
+    "loopEnd": 111.36925,
+    "gain": 1
+  },
+  "set:hamster": {
+    "file": "set-hamster.mp3",
+    "loopStart": 22.94132,
+    "loopEnd": 90.43531,
+    "gain": 1
+  },
+  "set:pulleys": {
+    "file": "set-pulleys.mp3",
+    "loopStart": 11.23846,
+    "loopEnd": 71.23519,
+    "gain": 1
+  },
+  "sandbox": {
+    "file": "sandbox.mp3",
+    "loopStart": 11.14558,
+    "loopEnd": 158.48195,
+    "gain": 1
+  },
+  "finale": {
+    "file": "finale.mp3",
+    "gain": 1,
+    "once": true
+  }
+}

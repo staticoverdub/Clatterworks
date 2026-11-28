@@ -1,0 +1,105 @@
+// What the machine sounds like: turns physics hits, events and moving parts into sounds.
+
+import type { PartDef } from '../sim/level.ts';
+import type { Sim } from '../sim/sim.ts';
+import { sound, type LoopHandle, type Sfx } from './sound.ts';
+
+const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook']);
+
+/** The sound a loose thing makes when it hits something. */
+function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
+  switch (d.type) {
+    case 'ball':
+      return d.kind === 'rubber' ? { sfx: 'boing', heavy: 0.3 } : d.kind === 'bowling' ? { sfx: 'impact-heavy', heavy: 1 } : { sfx: 'marble', heavy: 0.1 };
+    case 'crate':
+      return { sfx: 'crate', heavy: 0.5 };
+    case 'weight':
+      return { sfx: 'impact-heavy', heavy: 1 };
+    default:
+      return null;
+  }
+}
+
+export class GameSounds {
+  private lastPair = new Map<string, number>();
+  private recent: number[] = [];
+  private wheels = new Map<string, LoopHandle>();
+  private belts = new Map<string, LoopHandle>();
+  private pulleyLen = new Map<string, number>();
+  private pulleyQuiet = new Map<string, number>();
+
+  /** Impacts → clunks, boings and clicks, louder for faster hits. */
+  hits(sim: Sim) {
+    const now = performance.now();
+    this.recent = this.recent.filter((t) => now - t < 100);
+    for (const h of sim.drainHits()) {
+      const A = sim.parts.get(h.a)?.def, B = sim.parts.get(h.b)?.def;
+      const va = A && voiceOf(A), vb = B && voiceOf(B);
+      const v = va ?? vb;
+      if (!v) continue;
+      const other = va ? B : A;
+      const key = h.a < h.b ? `${h.a}|${h.b}` : `${h.b}|${h.a}`;
+      // The same two things rattling against each other: at most one sound per 90 ms.
+      if (now - (this.lastPair.get(key) ?? -1e9) < 90 || this.recent.length >= 6) continue;
+      this.lastPair.set(key, now);
+      this.recent.push(now);
+      const loud = Math.pow(Math.min(1, (h.speed - 0.4) / 6), 0.7);
+      const pan = (h.x / 16) * 1.2 - 0.6;
+      const rate = (0.94 + Math.random() * 0.12) * (1 - 0.06 * v.heavy * loud);
+      if (other && other.type === 'bowl') continue; // the bowl has its own plink (event)
+      sound.play(v.sfx, loud, { rate, pan });
+      if (other && METAL.has(other.type)) sound.play('metal', loud * 0.8, { rate, pan });
+      else if (v.sfx !== 'boing' && v.sfx !== 'marble' && (!other || other.type === 'plank')) {
+        sound.play('impact-wood-light', loud * 0.5, { rate: rate * 1.05, pan });
+      }
+    }
+  }
+
+  /** Something happened in the machine. */
+  event(text: string, sim: Sim) {
+    if (text.startsWith('Something landed in the bowl')) sound.play('bowl', 1, { rate: 0.97 + Math.random() * 0.06 });
+    else if (text.startsWith('Hamster woke')) {
+      sound.play('squeak');
+      for (const rt of sim.parts.values()) {
+        if (rt.def.type === 'hamster' && rt.awake && !this.wheels.has(rt.def.id)) this.wheels.set(rt.def.id, sound.loop('wheel-loop'));
+      }
+    } else if (text.startsWith('Button pressed')) sound.play('button');
+    else if (text.startsWith('Snip')) sound.play('snip');
+    else if (text.startsWith('Goal reached')) sound.play('win');
+  }
+
+  /** Every frame while running: engines hum with their speed, pulleys creak when they move. */
+  frame(sim: Sim) {
+    for (const rt of sim.parts.values()) {
+      const d = rt.def;
+      if (d.type === 'hamster' && rt.awake) {
+        const w = Math.abs(sim.omega(d.id));
+        this.wheels.get(d.id)?.setVolume(Math.min(1, w / 6));
+      } else if (d.type === 'conveyor') {
+        const v = Math.abs(rt.beltSpeed ?? 0);
+        if (v > 0.05 && !this.belts.has(d.id)) this.belts.set(d.id, sound.loop('conveyor-loop'));
+        this.belts.get(d.id)?.setVolume(Math.min(1, v / 1.8));
+      }
+    }
+    const now = performance.now();
+    for (const p of sim.pulleyViews()) {
+      const len = Math.hypot(p.ga[0] - p.a[0], p.ga[1] - p.a[1]);
+      const prev = this.pulleyLen.get(p.pulley) ?? len;
+      this.pulleyLen.set(p.pulley, len);
+      // Rope moving more than ~1 cm per frame: creak, at most every 0.6 s.
+      if (Math.abs(len - prev) > 0.01 && now - (this.pulleyQuiet.get(p.pulley) ?? 0) > 600) {
+        this.pulleyQuiet.set(p.pulley, now);
+        sound.play('pulley', Math.min(1, Math.abs(len - prev) * 20), { rate: 0.95 + Math.random() * 0.1 });
+      }
+    }
+  }
+
+  /** Machine stopped: silence the engines and forget the moving state. */
+  stop() {
+    for (const l of [...this.wheels.values(), ...this.belts.values()]) l.stop();
+    this.wheels.clear();
+    this.belts.clear();
+    this.pulleyLen.clear();
+    this.lastPair.clear();
+  }
+}

@@ -55,6 +55,8 @@ export interface RopeView {
 }
 
 export interface BodyPose { x: number; y: number; a: number }
+/** Something bumped into something: for sounds only, never fed back into the physics. */
+export interface Hit { a: string; b: string; speed: number; x: number; y: number }
 export type SimEvent = { tick: number; text: string };
 
 interface PulleyRt {
@@ -95,6 +97,8 @@ export class Sim {
   private loose: string[] = []; // free-moving objects that can trigger things
   private dynamics: Id[] = []; // every dynamic body, in build order
   private groups = new Map<string, number>();
+  /** Impacts since the renderer last drained them (capped, so headless runs don't grow it). */
+  private hits: Hit[] = [];
 
   constructor(b2: B2, level: Level) {
     this.b2 = b2;
@@ -106,6 +110,7 @@ export class Sim {
     // other, even a bowling ball landing on a light crate (tested in tools/physics-tests.mjs).
     wd.contactHertz = 240;
     wd.contactSpeed = 10;
+    wd.hitEventThreshold = 0.5; // m/s: slower touches are silent
     this.world = b2.b2CreateWorld(wd);
     wd.delete();
     this.assignGroups();
@@ -169,6 +174,7 @@ export class Sim {
       if (m.density !== undefined) sd.density = m.density;
       if (m.group) sd.filter.groupIndex = m.group;
       if (m.ghost) sd.filter.setMaskBits64('0');
+      sd.enableHitEvents = true;
       if (p.k === 'circle') {
         const c = new b2.b2Circle();
         c.center.Set(p.x, p.y);
@@ -405,7 +411,8 @@ export class Sim {
     return rt?.body ? this.poseOf(rt.body) : null;
   }
 
-  private omega(id: string): number {
+  /** How fast a part's spinning bit turns, rad/s (0 if it has none). */
+  omega(id: string): number {
     const rt = this.parts.get(id);
     return rt?.rotor ? this.b2.b2Body_GetAngularVelocity(rt.rotor) : 0;
   }
@@ -442,9 +449,32 @@ export class Sim {
       // Pulley tension goes in before each step so the contact solver sees it too.
       this.solvePulleys(h);
       this.b2.b2World_Step(this.world, h, SUBSTEPS);
+      this.collectHits();
     }
     this.postStep();
     this.tick++;
+  }
+
+  private collectHits() {
+    const b2 = this.b2;
+    const ev = b2.b2World_GetContactEvents(this.world);
+    for (let i = 0; i < ev.hitCount; i++) {
+      const h = ev.GetHitEvent(i);
+      const a = this.ownerOf(b2.b2Shape_GetBody(h.shapeIdA));
+      const b = this.ownerOf(b2.b2Shape_GetBody(h.shapeIdB));
+      const p = h.point;
+      this.hits.push({ a, b, speed: h.approachSpeed, x: p.x, y: p.y });
+      h.delete?.();
+    }
+    ev.delete?.();
+    if (this.hits.length > 64) this.hits.splice(0, this.hits.length - 64);
+  }
+
+  /** Impacts since last call (for sound). */
+  drainHits(): Hit[] {
+    const out = this.hits;
+    this.hits = [];
+    return out;
   }
 
   private preStep() {
