@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <title>Clatterworks · art vs physics check</title>
+  <style>
+    body { font: 14px system-ui; margin: 20px; background: #fffbf2; color: #2b2420; }
+    .row { display: inline-flex; flex-direction: column; gap: 4px; margin: 0 16px 16px 0; vertical-align: top; }
+    .row span { opacity: .7; font-size: 12px; }
+    canvas { background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 8px 8px; border: 1px solid #ccc; image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+  <h1>Art vs physics</h1>
+  <p>Grey: drawing. <b style="color:#e62828">Red</b>: ink outside the solid shape (would look solid but isn't). <b style="color:#2a5ae6">Blue</b>: solid shape left undrawn (invisible wall).</p>
+  <div id="report"></div>
+  <script type="module" src="/src/art/check.ts"></script>
+</body>
+</html>

@@ -1,13 +1,16 @@
-// Runs the determinism scene several times in Node and prints the hashes.
-// Usage: node --experimental-strip-types tools/determinism-node.mjs
+// Runs the test bench several times in Node (fresh wasm each time) and compares state hashes.
+// Usage: node --experimental-strip-types --no-warnings tools/determinism-node.mjs
 import Box2DFactory from 'box2d3-wasm/compat';
-import { runDeterminismScene } from '../src/sim/determinism-scene.ts';
+import { Sim } from '../src/sim/sim.ts';
+import { TEST_BENCH } from '../src/sim/level.ts';
 
 const results = [];
-for (let i = 0; i < 5; i++) {
-  // Fresh wasm instance each time, as a browser page reload would be.
+for (let i = 0; i < 3; i++) {
   const b2 = await Box2DFactory();
-  results.push(runDeterminismScene(b2).hash);
+  const sim = new Sim(b2, JSON.parse(JSON.stringify(TEST_BENCH)));
+  for (let t = 0; t < 12 * 60; t++) sim.step();
+  results.push(`${sim.stateHash()}@${sim.successTick}`);
 }
-console.log('hashes:', results.join(' '));
+console.log('node:', results.join(' '));
 console.log(new Set(results).size === 1 ? 'DETERMINISTIC ✓' : 'MISMATCH ✗');
+process.exit(new Set(results).size === 1 ? 0 : 1);

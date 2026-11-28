@@ -1,0 +1,556 @@
+// Clatterworks part art, as SVG strings.
+//
+// How every drawing is built:
+//   1. INK: the part's exact collision shapes (from geometry.ts) filled in ink. This is the
+//      outline, so the outer edge of the ink IS the collision boundary, by construction.
+//   2. BODY: the same shapes shrunk by the outline width, filled with the part's colour.
+//   3. DETAIL: hand-drawn shading, grain, bolts, faces… always inside the body.
+// tools/art-check.mjs rasterises each drawing and verifies the silhouette against the physics.
+//
+// Units: 1 SVG unit = 1 px at 96 px per metre, y down, origin = the part's physics origin.
+
+import {
+  BALLS, BOWL, BUTTON, CONVEYOR, CRATE, GEAR, HAMSTER, HOOK, PLANK, PULLEY, WEIGHT,
+  bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
+  hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape,
+  type BallKind, type Prim,
+} from '../sim/geometry.ts';
+
+export const PPM = 96;
+const m = (v: number) => +(v * PPM).toFixed(3);
+
+export const PAL = {
+  ink: '#2B2420',
+  paper: '#FFF4E0',
+  cream: '#FFFBF2',
+  tomato: '#E8553D', tomatoDk: '#B83A28', tomatoLt: '#FF8A6E',
+  mustard: '#F2B33D', mustardDk: '#C98A1C', mustardLt: '#FFD77A',
+  teal: '#5B8C85', tealDk: '#3F6B65', tealLt: '#8DBDB5',
+  wood: '#D9A25B', woodDk: '#A8743A', woodLt: '#EBC283',
+  sky: '#8EC5D6', skyDk: '#5E9DB3', skyLt: '#CFE8F0',
+  iron: '#55606E', ironDk: '#3B4450', ironLt: '#7E8A99',
+  steel: '#9AA0A8', steelDk: '#6B7077', steelLt: '#C9CDD2',
+  navy: '#2F3A5C', navyDk: '#1E2640', navyLt: '#56669A',
+  ginger: '#E9A15A', gingerDk: '#C27A35', pink: '#F7C7B5', pinkDk: '#E39A86',
+  rubber: '#4A4440', rubberLt: '#635B55',
+};
+
+export interface Art {
+  svg: string; // full <svg> document
+  box: { x: number; y: number; w: number; h: number }; // viewBox in px
+}
+
+// ---------- low-level helpers ----------
+
+type Px = { k: 'circle'; x: number; y: number; r: number }
+  | { k: 'rbox'; x: number; y: number; hw: number; hh: number; r: number; deg: number }
+  | { k: 'capsule'; x1: number; y1: number; x2: number; y2: number; r: number };
+
+/** Physics prim (metres, y up) → drawing prim (px, y down). */
+function px(p: Prim): Px {
+  if (p.k === 'circle') return { k: 'circle', x: m(p.x), y: -m(p.y), r: m(p.r) };
+  if (p.k === 'capsule') return { k: 'capsule', x1: m(p.x1), y1: -m(p.y1), x2: m(p.x2), y2: -m(p.y2), r: m(p.r) };
+  const deg = p.q ? -(Math.atan2(p.q[1], p.q[0]) * 180) / Math.PI : 0; // drawing only
+  return { k: 'rbox', x: m(p.x), y: -m(p.y), hw: m(p.hw), hh: m(p.hh), r: m(p.r), deg };
+}
+
+/** Shrink a prim by w on every side (for the coloured body inside the ink outline). */
+function inset(p: Px, w: number): Px | null {
+  if (p.k === 'circle') return p.r > w ? { ...p, r: p.r - w } : null;
+  if (p.k === 'capsule') return p.r > w ? { ...p, r: p.r - w } : null;
+  if (p.hw <= w || p.hh <= w) return null;
+  return { ...p, hw: p.hw - w, hh: p.hh - w, r: Math.max(0, p.r - w) };
+}
+
+function el(p: Px, fill: string, extra = ''): string {
+  if (p.k === 'circle') return `<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${fill}" ${extra}/>`;
+  if (p.k === 'capsule') return `<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${fill}" stroke-width="${2 * p.r}" stroke-linecap="round" ${extra}/>`;
+  const t = p.deg ? ` transform="rotate(${p.deg.toFixed(3)} ${p.x} ${p.y})"` : '';
+  return `<rect x="${p.x - p.hw}" y="${p.y - p.hh}" width="${2 * p.hw}" height="${2 * p.hh}" rx="${p.r}"${t} fill="${fill}" ${extra}/>`;
+}
+
+/** Ink silhouette of all prims, then their insets in colour. */
+function base(prims: Prim[], fill: string, w = 4): string {
+  const P = prims.map(px);
+  const ink = P.map((p) => el(p, PAL.ink)).join('');
+  const body = P.map((p) => inset(p, w)).filter(Boolean).map((p) => el(p!, fill)).join('');
+  return ink + body;
+}
+
+function bounds(prims: Prim[], pad = 2) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of prims.map(px)) {
+    let bx0, by0, bx1, by1;
+    if (p.k === 'circle') [bx0, by0, bx1, by1] = [p.x - p.r, p.y - p.r, p.x + p.r, p.y + p.r];
+    else if (p.k === 'capsule') [bx0, by0, bx1, by1] = [Math.min(p.x1, p.x2) - p.r, Math.min(p.y1, p.y2) - p.r, Math.max(p.x1, p.x2) + p.r, Math.max(p.y1, p.y2) + p.r];
+    else {
+      const e = Math.hypot(p.hw, p.hh); // generous for rotated boxes
+      const ex = p.deg ? e : p.hw, ey = p.deg ? e : p.hh;
+      [bx0, by0, bx1, by1] = [p.x - ex, p.y - ey, p.x + ex, p.y + ey];
+    }
+    x0 = Math.min(x0, bx0); y0 = Math.min(y0, by0); x1 = Math.max(x1, bx1); y1 = Math.max(y1, by1);
+  }
+  return { x: Math.floor(x0 - pad), y: Math.floor(y0 - pad), w: Math.ceil(x1 - x0 + 2 * pad) + 1, h: Math.ceil(y1 - y0 + 2 * pad) + 1 };
+}
+
+function doc(box: Art['box'], body: string, clipId?: string, clip?: string): Art {
+  const defs = clipId ? `<defs><clipPath id="${clipId}">${clip}</clipPath></defs>` : '';
+  return {
+    box,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.x} ${box.y} ${box.w} ${box.h}" width="${box.w}" height="${box.h}">${defs}${body}</svg>`,
+  };
+}
+
+const clipOf = (prims: Prim[], w = 4) => prims.map(px).map((p) => inset(p, w)).filter(Boolean).map((p) => el(p!, '#000')).join('');
+
+// ---------- balls ----------
+
+export function ballArt(kind: BallKind): Art {
+  const r = m(BALLS[kind].r);
+  const prims: Prim[] = [{ k: 'circle', x: 0, y: 0, r: BALLS[kind].r }];
+  const box = bounds(prims);
+  if (kind === 'rubber') {
+    const ri = r - 4;
+    return doc(box, `
+      ${base(prims, PAL.tomato)}
+      <g clip-path="url(#c)">
+        <path d="M ${-ri} ${ri * 0.25} A ${ri} ${ri} 0 0 0 ${ri} ${ri * 0.25} Q 0 ${ri * 1.05} ${-ri} ${ri * 0.25} Z" fill="${PAL.tomatoDk}" opacity="0.55"/>
+        <path d="M ${-ri - 2} ${-ri * 0.05} Q 0 ${-ri * 0.55} ${ri + 2} ${-ri * 0.05} L ${ri + 2} ${ri * 0.28} Q 0 ${-ri * 0.2} ${-ri - 2} ${ri * 0.28} Z" fill="${PAL.paper}" stroke="${PAL.ink}" stroke-width="2.5"/>
+        <ellipse cx="${-ri * 0.42}" cy="${-ri * 0.55}" rx="${ri * 0.3}" ry="${ri * 0.17}" fill="#fff" opacity="0.75" transform="rotate(-28 ${-ri * 0.42} ${-ri * 0.55})"/>
+        <circle cx="${ri * 0.05}" cy="${-ri * 0.72}" r="${ri * 0.07}" fill="#fff" opacity="0.6"/>
+      </g>`, 'c', clipOf(prims));
+  }
+  if (kind === 'bowling') {
+    const ri = r - 4;
+    return doc(box, `
+      ${base(prims, PAL.navy)}
+      <g clip-path="url(#c)">
+        <circle cx="${ri * 0.25}" cy="${ri * 0.3}" r="${ri * 1.0}" fill="${PAL.navyDk}" opacity="0.6" transform="translate(${ri * 0.35} ${ri * 0.35})"/>
+        <path d="M ${-ri * 0.75} ${-ri * 0.1} Q ${-ri * 0.55} ${-ri * 0.75} ${ri * 0.05} ${-ri * 0.82}" fill="none" stroke="${PAL.navyLt}" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+        <path d="M ${-ri * 0.2} ${ri * 0.55} Q ${ri * 0.35} ${ri * 0.62} ${ri * 0.62} ${ri * 0.2}" fill="none" stroke="${PAL.navyLt}" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+        <ellipse cx="${ri * 0.05}" cy="${-ri * 0.18}" rx="4" ry="5" fill="${PAL.ink}"/>
+        <ellipse cx="${ri * 0.36}" cy="${-ri * 0.32}" rx="4" ry="5" fill="${PAL.ink}"/>
+        <ellipse cx="${ri * 0.28}" cy="${ri * 0.12}" rx="5" ry="6.5" fill="${PAL.ink}"/>
+        <ellipse cx="${-ri * 0.48}" cy="${-ri * 0.52}" rx="${ri * 0.2}" ry="${ri * 0.11}" fill="#fff" opacity="0.55" transform="rotate(-35 ${-ri * 0.48} ${-ri * 0.52})"/>
+      </g>`, 'c', clipOf(prims));
+  }
+  // marble
+  const ri = r - 3;
+  return doc(box, `
+    ${base(prims, PAL.sky, 3)}
+    <g clip-path="url(#c)">
+      <circle cx="${ri * 0.35}" cy="${ri * 0.4}" r="${ri}" fill="${PAL.skyDk}" opacity="0.45"/>
+      <path d="M ${-ri} ${ri * 0.2} C ${-ri * 0.3} ${-ri * 0.6}, ${ri * 0.2} ${ri * 0.9}, ${ri} ${-ri * 0.1}" fill="none" stroke="${PAL.tomato}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M ${-ri * 0.6} ${ri * 0.8} C ${-ri * 0.1} ${ri * 0.1}, ${ri * 0.4} ${ri * 0.6}, ${ri * 0.7} ${ri * 0.1}" fill="none" stroke="${PAL.mustard}" stroke-width="1.8" stroke-linecap="round"/>
+      <ellipse cx="${-ri * 0.35}" cy="${-ri * 0.45}" rx="${ri * 0.32}" ry="${ri * 0.2}" fill="#fff" opacity="0.85" transform="rotate(-30 ${-ri * 0.35} ${-ri * 0.45})"/>
+    </g>`, 'c', clipOf(prims, 3));
+}
+
+// ---------- crate & star crate ----------
+
+export function crateArt(star = false): Art {
+  const prims = crateShape();
+  const box = bounds(prims);
+  const s = m(CRATE.hw) - 4; // inner half-size (20)
+  const f = 6.5; // frame width
+  const nails = [[-s + 3.5, -s + 3.5], [s - 3.5, -s + 3.5], [-s + 3.5, s - 3.5], [s - 3.5, s - 3.5]]
+    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${PAL.ink}"/>`).join('');
+  const panel = star
+    ? `<rect x="${-s + f}" y="${-s + f}" width="${2 * (s - f)}" height="${2 * (s - f)}" fill="${PAL.teal}"/>
+       <path d="${starPath(0, 0.5, s - f - 1.5, (s - f - 1.5) * 0.45)}" fill="${PAL.mustard}" stroke="${PAL.ink}" stroke-width="2" stroke-linejoin="round"/>
+       <path d="M ${-s + f} ${s - f - 3} L ${s - f} ${s - f - 3}" stroke="${PAL.tealDk}" stroke-width="3"/>`
+    : `<rect x="${-s + f}" y="${-s + f}" width="${2 * (s - f)}" height="${2 * (s - f)}" fill="${PAL.woodLt}"/>
+       <path d="M ${-s + f} ${-s + f + 9} H ${s - f} M ${-s + f} ${-s + f + 18} H ${s - f}" stroke="${PAL.wood}" stroke-width="1.5"/>
+       <g clip-path="url(#p)">
+         <path d="M ${-s + f} ${s - f} L ${s - f} ${-s + f}" stroke="${PAL.ink}" stroke-width="7"/>
+         <path d="M ${-s + f} ${s - f} L ${s - f} ${-s + f}" stroke="${PAL.wood}" stroke-width="3.5"/>
+       </g>`;
+  const panelClip = `<rect x="${-s + f}" y="${-s + f}" width="${2 * (s - f)}" height="${2 * (s - f)}"/>`;
+  return doc(box, `
+    <defs><clipPath id="p">${panelClip}</clipPath></defs>
+    ${base(prims, PAL.wood)}
+    <g clip-path="url(#c)">
+      ${panel}
+      <rect x="${-s + f}" y="${-s + f}" width="${2 * (s - f)}" height="${2 * (s - f)}" fill="none" stroke="${PAL.ink}" stroke-width="2"/>
+      <path d="M ${-s} ${-s + 2} H ${s}" stroke="${PAL.woodLt}" stroke-width="2"/>
+      <path d="M ${-s} ${s - 1.5} H ${s} M ${s - 1.5} ${-s} V ${s}" stroke="${PAL.woodDk}" stroke-width="3"/>
+      <path d="M ${-s + 9} ${-s + 2.6} h 7 M ${s - 16} ${s - 3} h 6 M ${-s + 2.5} ${-2} v 6" stroke="${PAL.woodDk}" stroke-width="1.3" stroke-linecap="round"/>
+      ${nails}
+    </g>`, 'c', clipOf(prims));
+}
+
+export function starPath(cx: number, cy: number, R: number, r: number): string {
+  const pts: string[] = [];
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rr = k % 2 === 0 ? R : r;
+    pts.push(`${(cx + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`);
+  }
+  return `M ${pts.join(' L ')} Z`;
+}
+
+// ---------- heavy weight ----------
+
+export function weightArt(): Art {
+  const prims = weightShape();
+  const box = bounds(prims);
+  const b = WEIGHT.block;
+  const x0 = m(-b.hw) + 4, x1 = m(b.hw) - 4, y0 = -m(b.y + b.hh) + 4, y1 = -m(b.y - b.hh) - 4;
+  const eyeY = -m(WEIGHT.eye.y);
+  const blockClip = el(inset(px(prims[0]), 4)!, '#000');
+  return doc(box, `
+    ${base(prims, PAL.iron)}
+    <circle cx="0" cy="${eyeY}" r="${m(WEIGHT.eye.r) - 3}" fill="${PAL.steel}"/>
+    <circle cx="0" cy="${eyeY}" r="3.2" fill="${PAL.ink}"/>
+    <path d="M -3 ${eyeY - m(WEIGHT.eye.r) + 4.5} a 4.5 4.5 0 0 1 5 0" fill="none" stroke="${PAL.steelLt}" stroke-width="1.6" stroke-linecap="round"/>
+    <g clip-path="url(#c)">
+      <rect x="${x0}" y="${y0}" width="${x1 - x0}" height="7" fill="${PAL.ironLt}"/>
+      <rect x="${x0}" y="${y1 - 6}" width="${x1 - x0}" height="6" fill="${PAL.ironDk}"/>
+      <path d="M ${x1 - 5} ${y0} V ${y1}" stroke="${PAL.ironDk}" stroke-width="5"/>
+      <rect x="${x0 - 1}" y="${(y0 + y1) / 2 - 7}" width="${x1 - x0 + 2}" height="14" fill="${PAL.mustard}" stroke="${PAL.ink}" stroke-width="2"/>
+      <text x="${(x0 + x1) / 2 - 2.5}" y="${(y0 + y1) / 2 + 3.6}" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9.5" text-anchor="middle" fill="${PAL.ink}" textLength="${x1 - x0 - 12}" lengthAdjust="spacingAndGlyphs">HEAVY</text>
+      <circle cx="${x0 + 5}" cy="${y0 + 11.5}" r="1.8" fill="${PAL.ironDk}"/><circle cx="${x1 - 11}" cy="${y0 + 11.5}" r="1.8" fill="${PAL.ironDk}"/>
+      <circle cx="${x0 + 5}" cy="${y1 - 10}" r="1.8" fill="${PAL.ironDk}"/><circle cx="${x1 - 11}" cy="${y1 - 10}" r="1.8" fill="${PAL.ironDk}"/>
+    </g>`, 'c', blockClip);
+}
+
+// ---------- plank & thin rod (any length) ----------
+
+export function plankArt(lenM: number, thin = false): Art {
+  const prims = plankShape(lenM, thin);
+  const box = bounds(prims);
+  const hw = m(lenM / 2) - (thin ? 3 : 4);
+  if (thin) {
+    const hh = m(PLANK.thinHh) - 3;
+    return doc(box, `
+      ${base(prims, PAL.steel, 3)}
+      <g clip-path="url(#c)">
+        <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${hh * 0.7}" fill="${PAL.steelLt}"/>
+        <rect x="${-hw}" y="${hh * 0.35}" width="${2 * hw}" height="${hh}" fill="${PAL.steelDk}"/>
+      </g>`, 'c', clipOf(prims, 3));
+  }
+  const hh = m(PLANK.hh) - 4;
+  let grain = '';
+  // Deterministic grain pattern along the board (no randomness: the same plank always looks the same).
+  for (let x = -hw + 10, i = 0; x < hw - 14; x += 23 + (i % 3) * 7, i++) {
+    const y = ((i * 5) % 9) - 4;
+    const len = 12 + ((i * 7) % 11);
+    grain += `<path d="M ${x} ${y} q ${len / 2} ${i % 2 ? -2 : 2} ${len} 0" fill="none" stroke="${PAL.woodDk}" stroke-width="1.4" stroke-linecap="round"/>`;
+    if (i % 4 === 1) grain += `<ellipse cx="${x + len + 6}" cy="${-y * 0.6}" rx="3" ry="1.8" fill="none" stroke="${PAL.woodDk}" stroke-width="1.3"/>`;
+  }
+  return doc(box, `
+    ${base(prims, PAL.wood)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="3" fill="${PAL.woodLt}"/>
+      <rect x="${-hw}" y="${hh - 3.5}" width="${2 * hw}" height="3.5" fill="${PAL.woodDk}"/>
+      ${grain}
+      <circle cx="${-hw + 7}" cy="0" r="2.2" fill="${PAL.ink}"/>
+      <circle cx="${hw - 7}" cy="0" r="2.2" fill="${PAL.ink}"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+// ---------- snack bowl ----------
+
+export function bowlArt(): Art {
+  const prims = bowlShape();
+  const box = bounds(prims);
+  const P = prims.map(px);
+  const fh = m(BOWL.floorHw) - 4;
+  const seeds = [-30, -15, 0, 15, 30].map((x, i) =>
+    `<g transform="translate(${x} ${-m(BOWL.t)}) rotate(${(i - 2) * 16})"><ellipse rx="3.3" ry="5" fill="${PAL.paper}" stroke="${PAL.ink}" stroke-width="1.5"/><path d="M 0 -3.4 V 3.4" stroke="${PAL.ink}" stroke-width="0.9"/></g>`).join('');
+  // Light falls from the upper left: left wall lit, right wall shaded.
+  const wallShade = (p: Px, colour: string, side: number) => {
+    if (p.k !== 'rbox') return '';
+    const t = `rotate(${p.deg.toFixed(3)} ${p.x} ${p.y})`;
+    return `<rect x="${p.x + (side < 0 ? -p.hw + 4 : p.hw - 4 - 4.5)}" y="${p.y - p.hh + 4}" width="4.5" height="${2 * p.hh - 8}" fill="${colour}" transform="${t}"/>`;
+  };
+  const rim = (p: Px) => p.k === 'rbox'
+    ? `<rect x="${p.x - p.hw + 4}" y="${p.y - p.hh + 4}" width="${2 * p.hw - 8}" height="5" rx="1.5" fill="${PAL.paper}" transform="rotate(${p.deg.toFixed(3)} ${p.x} ${p.y})"/>`
+    : '';
+  return doc(box, `
+    ${base(prims, PAL.teal)}
+    <g clip-path="url(#c)">
+      ${wallShade(P[1], PAL.tealLt, -1)}${wallShade(P[2], PAL.tealDk, 1)}
+      <rect x="${-fh}" y="-9" width="${2 * fh}" height="5" fill="${PAL.tealDk}"/>
+      ${rim(P[1])}${rim(P[2])}
+      ${seeds}
+    </g>`, 'c', clipOf(prims));
+}
+
+// ---------- hamster wheel: stand, wheel, hamster ----------
+
+export function hamsterStandArt(): Art {
+  const prims = hamsterStandShape();
+  // viewBox covers the whole wheel too so stand and wheel line up in previews
+  const all = [...prims, ...hamsterWheelShape()];
+  const box = bounds(all);
+  const B = HAMSTER.base;
+  const by = -m(B.y), bhw = m(B.hw) - 4, bhh = m(B.hh) - 4;
+  return doc(box, `
+    ${base(prims, PAL.teal)}
+    <g clip-path="url(#c)">
+      <line x1="${-m(0.18)}" y1="${m(HAMSTER.legTop)}" x2="${-m(HAMSTER.legFoot.x)}" y2="${-m(HAMSTER.legFoot.y)}" stroke="${PAL.tealLt}" stroke-width="3" transform="translate(-2 0)"/>
+      <line x1="${m(0.18)}" y1="${m(HAMSTER.legTop)}" x2="${m(HAMSTER.legFoot.x)}" y2="${-m(HAMSTER.legFoot.y)}" stroke="${PAL.tealDk}" stroke-width="3" transform="translate(2 0)"/>
+      <rect x="${-bhw}" y="${by - bhh}" width="${2 * bhw}" height="${2 * bhh}" fill="${PAL.wood}"/>
+      <rect x="${-bhw}" y="${by - bhh}" width="${2 * bhw}" height="2" fill="${PAL.woodLt}"/>
+      <circle cx="${-m(HAMSTER.legFoot.x)}" cy="${by}" r="2.4" fill="${PAL.ink}"/>
+      <circle cx="${m(HAMSTER.legFoot.x)}" cy="${by}" r="2.4" fill="${PAL.ink}"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+export function hamsterWheelArt(): Art {
+  const prims = hamsterWheelShape();
+  const box = bounds(prims);
+  const R = m(HAMSTER.wheelR) - 4;
+  const hub = m(HAMSTER.hubR);
+  let bars = '';
+  for (let k = 0; k < 24; k++) {
+    const a = (k / 24) * Math.PI * 2;
+    bars += `<line x1="${(Math.cos(a) * (R - 13)).toFixed(2)}" y1="${(Math.sin(a) * (R - 13)).toFixed(2)}" x2="${(Math.cos(a) * (hub + 4)).toFixed(2)}" y2="${(Math.sin(a) * (hub + 4)).toFixed(2)}" stroke="${PAL.mustardDk}" stroke-width="${k % 3 === 0 ? 3 : 1.4}" stroke-linecap="round"/>`;
+  }
+  return doc(box, `
+    ${base(prims, PAL.mustard)}
+    <circle r="${R - 11}" fill="${PAL.cream}"/>
+    <circle r="${R - 11}" fill="none" stroke="${PAL.ink}" stroke-width="2.5"/>
+    <circle r="${R - 5.5}" fill="none" stroke="${PAL.mustardLt}" stroke-width="2.5" stroke-dasharray="9 7"/>
+    ${bars}
+    <circle r="${(R - 11 + hub) / 2}" fill="none" stroke="${PAL.mustardDk}" stroke-width="1.4" opacity="0.8"/>
+    <circle r="${hub}" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2.5"/>
+    <circle r="${hub - 6}" fill="${PAL.steelDk}"/>
+    <circle r="${hub - 9}" fill="${PAL.steel}"/>
+    <circle r="7" fill="${PAL.teal}" stroke="${PAL.ink}" stroke-width="2.5"/>
+    <circle r="2" fill="${PAL.ink}"/>`);
+}
+
+/** The hamster: an original round ginger hamster. frame: 'sleep' or 0..3 running. */
+export function hamsterArt(frame: 'sleep' | 0 | 1 | 2 | 3): Art {
+  // Drawn inside the wheel, feet on the inner rim; decorative (no collider).
+  const box = { x: -42, y: -30, w: 84, h: 66 };
+  const ink = PAL.ink;
+  if (frame === 'sleep') {
+    return doc(box, `
+      <g transform="translate(0 4)">
+        <ellipse cx="0" cy="6" rx="30" ry="19" fill="${PAL.ginger}" stroke="${ink}" stroke-width="3.5"/>
+        <path d="M -24 12 Q 0 26 24 12" fill="${PAL.paper}"/>
+        <ellipse cx="0" cy="6" rx="30" ry="19" fill="none" stroke="${ink}" stroke-width="3.5"/>
+        <path d="M -27 -2 Q -18 -14 -6 -12" fill="none" stroke="${PAL.gingerDk}" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="14" cy="-9" r="7" fill="${PAL.pink}" stroke="${ink}" stroke-width="2.8"/>
+        <circle cx="25" cy="-4" r="6" fill="${PAL.pink}" stroke="${ink}" stroke-width="2.8"/>
+        <path d="M 13 3 q 4 3 8 0" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="27" cy="9" r="3" fill="${PAL.tomatoLt}" stroke="${ink}" stroke-width="1.8"/>
+        <path d="M 22 13 q 2 2 5 1" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="18" cy="12" rx="4" ry="2" fill="${PAL.pinkDk}" opacity="0.5"/>
+        <ellipse cx="-8" cy="22" rx="6" ry="3" fill="${PAL.pink}" stroke="${ink}" stroke-width="2"/>
+        <ellipse cx="8" cy="23" rx="6" ry="3" fill="${PAL.pink}" stroke="${ink}" stroke-width="2"/>
+      </g>`);
+  }
+  // Running: body tilts forward and bobs; legs cycle through four poses.
+  const legs = [
+    [[-14, 22, -22, 28], [10, 22, 18, 28]],
+    [[-14, 22, -14, 30], [10, 22, 10, 30]],
+    [[-14, 22, -6, 28], [10, 22, 2, 28]],
+    [[-14, 22, -14, 30], [10, 22, 10, 30]],
+  ][frame];
+  const bob = [0, -2.5, 0, -2.5][frame];
+  const leg = ([x1, y1, x2, y2]: number[]) => `<path d="M ${x1} ${y1} L ${x2} ${y2}" stroke="${ink}" stroke-width="6.5" stroke-linecap="round"/><path d="M ${x1} ${y1} L ${x2} ${y2}" stroke="${PAL.pink}" stroke-width="3" stroke-linecap="round"/>`;
+  return doc(box, `
+    ${leg(legs[0])}
+    <g transform="translate(0 ${bob}) rotate(-6)">
+      <ellipse cx="0" cy="6" rx="29" ry="18" fill="${PAL.ginger}" stroke="${ink}" stroke-width="3.5"/>
+      <path d="M -20 14 Q 4 26 26 10 L 26 16 Q 4 30 -20 18 Z" fill="${PAL.paper}"/>
+      <ellipse cx="0" cy="6" rx="29" ry="18" fill="none" stroke="${ink}" stroke-width="3.5"/>
+      <path d="M -26 -1 Q -17 -12 -5 -11" fill="none" stroke="${PAL.gingerDk}" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="9" cy="-11" r="7" fill="${PAL.pink}" stroke="${ink}" stroke-width="2.8"/>
+      <circle cx="21" cy="-8" r="6" fill="${PAL.pink}" stroke="${ink}" stroke-width="2.8"/>
+      <circle cx="18" cy="1" r="4.2" fill="${ink}"/>
+      <circle cx="19.5" cy="-0.5" r="1.5" fill="#fff"/>
+      <circle cx="29" cy="7" r="3" fill="${PAL.tomatoLt}" stroke="${ink}" stroke-width="1.8"/>
+      <path d="M 30 10 l 8 1 M 30 12 l 7 4 M 26 12 l -1 6" stroke="${ink}" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+      <ellipse cx="18" cy="9" rx="4" ry="2" fill="${PAL.pinkDk}" opacity="0.6"/>
+      <path d="M 22 14 q 2 2 5 0" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    ${leg(legs[1])}`);
+}
+
+// ---------- conveyor (any length) ----------
+
+export function conveyorArt(lenM: number): Art {
+  const prims = conveyorShape(lenM);
+  const box = bounds(prims);
+  const r = m(CONVEYOR.r) - 4;
+  const x2 = m(lenM - 2 * CONVEYOR.r);
+  const roller = (x: number) => `<circle cx="${x}" cy="0" r="${m(CONVEYOR.rollerR)}" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2.5"/><circle cx="${x}" cy="0" r="5" fill="${PAL.steelDk}"/><circle cx="${x}" cy="0" r="2" fill="${PAL.ink}"/>`;
+  return doc(box, `
+    ${base(prims, PAL.rubber)}
+    <g clip-path="url(#c)">
+      <rect x="${-r}" y="${-r}" width="${x2 + 2 * r}" height="3" fill="${PAL.rubberLt}"/>
+      <rect x="${m(CONVEYOR.rollerR) + 2}" y="-5" width="${Math.max(0, x2 - 2 * m(CONVEYOR.rollerR) - 4)}" height="10" rx="5" fill="${PAL.ink}" opacity="0.35"/>
+    </g>
+    ${roller(0)}${roller(x2)}`, 'c', clipOf(prims));
+}
+
+// ---------- gear ----------
+
+export function gearArt(): Art {
+  const prims = gearShape();
+  const box = bounds(prims);
+  const P = prims.map(px);
+  const ink = P.map((p) => el(p, PAL.ink)).join('');
+  const core = m(GEAR.core) - 3;
+  // Teeth bodies run from inside the core out to the tip, so brass is continuous.
+  const tipIn = m(GEAR.toothX + GEAR.toothHw) - 3;
+  const rootIn = core - 2;
+  const teeth = P.slice(1).map((p) => {
+    if (p.k !== 'rbox') return '';
+    const a = (p.deg * Math.PI) / 180;
+    const mid = (tipIn + rootIn) / 2, half = (tipIn - rootIn) / 2;
+    const cx = Math.cos(a) * mid, cy = Math.sin(a) * mid;
+    return `<rect x="${cx - half}" y="${cy - (m(GEAR.toothHh) - 3)}" width="${2 * half}" height="${2 * (m(GEAR.toothHh) - 3)}" rx="1" fill="${PAL.mustard}" transform="rotate(${p.deg.toFixed(3)} ${cx} ${cy})"/>`;
+  }).join('');
+  const holes = [0, 1, 2, 3, 4].map((k) => {
+    const a = (k / 5) * Math.PI * 2 + 0.3;
+    return `<circle cx="${(Math.cos(a) * core * 0.55).toFixed(2)}" cy="${(Math.sin(a) * core * 0.55).toFixed(2)}" r="3" fill="${PAL.mustardDk}" stroke="${PAL.ink}" stroke-width="1.4"/>`;
+  }).join('');
+  return doc(box, `
+    ${ink}
+    <circle r="${core}" fill="${PAL.mustard}"/>
+    ${teeth}
+    <circle r="${core - 2.5}" fill="none" stroke="${PAL.mustardDk}" stroke-width="1.8"/>
+    <path d="M ${-core * 0.7} ${-core * 0.45} A ${core * 0.85} ${core * 0.85} 0 0 1 ${core * 0.1} ${-core * 0.84}" fill="none" stroke="${PAL.mustardLt}" stroke-width="2" stroke-linecap="round"/>
+    ${holes}
+    <circle r="5.5" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2"/>
+    <circle r="1.8" fill="${PAL.ink}"/>`);
+}
+
+// ---------- pulley: frame + wheel ----------
+
+export function pulleyFrameArt(): Art {
+  const prims = pulleyShape();
+  const box = bounds(prims);
+  const P = PULLEY.plate;
+  const py = -m(P.y);
+  return doc(box, `
+    ${base(prims.slice(1), PAL.steel, 3)}
+    ${base([prims[0]], PAL.steel, 3)}
+    <rect x="${-m(P.hw) + 3}" y="${py - m(P.hh) + 3}" width="${2 * m(P.hw) - 6}" height="3" fill="${PAL.steelLt}"/>
+    <circle cx="${-m(P.hw) + 8}" cy="${py}" r="2" fill="${PAL.ink}"/><circle cx="${m(P.hw) - 8}" cy="${py}" r="2" fill="${PAL.ink}"/>`);
+}
+
+export function pulleyWheelArt(): Art {
+  const prims: Prim[] = [{ k: 'circle', x: 0, y: 0, r: PULLEY.r }];
+  const box = bounds(prims);
+  const R = m(PULLEY.r) - 4;
+  return doc(box, `
+    ${base(prims, PAL.mustard)}
+    <circle r="${R - 5}" fill="none" stroke="${PAL.mustardDk}" stroke-width="3"/>
+    <path d="M ${-R + 9} 0 H ${R - 9} M 0 ${-R + 9} V ${R - 9}" stroke="${PAL.mustardDk}" stroke-width="4" stroke-linecap="round"/>
+    <circle r="6" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2.5"/>
+    <circle r="2" fill="${PAL.ink}"/>`);
+}
+
+// ---------- hook ----------
+
+export function hookArt(): Art {
+  const prims = hookShape();
+  const box = bounds(prims);
+  const P = HOOK.plate;
+  return doc(box, `
+    ${base(prims, PAL.steel, 3)}
+    <circle cx="0" cy="${-m(HOOK.eye.y)}" r="3.2" fill="${PAL.ink}"/>
+    <path d="M -3 ${-m(HOOK.eye.y) - m(HOOK.eye.r) + 4.5} a 4.5 4.5 0 0 1 5 0" fill="none" stroke="${PAL.steelLt}" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="${-m(P.hw) + 3}" y="${-m(P.hh) + 3}" width="${2 * m(P.hw) - 6}" height="2.5" fill="${PAL.steelLt}"/>
+    <circle cx="${-m(P.hw) + 7}" cy="0" r="1.8" fill="${PAL.ink}"/><circle cx="${m(P.hw) - 7}" cy="0" r="1.8" fill="${PAL.ink}"/>`);
+}
+
+// ---------- button: base + cap ----------
+
+export function buttonBaseArt(): Art {
+  const prims = buttonBaseShape();
+  const box = bounds([...prims, { k: 'rbox', x: 0, y: BUTTON.cap.y, hw: BUTTON.cap.hw, hh: BUTTON.cap.hh, r: BUTTON.cap.r }]);
+  const B = BUTTON.base;
+  const y = -m(B.y), hw = m(B.hw) - 4, hh = m(B.hh) - 4;
+  return doc(box, `
+    ${base(prims, PAL.steel)}
+    <rect x="${-hw}" y="${y - hh}" width="${2 * hw}" height="2.5" fill="${PAL.steelLt}"/>
+    <rect x="${-hw}" y="${y + hh - 2.5}" width="${2 * hw}" height="2.5" fill="${PAL.steelDk}"/>
+    <circle cx="${-hw + 5}" cy="${y}" r="1.8" fill="${PAL.ink}"/><circle cx="${hw - 5}" cy="${y}" r="1.8" fill="${PAL.ink}"/>`);
+}
+
+export function buttonCapArt(): Art {
+  const prims = buttonCapShape();
+  const box = bounds(prims);
+  const C = BUTTON.cap;
+  const hw = m(C.hw) - 4, hh = m(C.hh) - 4;
+  return doc(box, `
+    ${base(prims, PAL.tomato)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${hh * 0.8}" rx="2" fill="${PAL.tomatoLt}" opacity="0.8"/>
+      <rect x="${-hw}" y="${hh * 0.4}" width="${2 * hw}" height="${hh}" fill="${PAL.tomatoDk}"/>
+      <ellipse cx="${-hw * 0.5}" cy="${-hh * 0.45}" rx="6" ry="1.8" fill="#fff" opacity="0.8"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+// ---------- decorations (no collider) ----------
+
+export function scissorsArt(closed: boolean): Art {
+  const box = { x: -26, y: -20, w: 56, h: 40 };
+  const a = closed ? 3 : 18; // half-opening in degrees
+  const blade = (lit: boolean) => `<path d="M -2 -2.6 C 8 -4.2, 18 -3.2, 27 0 C 18 1.4, 8 1.8, -2 2.6 Z" fill="${lit ? PAL.steelLt : PAL.steel}" stroke="${PAL.ink}" stroke-width="2" stroke-linejoin="round"/>`;
+  const loop = `<ellipse cx="-14" cy="0" rx="8" ry="5.5" fill="none" stroke="${PAL.ink}" stroke-width="6"/><ellipse cx="-14" cy="0" rx="8" ry="5.5" fill="none" stroke="${PAL.tomato}" stroke-width="2.8"/><path d="M -6.5 -1.5 L 0 -1" stroke="${PAL.ink}" stroke-width="4.5" stroke-linecap="round"/><path d="M -6.5 -1.5 L 0 -1" stroke="${PAL.tomato}" stroke-width="1.8" stroke-linecap="round"/>`;
+  return doc(box, `
+    <g transform="rotate(${a})">${loop}${blade(false)}</g>
+    <g transform="rotate(${-a})">${loop}${blade(true)}</g>
+    <circle cx="0" cy="0" r="3" fill="${PAL.steelDk}" stroke="${PAL.ink}" stroke-width="1.6"/>`);
+}
+
+export function goalStarArt(): Art {
+  const box = { x: -26, y: -26, w: 52, h: 52 };
+  return doc(box, `
+    <path d="${starPath(0, 1, 23, 10)}" fill="${PAL.ink}" stroke="${PAL.ink}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="${starPath(0, 1, 23, 10)}" fill="${PAL.mustard}"/>
+    <path d="${starPath(-2, -1, 13, 6)}" fill="${PAL.mustardLt}" opacity="0.8"/>`);
+}
+
+// ---------- catalogue (for the preview page and the art checker) ----------
+
+export interface CatalogueEntry {
+  id: string;
+  name: string;
+  note: string;
+  art: Art;
+  /** Collision prims in metres the silhouette must match; null = decoration (must not be checked for solidity). */
+  shape: Prim[] | null;
+  /** Decorations drawn on top that must stay inside the shape. */
+  within?: Prim[];
+}
+
+export function catalogue(): CatalogueEntry[] {
+  return [
+    { id: 'ball-rubber', name: 'Rubber ball', note: 'Light and bouncy.', art: ballArt('rubber'), shape: [{ k: 'circle', x: 0, y: 0, r: BALLS.rubber.r }] },
+    { id: 'ball-bowling', name: 'Bowling ball', note: 'Heavy; barely bounces.', art: ballArt('bowling'), shape: [{ k: 'circle', x: 0, y: 0, r: BALLS.bowling.r }] },
+    { id: 'marble', name: 'Marble', note: 'Small and fast. Too light to press a button.', art: ballArt('marble'), shape: [{ k: 'circle', x: 0, y: 0, r: BALLS.marble.r }] },
+    { id: 'crate', name: 'Crate', note: 'Slides and stacks.', art: crateArt(false), shape: crateShape() },
+    { id: 'crate-star', name: 'Star crate', note: 'The goal object: get it to the star.', art: crateArt(true), shape: crateShape() },
+    { id: 'weight', name: 'Heavy weight', note: 'Rope ties to the eye bolt.', art: weightArt(), shape: weightShape() },
+    { id: 'plank', name: 'Wooden plank (3 m)', note: 'Ramp or wall; any length, tilts in 15° steps.', art: plankArt(3), shape: plankShape(3) },
+    { id: 'rod', name: 'Steel rod (1.25 m)', note: 'Thin but solid.', art: plankArt(1.25, true), shape: plankShape(1.25, true) },
+    { id: 'bowl', name: 'Snack bowl', note: 'Drop something in to wake the hamster.', art: bowlArt(), shape: bowlShape() },
+    { id: 'hamster-stand', name: 'Hamster wheel stand', note: 'Static frame.', art: hamsterStandArt(), shape: hamsterStandShape() },
+    { id: 'hamster-wheel', name: 'Hamster wheel', note: 'Solid; spins when the hamster runs.', art: hamsterWheelArt(), shape: hamsterWheelShape() },
+    { id: 'hamster-sleep', name: 'Hamster (asleep)', note: 'Lives inside the wheel.', art: hamsterArt('sleep'), shape: null },
+    { id: 'hamster-run-0', name: 'Hamster (running 1)', note: '', art: hamsterArt(0), shape: null },
+    { id: 'hamster-run-1', name: 'Hamster (running 2)', note: '', art: hamsterArt(1), shape: null },
+    { id: 'hamster-run-2', name: 'Hamster (running 3)', note: '', art: hamsterArt(2), shape: null },
+    { id: 'hamster-run-3', name: 'Hamster (running 4)', note: '', art: hamsterArt(3), shape: null },
+    { id: 'conveyor', name: 'Conveyor belt (3 m)', note: 'Driven by a belt from a motor.', art: conveyorArt(3), shape: conveyorShape(3) },
+    { id: 'gear', name: 'Gear', note: 'Turns the opposite way to what it meshes with.', art: gearArt(), shape: gearShape() },
+    { id: 'pulley-frame', name: 'Pulley frame', note: 'Hangs from the ceiling.', art: pulleyFrameArt(), shape: pulleyShape() },
+    { id: 'pulley-wheel', name: 'Pulley wheel', note: 'Turns as the rope runs.', art: pulleyWheelArt(), shape: null, within: [{ k: 'circle', x: 0, y: 0, r: PULLEY.r }] },
+    { id: 'hook', name: 'Ceiling hook', note: 'Ropes tie to the eye.', art: hookArt(), shape: hookShape() },
+    { id: 'button-base', name: 'Button base', note: '', art: buttonBaseArt(), shape: buttonBaseShape() },
+    { id: 'button-cap', name: 'Button cap', note: 'Springy: a crate or ball holds it down.', art: buttonCapArt(), shape: buttonCapShape() },
+    { id: 'scissors-open', name: 'Scissors', note: 'Snip a rope when a button is pressed.', art: scissorsArt(false), shape: null },
+    { id: 'scissors-closed', name: 'Scissors (snipped)', note: '', art: scissorsArt(true), shape: null },
+    { id: 'goal-star', name: 'Goal star', note: '', art: goalStarArt(), shape: null },
+  ];
+}

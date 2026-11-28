@@ -134,3 +134,6 @@ body.running .hint { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .banner { animation: none; }
 }
+
+.tools.bump { animation: bump .3s; }
+@keyframes bump { 25% { transform: translate(calc(-50% - 8px), -100%); } 75% { transform: translate(calc(-50% + 8px), -100%); } }

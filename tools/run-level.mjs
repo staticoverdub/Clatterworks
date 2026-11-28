@@ -7,7 +7,7 @@ import { TEST_BENCH } from '../src/sim/level.ts';
 const seconds = Number(process.argv[2] ?? 20);
 const b2 = await Box2DFactory();
 const sim = new Sim(b2, TEST_BENCH);
-const watch = ['ball', 'crate', 'weight', 'flag', 'marble'];
+const watch = ['ball', 'crate', 'weight', 'star', 'marble'];
 let solvedHash = null;
 for (let i = 0; i < seconds * 60; i++) {
   sim.step();

@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Clatterworks · determinism check</title></head>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Clatterworks · determinism check</title></head>
 <body style="font:16px system-ui;padding:24px">
 <h1>Determinism check</h1><pre id="out">running…</pre>
 <script type="module">
   import Box2DFactory from 'box2d3-wasm/compat';
-  import { runDeterminismScene } from './src/sim/determinism-scene.ts';
+  import { Sim } from './src/sim/sim.ts';
+  import { TEST_BENCH } from './src/sim/level.ts';
   const b2 = await Box2DFactory();
-  const r = runDeterminismScene(b2);
-  window.__result = r;
-  document.getElementById('out').textContent = `hash ${r.hash}\n` + r.samples.map(n => n.toFixed(4)).join(' ');
+  const sim = new Sim(b2, JSON.parse(JSON.stringify(TEST_BENCH)));
+  for (let i = 0; i < 12 * 60; i++) sim.step();
+  window.__result = { hash: sim.stateHash(), successTick: sim.successTick };
+  document.getElementById('out').textContent = JSON.stringify(window.__result);
 </script></body></html>

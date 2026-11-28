@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - name: Check the physics is deterministic
         run: npm run check:determinism
+      - name: Physics tests (nothing passes through or sinks into anything)
+        run: npm test
       - name: Check the test bench still solves
         run: |
           npm run bench -- 12 | tee bench.txt

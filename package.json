@@ -11,7 +11,11 @@
     "bench": "node --experimental-strip-types --no-warnings tools/run-level.mjs",
     "check:determinism": "node --experimental-strip-types --no-warnings tools/determinism-node.mjs",
     "check:browsers": "node tools/determinism-browsers.mjs",
-    "check:touch": "node tools/touch-check.mjs"
+    "check:touch": "node tools/touch-check.mjs",
+    "test": "node --experimental-strip-types --no-warnings tools/physics-tests.mjs",
+    "art": "node --experimental-strip-types --no-warnings tools/gen-art.mjs",
+    "check:art": "node tools/art-check.mjs",
+    "perf": "node --experimental-strip-types --no-warnings tools/perf.mjs"
   },
   "dependencies": {
     "box2d3-wasm": "6.0.0",

@@ -3,7 +3,8 @@ import Box2DFactory from 'box2d3-wasm/compat';
 import { CELL, TEST_BENCH, cloneLevel, type Level, type PartDef } from './sim/level.ts';
 import { DT, Sim } from './sim/sim.ts';
 import { normRot } from './sim/rot.ts';
-import { PPM, STAGE_H, STAGE_W, View, partBoundsPx } from './render/view.ts';
+import { PPM, STAGE_H, STAGE_W, View, loadLevelArt, partBoundsPx } from './render/view.ts';
+import { overlapping } from './sim/placement.ts';
 import './style.css';
 
 const b2 = await Box2DFactory();
@@ -31,7 +32,10 @@ let speed = 1;
 let acc = 0;
 let selected: string | null = null;
 let shownEvents = 0;
+let blocked: string | null = null; // part currently dragged into another part
+await loadLevelArt(level);
 view.bind(sim);
+view.debug = new URLSearchParams(location.search).has('debug');
 
 const $ = (id: string) => document.getElementById(id)!;
 const goBtn = $('go') as HTMLButtonElement;
@@ -101,7 +105,7 @@ speedBtn.onclick = () => {
 
 // ---------- edit mode: tap to select, drag to move, snap to grid ----------
 
-interface Drag { id: string; pointerId: number; startX: number; startY: number; origX: number; origY: number; moved: boolean }
+interface Drag { id: string; pointerId: number; startX: number; startY: number; origX: number; origY: number; moved: boolean; validX: number; validY: number }
 let drag: Drag | null = null;
 
 function movable(): PartDef[] {
@@ -113,7 +117,7 @@ function hitTest(px: number, py: number): string | null {
   let best: string | null = null;
   let bestD = Infinity;
   for (const d of movable()) {
-    const b = partBoundsPx(d, sim);
+    const b = partBoundsPx(d);
     const dx = Math.max(b.x - px, 0, px - (b.x + b.w));
     const dy = Math.max(b.y - py, 0, py - (b.y + b.h));
     const dist = Math.hypot(dx, dy);
@@ -133,7 +137,7 @@ app.canvas.addEventListener('pointerdown', (e) => {
   placeTools();
   if (!id) return;
   const d = level.parts.find((q) => q.id === id)!;
-  drag = { id, pointerId: e.pointerId, startX: p.x, startY: p.y, origX: d.x, origY: d.y, moved: false };
+  drag = { id, pointerId: e.pointerId, startX: p.x, startY: p.y, origX: d.x, origY: d.y, moved: false, validX: d.x, validY: d.y };
   app.canvas.setPointerCapture(e.pointerId);
 });
 
@@ -146,10 +150,17 @@ app.canvas.addEventListener('pointermove', (e) => {
   if (dx === 0 && dy === 0 && !drag.moved) return;
   drag.moved = true;
   const d = level.parts.find((q) => q.id === drag!.id)!;
-  const nx = clamp(drag.origX + dx, 1, 63), ny = clamp(drag.origY + dy, 1, 35);
+  const nx = clamp(drag.origX + dx, 0, 64), ny = clamp(drag.origY + dy, 0, 36);
   if (nx !== d.x || ny !== d.y) {
     d.x = nx;
     d.y = ny;
+    // Parts can't be dropped inside each other: show it red and snap back on release.
+    if (overlapping(level, d).length) blocked = d.id;
+    else {
+      blocked = null;
+      drag.validX = nx;
+      drag.validY = ny;
+    }
     rebuild();
     placeTools();
   }
@@ -157,6 +168,14 @@ app.canvas.addEventListener('pointermove', (e) => {
 
 const endDrag = (e: PointerEvent) => {
   if (!drag || e.pointerId !== drag.pointerId) return;
+  if (blocked) {
+    const d = level.parts.find((q) => q.id === drag!.id)!;
+    d.x = drag.validX;
+    d.y = drag.validY;
+    blocked = null;
+    rebuild();
+    placeTools();
+  }
   if (drag.moved) save();
   drag = null;
 };
@@ -166,7 +185,13 @@ app.canvas.addEventListener('pointercancel', endDrag);
 function rotateSelected(dir: number) {
   const d = level.parts.find((q) => q.id === selected);
   if (!d || d.type !== 'plank') return;
+  const before = d.rot;
   d.rot = normRot(d.rot + dir);
+  if (overlapping(level, d).length) {
+    d.rot = before;
+    bump();
+    return;
+  }
   rebuild();
   save();
   placeTools();
@@ -175,11 +200,24 @@ function rotateSelected(dir: number) {
 function nudgeSelected(dx: number, dy: number) {
   const d = level.parts.find((q) => q.id === selected);
   if (!d) return;
-  d.x = clamp(d.x + dx, 1, 63);
-  d.y = clamp(d.y + dy, 1, 35);
+  const [bx, by] = [d.x, d.y];
+  d.x = clamp(d.x + dx, 0, 64);
+  d.y = clamp(d.y + dy, 0, 36);
+  if (overlapping(level, d).length) {
+    [d.x, d.y] = [bx, by];
+    bump();
+    return;
+  }
   rebuild();
   save();
   placeTools();
+}
+
+/** A little shake on the toolbar when a move isn't allowed. */
+function bump() {
+  tools.classList.remove('bump');
+  void tools.offsetWidth;
+  tools.classList.add('bump');
 }
 
 $('rotL').onclick = () => rotateSelected(1);
@@ -198,7 +236,7 @@ function placeTools() {
   }
   tools.hidden = false;
   tools.classList.toggle('no-rotate', d.type !== 'plank');
-  const b = partBoundsPx(d, sim);
+  const b = partBoundsPx(d);
   const s = view.root.scale.x;
   const x = view.root.x + (b.x + b.w / 2) * s;
   const y = view.root.y + b.y * s - 16;
@@ -213,6 +251,8 @@ window.addEventListener('keydown', (e) => {
     if (document.activeElement?.tagName === 'BUTTON') return;
     e.preventDefault();
     setRunning(!running);
+  } else if (e.key === 'd' && !selected) {
+    view.debug = !view.debug;
   } else if (e.key === 'Tab' && !running) {
     e.preventDefault();
     const ids = movable().map((p) => p.id);
@@ -226,6 +266,7 @@ window.addEventListener('keydown', (e) => {
       nudgeSelected(...moves[e.key]);
     } else if (e.key === 'q') rotateSelected(1);
     else if (e.key === 'e') rotateSelected(-1);
+    else if (e.key === 'd') view.debug = !view.debug;
     else if (e.key === 'Escape') {
       selected = null;
       placeTools();
@@ -267,20 +308,20 @@ app.ticker.add((t) => {
       hashEl.textContent = `solved at ${(ev.tick / 60).toFixed(2)} s · state ${sim.stateHash()}`;
     }
   }
-  view.update(performance.now(), selected, !running);
+  view.update(selected, !running, blocked);
 });
 
 layout();
 
 // ---------- saving edits on this device ----------
 
-const SAVE_KEY = 'clatterworks.testbench.v1';
+const SAVE_KEY = 'clatterworks.testbench.v2';
 function save() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(level));
 }
 function loadSaved(): Level | null {
   try {
-    const s = localStorage.getItem('clatterworks.testbench.v1');
+    const s = localStorage.getItem('clatterworks.testbench.v2');
     return s ? (JSON.parse(s) as Level) : null;
   } catch {
     return null;

@@ -1,0 +1,143 @@
+// Where each part's solid shapes are in the world, and whether two parts overlap.
+// Used by edit mode (no dropping a part inside another) and the debug overlay.
+// Not part of the simulation, so ordinary Math.sin/cos is fine here.
+
+import { BALLS, BUTTON, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
+  hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape, type Prim } from './geometry.ts';
+import { CELL, type Level, type PartDef } from './level.ts';
+import { rotCos, rotSin } from './rot.ts';
+
+/** Solid shapes of a part at its start position, in world metres. */
+export function partPrims(d: PartDef): Prim[] {
+  const x = d.x * CELL, y = d.y * CELL;
+  let local: Prim[] = [];
+  let rot = 0;
+  switch (d.type) {
+    case 'plank': local = plankShape(d.len * CELL, d.thin); rot = d.rot; break;
+    case 'ball': local = [{ k: 'circle', x: 0, y: 0, r: BALLS[d.kind].r }]; break;
+    case 'crate': local = crateShape(); break;
+    case 'weight': local = weightShape(); break;
+    case 'bowl': local = bowlShape(); break;
+    case 'hamster': local = [...hamsterStandShape(), ...hamsterWheelShape()]; break;
+    case 'conveyor': local = conveyorShape(d.len * CELL); break;
+    case 'gear': local = gearShape(); break;
+    case 'hook': local = hookShape(); break;
+    case 'pulley': local = pulleyShape(); break;
+    case 'button': local = [...buttonBaseShape(), ...buttonCapShape().map((p) => shift(p, 0, BUTTON.cap.y))]; break;
+    case 'goal': return [];
+  }
+  const c = rotCos(rot), s = rotSin(rot);
+  return local.map((p) => transform(p, x, y, c, s));
+}
+
+function shift(p: Prim, dx: number, dy: number): Prim {
+  if (p.k === 'capsule') return { ...p, x1: p.x1 + dx, y1: p.y1 + dy, x2: p.x2 + dx, y2: p.y2 + dy };
+  return { ...p, x: p.x + dx, y: p.y + dy };
+}
+
+function transform(p: Prim, x: number, y: number, c: number, s: number): Prim {
+  const tx = (px: number, py: number) => [x + c * px - s * py, y + s * px + c * py];
+  if (p.k === 'circle') {
+    const [a, b] = tx(p.x, p.y);
+    return { ...p, x: a, y: b };
+  }
+  if (p.k === 'capsule') {
+    const [a1, b1] = tx(p.x1, p.y1), [a2, b2] = tx(p.x2, p.y2);
+    return { ...p, x1: a1, y1: b1, x2: a2, y2: b2 };
+  }
+  const [a, b] = tx(p.x, p.y);
+  const qc = p.q ? p.q[0] : 1, qs = p.q ? p.q[1] : 0;
+  return { ...p, x: a, y: b, q: [c * qc - s * qs, s * qc + c * qs] };
+}
+
+// ---------- overlap: each prim is a convex "core" (points) grown by a radius ----------
+
+interface Rounded { pts: [number, number][]; r: number }
+
+function rounded(p: Prim): Rounded {
+  if (p.k === 'circle') return { pts: [[p.x, p.y]], r: p.r };
+  if (p.k === 'capsule') return { pts: [[p.x1, p.y1], [p.x2, p.y2]], r: p.r };
+  const c = p.q ? p.q[0] : 1, s = p.q ? p.q[1] : 0;
+  const hw = p.hw - p.r, hh = p.hh - p.r;
+  const corner = (u: number, v: number): [number, number] => [p.x + c * u - s * v, p.y + s * u + c * v];
+  return { pts: [corner(-hw, -hh), corner(hw, -hh), corner(hw, hh), corner(-hw, hh)], r: p.r };
+}
+
+function segDist2(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
+  const dx = bx - ax, dy = by - ay;
+  const L = dx * dx + dy * dy;
+  let t = L > 0 ? ((px - ax) * dx + (py - ay) * dy) / L : 0;
+  t = Math.max(0, Math.min(1, t));
+  const qx = ax + t * dx - px, qy = ay + t * dy - py;
+  return qx * qx + qy * qy;
+}
+
+function inside(pt: [number, number], poly: [number, number][]) {
+  if (poly.length < 3) return false;
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
+    const cr = (bx - ax) * (pt[1] - ay) - (by - ay) * (pt[0] - ax);
+    if (cr !== 0) {
+      if (sign === 0) sign = Math.sign(cr);
+      else if (Math.sign(cr) !== sign) return false;
+    }
+  }
+  return true;
+}
+
+/** Distance between two convex cores (0 if they intersect). */
+function coreDistance(a: [number, number][], b: [number, number][]): number {
+  if (a.some((p) => inside(p, b)) || b.some((p) => inside(p, a))) return 0;
+  let best = Infinity;
+  const edges = (P: [number, number][]) => (P.length === 1 ? [[P[0], P[0]]] : P.map((p, i) => [p, P[(i + 1) % P.length]]));
+  for (const [a1, a2] of edges(a)) {
+    for (const [b1, b2] of edges(b)) {
+      // segment–segment distance via endpoint–segment distances (also detects crossings below)
+      best = Math.min(best,
+        segDist2(a1[0], a1[1], b1[0], b1[1], b2[0], b2[1]), segDist2(a2[0], a2[1], b1[0], b1[1], b2[0], b2[1]),
+        segDist2(b1[0], b1[1], a1[0], a1[1], a2[0], a2[1]), segDist2(b2[0], b2[1], a1[0], a1[1], a2[0], a2[1]));
+      if (cross(a1, a2, b1, b2)) return 0;
+    }
+  }
+  return Math.sqrt(best);
+}
+
+function cross(p1: [number, number], p2: [number, number], q1: [number, number], q2: [number, number]) {
+  const o = (a: [number, number], b: [number, number], c: [number, number]) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  const d1 = o(p1, p2, q1), d2 = o(p1, p2, q2), d3 = o(q1, q2, p1), d4 = o(q1, q2, p2);
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}
+
+/** Do the solid shapes of two parts overlap (more than a hair)? */
+export function partsOverlap(a: PartDef, b: PartDef, slop = 0.005): boolean {
+  for (const pa of partPrims(a).map(rounded)) {
+    for (const pb of partPrims(b).map(rounded)) {
+      if (coreDistance(pa.pts, pb.pts) < pa.r + pb.r - slop) return true;
+    }
+  }
+  return false;
+}
+
+/** Ids of parts that `d` overlaps in the level. Parts joined by a gear mesh may touch. */
+export function overlapping(level: Level, d: PartDef): string[] {
+  const meshed = new Set<string>();
+  for (const l of level.links) {
+    if (l.type === 'mesh' && (l.from === d.id || l.to === d.id)) meshed.add(l.from === d.id ? l.to : l.from);
+  }
+  const out: string[] = [];
+  for (const o of level.parts) {
+    if (o.id === d.id || o.type === 'goal' || meshed.has(o.id)) continue;
+    if (partsOverlap(d, o)) out.push(o.id);
+  }
+  // Must stay inside the room (floor at y = 0, walls at x = 0 and 16).
+  for (const p of partPrims(d).map(rounded)) {
+    for (const [x, y] of p.pts) {
+      if (y - p.r < -0.005 || x - p.r < -0.005 || x + p.r > 16.005 || y + p.r > 9.005) {
+        out.push('room');
+        return out;
+      }
+    }
+  }
+  return out;
+}

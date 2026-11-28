@@ -1,352 +1,311 @@
-// Draws a Sim with PixiJS. World units are metres (y up); the stage is 16×9 m
-// at 96 px per metre, scaled to fit the window.
+// Draws a Sim with PixiJS using the part art from src/art/parts.ts.
+// World units are metres (y up); the stage is 16 m × 9.3 m (room + floor) at 96 px/m.
+// Every sprite's origin is its physics body's origin, so art and physics line up exactly.
 
-import { Container, Graphics, Text } from 'pixi.js';
-import { CELL, WORLD_H, WORLD_W, type PartDef } from '../sim/level.ts';
-import { BOWL, HAMSTER, PULLEY_R, type Sim } from '../sim/sim.ts';
-import { rotCos, rotSin } from '../sim/rot.ts';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { CELL, WORLD_H, WORLD_W, type Level, type PartDef } from '../sim/level.ts';
+import { BUTTON, CONVEYOR, HAMSTER, PULLEY, type Prim } from '../sim/geometry.ts';
+import { partPrims } from '../sim/placement.ts';
+import type { Sim } from '../sim/sim.ts';
+import {
+  PAL, ballArt, bowlArt, buttonBaseArt, buttonCapArt, conveyorArt, crateArt, gearArt, goalStarArt,
+  hamsterArt, hamsterStandArt, hamsterWheelArt, hookArt, plankArt, pulleyFrameArt, pulleyWheelArt,
+  scissorsArt, weightArt, type Art,
+} from '../art/parts.ts';
 
 export const PPM = 96;
+const FLOOR_M = 0.3;
 export const STAGE_W = WORLD_W * PPM;
-export const STAGE_H = WORLD_H * PPM;
-
-export const C = {
-  ink: 0x2b2420,
-  paper: 0xfff4e0,
-  bench: 0xf3e3c3,
-  tomato: 0xe8553d,
-  tomatoDark: 0xb83a28,
-  mustard: 0xf2b33d,
-  mustardDark: 0xc98a1c,
-  teal: 0x5b8c85,
-  tealDark: 0x3f6b65,
-  wood: 0xd9a25b,
-  woodDark: 0xa8743a,
-  sky: 0x8ec5d6,
-  ginger: 0xe9a15a,
-  pink: 0xf7c7b5,
-  steel: 0x8a8f96,
-  rope: 0x7a5a3a,
-  green: 0x6bbf59,
-};
-
-const OUT = 4; // outline width in px
+export const STAGE_H = (WORLD_H + FLOOR_M) * PPM;
 
 export const sx = (x: number) => x * PPM;
 export const sy = (y: number) => (WORLD_H - y) * PPM;
+const hex = (c: string) => parseInt(c.slice(1), 16);
+
+// ---------- textures from SVG ----------
+
+const RES = 3; // rasterise art at 3× so it stays crisp when the stage is scaled up
+const cache = new Map<string, { tex: Texture; art: Art }>();
+const pending = new Map<string, Promise<void>>();
+
+function artFor(key: string): Art {
+  const [kind, a, b] = key.split(':');
+  switch (kind) {
+    case 'ball': return ballArt(a as 'rubber' | 'bowling' | 'marble');
+    case 'crate': return crateArt(a === 'star');
+    case 'weight': return weightArt();
+    case 'plank': return plankArt(Number(a) * CELL, b === 'thin');
+    case 'bowl': return bowlArt();
+    case 'hstand': return hamsterStandArt();
+    case 'hwheel': return hamsterWheelArt();
+    case 'hamster': return hamsterArt(a === 'sleep' ? 'sleep' : (Number(a) as 0 | 1 | 2 | 3));
+    case 'conveyor': return conveyorArt(Number(a) * CELL);
+    case 'gear': return gearArt();
+    case 'pframe': return pulleyFrameArt();
+    case 'pwheel': return pulleyWheelArt();
+    case 'hook': return hookArt();
+    case 'bbase': return buttonBaseArt();
+    case 'bcap': return buttonCapArt();
+    case 'scissors': return scissorsArt(a === 'closed');
+    case 'star': return goalStarArt();
+  }
+  throw new Error(`no art for ${key}`);
+}
+
+function load(key: string): Promise<void> {
+  if (cache.has(key)) return Promise.resolve();
+  if (pending.has(key)) return pending.get(key)!;
+  const p = (async () => {
+    const art = artFor(key);
+    const img = new Image();
+    img.src = URL.createObjectURL(new Blob([art.svg], { type: 'image/svg+xml' }));
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(art.box.w * RES);
+    c.height = Math.ceil(art.box.h * RES);
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    cache.set(key, { tex: Texture.from(c), art });
+  })();
+  pending.set(key, p);
+  return p;
+}
+
+function keysFor(d: PartDef): string[] {
+  switch (d.type) {
+    case 'plank': return [`plank:${d.len}:${d.thin ? 'thin' : ''}`];
+    case 'ball': return [`ball:${d.kind}`];
+    case 'crate': return [`crate:${d.star ? 'star' : ''}`];
+    case 'weight': return ['weight'];
+    case 'bowl': return ['bowl'];
+    case 'hamster': return ['hstand', 'hwheel', 'hamster:sleep', 'hamster:0', 'hamster:1', 'hamster:2', 'hamster:3'];
+    case 'conveyor': return [`conveyor:${d.len}`];
+    case 'gear': return ['gear'];
+    case 'hook': return ['hook'];
+    case 'pulley': return ['pframe', 'pwheel'];
+    case 'button': return ['bbase', 'bcap'];
+    case 'goal': return ['star'];
+  }
+}
+
+/** Load every texture a level needs (cached; cheap after the first time). */
+export async function loadLevelArt(level: Level) {
+  const keys = new Set<string>(['scissors:open', 'scissors:closed']);
+  for (const d of level.parts) keysFor(d).forEach((k) => keys.add(k));
+  await Promise.all([...keys].map(load));
+}
+
+function sprite(key: string): Sprite {
+  const c = cache.get(key)!;
+  const s = new Sprite(c.tex);
+  s.scale.set(1 / RES);
+  s.anchor.set(-c.art.box.x / c.art.box.w, -c.art.box.y / c.art.box.h);
+  return s;
+}
+
+function setTex(s: Sprite, key: string) {
+  const c = cache.get(key)!;
+  if (s.texture !== c.tex) s.texture = c.tex;
+}
+
+// ---------- view ----------
 
 interface Item {
   def: PartDef;
   node: Container;
-  spin?: Container; // rotates with the body (wheels)
-  extra?: Record<string, Graphics | Container | Text>;
+  main?: Sprite;
+  spin?: Sprite;
+  cap?: Sprite;
+  hamster?: Sprite;
+  treads?: Graphics;
+  zone?: Graphics;
 }
 
 export class View {
   root = new Container();
   private bg = new Graphics();
-  private under = new Container(); // belts, ropes
+  private grid = new Graphics();
+  private back = new Container(); // belts
   private parts = new Container();
-  private over = new Container(); // selection, labels
-  private ropeG = new Graphics();
+  private front = new Container(); // ropes, scissors, selection, debug
   private beltG = new Graphics();
+  private ropeG = new Graphics();
+  private wireG = new Graphics();
   private selG = new Graphics();
+  private debugG = new Graphics();
+  private scissors = new Map<string, Sprite>();
   private items = new Map<string, Item>();
   private sim!: Sim;
-  private conveyorPhase = new Map<string, number>();
+  private pulleyStart = new Map<string, number>();
+  private snipAt = new Map<string, [number, number]>(); // where each rope's scissors sit (fixed)
+  debug = false;
 
   constructor() {
-    this.root.addChild(this.bg, this.under, this.parts, this.over);
-    this.under.addChild(this.beltG, this.ropeG);
-    this.over.addChild(this.selG);
-    this.drawBackground();
+    this.root.addChild(this.bg, this.grid, this.back, this.parts, this.front);
+    this.back.addChild(this.beltG);
+    this.front.addChild(this.wireG, this.ropeG, this.selG, this.debugG);
+    this.drawRoom();
   }
 
-  private drawBackground() {
+  private drawRoom() {
     const g = this.bg;
-    g.rect(0, 0, STAGE_W, STAGE_H).fill(0xfffbf2);
+    const W = STAGE_W, floorY = sy(0);
+    // Workshop wall: warm boards with soft seams.
+    g.rect(0, 0, W, floorY).fill(hex('#FBF1DE'));
+    for (let x = 0; x <= W; x += PPM) {
+      g.rect(x, 0, PPM / 2, floorY).fill({ color: hex('#F6E8CF'), alpha: 0.7 });
+      g.moveTo(x, 0).lineTo(x, floorY);
+    }
+    g.stroke({ width: 1.5, color: hex(PAL.ink), alpha: 0.06 });
+    // Floor: wooden boards (y < 0).
+    g.rect(0, floorY, W, FLOOR_M * PPM).fill(hex(PAL.wood));
+    g.rect(0, floorY, W, 6).fill(hex(PAL.woodLt));
+    for (let x = 40, i = 0; x < W; x += 150 + (i % 3) * 40, i++) g.moveTo(x, floorY + 8).lineTo(x, floorY + FLOOR_M * PPM);
+    g.stroke({ width: 2.5, color: hex(PAL.woodDk) });
+    g.moveTo(0, floorY).lineTo(W, floorY).stroke({ width: 4, color: hex(PAL.ink) });
+    // Edit grid (shown only while building).
     const cell = CELL * PPM;
-    for (let x = 0; x <= STAGE_W; x += cell) g.moveTo(x, 0).lineTo(x, STAGE_H);
-    for (let y = 0; y <= STAGE_H; y += cell) g.moveTo(0, y).lineTo(STAGE_W, y);
-    g.stroke({ width: 1, color: C.ink, alpha: 0.06 });
-    for (let x = 0; x <= STAGE_W; x += cell * 4) g.moveTo(x, 0).lineTo(x, STAGE_H);
-    for (let y = 0; y <= STAGE_H; y += cell * 4) g.moveTo(0, y).lineTo(STAGE_W, y);
-    g.stroke({ width: 1, color: C.ink, alpha: 0.08 });
-    // floor
-    g.rect(0, STAGE_H - 10, STAGE_W, 10).fill(C.woodDark);
-    g.moveTo(0, STAGE_H - 10).lineTo(STAGE_W, STAGE_H - 10).stroke({ width: OUT, color: C.ink });
+    for (let x = 0; x <= W; x += cell) this.grid.moveTo(x, 0).lineTo(x, floorY);
+    for (let y = floorY; y >= 0; y -= cell) this.grid.moveTo(0, y).lineTo(W, y);
+    this.grid.stroke({ width: 1, color: hex(PAL.ink), alpha: 0.07 });
   }
 
   bind(sim: Sim) {
     this.sim = sim;
     this.parts.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.items.clear();
-    this.conveyorPhase.clear();
-    // Draw back-to-front: scenery, then machines, then loose objects.
-    const order: PartDef['type'][] = ['goal', 'hook', 'button', 'plank', 'conveyor', 'wheel', 'pulley', 'bowl', 'hamster', 'crate', 'ball'];
+    this.scissors.forEach((s) => s.destroy());
+    this.scissors.clear();
+    this.pulleyStart.clear();
+    const order: PartDef['type'][] = ['goal', 'hook', 'pulley', 'plank', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'weight', 'crate', 'ball'];
     const defs = [...sim.level.parts].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
     for (const d of defs) {
-      const item = this.makeItem(d);
-      this.items.set(d.id, item);
-      this.parts.addChild(item.node);
+      const it = this.makeItem(d);
+      this.items.set(d.id, it);
+      this.parts.addChild(it.node);
+    }
+    this.snipAt.clear();
+    for (const r of sim.ropeViews()) {
+      this.snipAt.set(r.id, [(sx(r.ax) + sx(r.bx)) / 2, (sy(r.ay) + sy(r.by)) / 2]);
+      const s = sprite('scissors:open');
+      this.scissors.set(r.id, s);
+      this.front.addChild(s);
+    }
+    for (const p of sim.pulleyViews()) {
+      this.pulleyStart.set(p.pulley, Math.hypot(p.ga[0] - p.a[0], p.ga[1] - p.a[1]));
     }
   }
-
-  // ---------- part drawings (local px, y down, centred on the body) ----------
 
   private makeItem(d: PartDef): Item {
     const node = new Container();
-    const item: Item = { def: d, node, extra: {} };
-    const g = new Graphics();
-    node.addChild(g);
+    const it: Item = { def: d, node };
+    const add = (key: string) => {
+      const s = sprite(key);
+      node.addChild(s);
+      return s;
+    };
     switch (d.type) {
-      case 'plank': {
-        const w = d.len * CELL * PPM;
-        const h = d.thin ? 8 : 0.2 * PPM;
-        g.roundRect(-w / 2, -h / 2, w, h, Math.min(6, h / 2)).fill(d.thin ? C.steel : C.wood).stroke({ width: OUT, color: C.ink });
-        if (!d.thin) {
-          for (let x = -w / 2 + 14; x < w / 2 - 20; x += 36) g.moveTo(x, -2).lineTo(x + 22, -2);
-          g.stroke({ width: 2.5, color: C.woodDark, cap: 'round' });
-          g.circle(-w / 2 + 12, 0, 3.5).circle(w / 2 - 12, 0, 3.5).fill(C.ink);
-        }
+      case 'hamster':
+        it.main = add('hstand');
+        it.spin = add('hwheel');
+        it.hamster = add('hamster:sleep');
+        // Feet on the inner running surface of the wheel.
+        it.hamster.y = m(HAMSTER.wheelR) - 15 - 30;
         break;
-      }
-      case 'ball': {
-        const r = { rubber: 0.3, bowling: 0.35, marble: 0.1 }[d.kind] * PPM;
-        const fill = { rubber: C.tomato, bowling: 0x3a3f52, marble: C.sky }[d.kind];
-        g.circle(0, 0, r).fill(fill).stroke({ width: d.kind === 'marble' ? 3 : OUT, color: C.ink });
-        if (d.kind === 'rubber') g.moveTo(-r + 3, 2).quadraticCurveTo(0, -r * 0.4, r - 3, 2).stroke({ width: 3, color: C.ink });
-        g.ellipse(-r * 0.35, -r * 0.4, r * 0.28, r * 0.17).fill({ color: 0xffffff, alpha: 0.7 });
+      case 'pulley':
+        it.main = add('pframe');
+        it.spin = add('pwheel');
         break;
-      }
-      case 'crate': {
-        const s = 0.5 * PPM;
-        if (d.heavy) {
-          g.roundRect(-s / 2, -s / 2 + 6, s, s - 6, 8).fill(0x55606e).stroke({ width: OUT, color: C.ink });
-          g.roundRect(-s / 4, -s / 2 - 4, s / 2, 14, 6).stroke({ width: OUT, color: C.ink });
-          const t = new Text({ text: 'HEAVY', style: { fontFamily: 'system-ui', fontWeight: '800', fontSize: 11, fill: C.paper } });
-          t.anchor.set(0.5);
-          t.y = 6;
-          node.addChild(t);
-        } else {
-          g.roundRect(-s / 2, -s / 2, s, s, 5).fill(C.wood).stroke({ width: OUT, color: C.ink });
-          g.moveTo(-s / 2 + 6, -s / 2 + 6).lineTo(s / 2 - 6, s / 2 - 6).moveTo(s / 2 - 6, -s / 2 + 6).lineTo(-s / 2 + 6, s / 2 - 6);
-          g.stroke({ width: 3, color: C.woodDark });
-          g.rect(-s / 2, -s / 2, s, s).stroke({ width: 0 });
-          if (d.id === 'flag') {
-            g.moveTo(0, -s / 2).lineTo(0, -s / 2 - 34).stroke({ width: 3, color: C.ink });
-            g.poly([0, -s / 2 - 34, 22, -s / 2 - 27, 0, -s / 2 - 20]).fill(C.tomato).stroke({ width: 2.5, color: C.ink });
-          }
-        }
+      case 'button':
+        it.main = add('bbase');
+        it.cap = sprite('bcap');
+        node.addChildAt(it.cap, 0);
         break;
-      }
-      case 'bowl': {
-        const w = BOWL.halfW * 2 * PPM;
-        const h = BOWL.wallH * PPM;
-        const t = BOWL.wall * 2 * PPM;
-        // drawn with origin at bottom centre
-        g.moveTo(-w / 2, -h).lineTo(-w / 2, 0).lineTo(w / 2, 0).lineTo(w / 2, -h).lineTo(w / 2 - t, -h).lineTo(w / 2 - t, -t).lineTo(-w / 2 + t, -t).lineTo(-w / 2 + t, -h).closePath();
-        g.fill(C.teal).stroke({ width: OUT, color: C.ink, join: 'round' });
-        // seeds painted on the front
-        for (const [x, y] of [[-20, -h * 0.55], [0, -h * 0.6], [20, -h * 0.5]]) g.ellipse(x, y, 5, 8).fill(C.paper).stroke({ width: 2, color: C.ink });
-        break;
-      }
-      case 'hamster': {
-        const R = HAMSTER.wheelR * PPM;
-        const stand = new Graphics();
-        stand.moveTo(-R * 0.55, R + 18).lineTo(0, 0).lineTo(R * 0.55, R + 18).stroke({ width: 10, color: C.teal, cap: 'round', join: 'round' });
-        stand.roundRect(-R * 0.75, R + 12, R * 1.5, 12, 6).fill(C.tealDark).stroke({ width: OUT, color: C.ink });
-        node.addChildAt(stand, 0);
-        g.circle(0, 0, R).fill({ color: C.paper, alpha: 0.85 }).stroke({ width: 5, color: C.ink });
-        const spin = new Container();
-        const sp = new Graphics();
-        sp.circle(0, 0, R - 8).stroke({ width: 10, color: C.mustard });
-        for (let k = 0; k < 8; k++) {
-          const c = rotCos(k * 3), s = rotSin(k * 3);
-          sp.moveTo(c * 10, s * 10).lineTo(c * (R - 8), s * (R - 8));
-        }
-        sp.stroke({ width: 3, color: C.mustardDark });
-        sp.circle(0, 0, HAMSTER.hubR * PPM).stroke({ width: 3, color: C.ink, alpha: 0.5 });
-        sp.circle(0, 0, 9).fill(C.teal).stroke({ width: OUT, color: C.ink });
-        spin.addChild(sp);
-        node.addChild(spin);
-        item.spin = spin;
-        const hamster = drawHamster();
-        hamster.node.y = R - 30;
-        node.addChild(hamster.node);
-        item.extra = hamster.parts;
-        break;
-      }
-      case 'wheel': {
-        const r = d.r * CELL * PPM;
-        const spin = new Container();
-        const sp = new Graphics();
-        if (d.look === 'gear') {
-          const teeth = 10;
-          const pts: number[] = [];
-          for (let k = 0; k < teeth * 2; k++) {
-            const rr = k % 2 === 0 ? r + 7 : r - 1;
-            const a = (k / (teeth * 2)) * Math.PI * 2; // drawing only
-            pts.push(Math.cos(a) * rr, Math.sin(a) * rr);
-          }
-          sp.poly(pts).fill(C.mustard).stroke({ width: 3, color: C.ink, join: 'round' });
-          sp.circle(0, 0, 5).fill(C.ink);
-        } else {
-          sp.circle(0, 0, r).fill(C.steel).stroke({ width: OUT, color: C.ink });
-          sp.moveTo(-r + 5, 0).lineTo(r - 5, 0).moveTo(0, -r + 5).lineTo(0, r - 5).stroke({ width: 3, color: C.ink });
-        }
-        spin.addChild(sp);
-        node.addChild(spin);
-        item.spin = spin;
-        break;
-      }
       case 'conveyor': {
-        const w = d.len * CELL * PPM;
-        const h = 0.4 * PPM;
-        g.roundRect(-w / 2, -h / 2, w, h, h / 2).fill(0x4a4440).stroke({ width: OUT, color: C.ink });
-        const dash = new Graphics();
-        node.addChild(dash);
-        item.extra = { dash };
-        break;
-      }
-      case 'hook': {
-        g.rect(-14, -6, 28, 8).fill(C.steel).stroke({ width: 3, color: C.ink });
-        g.circle(0, 8, 7).stroke({ width: 4, color: C.ink });
-        break;
-      }
-      case 'pulley': {
-        const r = PULLEY_R * PPM;
-        g.moveTo(0, 0).lineTo(0, -r - 22).stroke({ width: 6, color: C.ink });
-        g.rect(-18, -r - 26, 36, 8).fill(C.steel).stroke({ width: 3, color: C.ink });
-        const spin = new Container();
-        const sp = new Graphics();
-        sp.circle(0, 0, r).fill(C.mustard).stroke({ width: OUT, color: C.ink });
-        sp.circle(0, 0, r - 9).stroke({ width: 2, color: C.mustardDark });
-        sp.moveTo(-r + 10, 0).lineTo(r - 10, 0).stroke({ width: 3, color: C.ink });
-        sp.circle(0, 0, 5).fill(C.ink);
-        spin.addChild(sp);
-        node.addChild(spin);
-        item.spin = spin;
-        break;
-      }
-      case 'button': {
-        g.roundRect(-40, -10, 80, 14, 5).fill(C.steel).stroke({ width: OUT, color: C.ink });
-        const cap = new Graphics();
-        cap.roundRect(-26, -24, 52, 16, 8).fill(C.tomato).stroke({ width: OUT, color: C.ink });
-        node.addChildAt(cap, 0);
-        item.extra = { cap };
+        it.main = add(keysFor(d)[0]);
+        it.treads = new Graphics();
+        node.addChild(it.treads);
         break;
       }
       case 'goal': {
-        const w = d.w * CELL * PPM, h = d.h * CELL * PPM;
-        g.roundRect(0, 0, w, h, 14).fill({ color: C.mustard, alpha: 0.18 }).stroke({ width: 3, color: C.mustardDark, alpha: 0.9 });
-        const star = new Graphics();
-        star.poly(starPts(0, 0, 22, 10)).fill(C.mustard).stroke({ width: 3, color: C.ink, join: 'round' });
-        star.position.set(w - 20, 20);
-        node.addChild(star);
-        item.extra = { star, box: g };
+        it.zone = new Graphics();
+        node.addChild(it.zone);
+        it.spin = add('star');
         break;
       }
+      default:
+        it.main = add(keysFor(d)[0]);
     }
-    return item;
+    return it;
   }
 
-  // ---------- per-frame update ----------
-
-  update(frameMs: number, selected: string | null, editing: boolean) {
+  update(selected: string | null, editing: boolean, blocked: string | null) {
     const sim = this.sim;
+    this.grid.visible = editing;
     for (const it of this.items.values()) {
       const d = it.def;
       const rt = sim.parts.get(d.id)!;
       switch (d.type) {
-        case 'plank':
-        case 'ball':
-        case 'crate': {
+        case 'goal': {
+          const w = d.w * CELL * PPM, h = d.h * CELL * PPM;
+          it.node.position.set(sx(d.x * CELL), sy((d.y + d.h) * CELL));
+          const z = it.zone!;
+          z.clear();
+          const on = sim.success;
+          z.roundRect(0, 0, w, h, 16).fill({ color: hex(on ? '#6BBF59' : PAL.mustard), alpha: on ? 0.3 : 0.14 });
+          dashedRect(z, 4, 4, w - 8, h - 8, 12, 9);
+          z.stroke({ width: 3, color: hex(on ? '#3F8F33' : PAL.mustardDk), alpha: 0.9 });
+          it.spin!.position.set(w / 2, h / 2);
+          const t = sim.tick - sim.successTick;
+          it.spin!.rotation = on ? Math.min(t, 40) * 0.157 : 0;
+          it.spin!.scale.set((on ? 1.25 + 0.08 * Math.sin(t * 0.2) : 1) / RES);
+          break;
+        }
+        case 'hamster': {
+          const p = sim.pose(d.id)!;
+          it.node.position.set(sx(p.x), sy(p.y));
+          it.spin!.rotation = -sim.poseOf(rt.rotor).a;
+          setTex(it.hamster!, rt.awake ? `hamster:${Math.floor(sim.tick / 5) % 4}` : 'hamster:sleep');
+          break;
+        }
+        case 'pulley': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          const pv = sim.pulleyViews().find((p) => p.pulley === d.id);
+          if (pv) {
+            const lenA = Math.hypot(pv.ga[0] - pv.a[0], pv.ga[1] - pv.a[1]);
+            it.spin!.rotation = (lenA - (this.pulleyStart.get(d.id) ?? lenA)) / PULLEY.r;
+          }
+          break;
+        }
+        case 'button': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          const c = sim.poseOf(rt.cap);
+          it.cap!.position.set(0, -(c.y - d.y * CELL) * PPM);
+          break;
+        }
+        case 'conveyor': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          drawTreads(it.treads!, d.len * CELL, rt.beltDist ?? 0);
+          break;
+        }
+        case 'gear': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          it.main!.rotation = -sim.poseOf(rt.rotor).a;
+          break;
+        }
+        default: {
           const p = sim.pose(d.id)!;
           it.node.position.set(sx(p.x), sy(p.y));
           it.node.rotation = -p.a;
-          break;
-        }
-        case 'bowl':
-          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
-          break;
-        case 'hamster':
-        case 'wheel': {
-          const p = sim.pose(d.id)!;
-          it.node.position.set(sx(p.x), sy(p.y));
-          it.spin!.rotation = -p.a;
-          if (d.type === 'hamster') animateHamster(it.extra!, !!rt.awake, sim.tick, frameMs);
-          break;
-        }
-        case 'pulley':
-          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
-          break;
-        case 'conveyor': {
-          const len = d.len * CELL;
-          it.node.position.set(sx(d.x * CELL + len / 2), sy(d.y * CELL));
-          const speed = rt.beltSpeed ?? 0;
-          const ph = ((this.conveyorPhase.get(d.id) ?? 0) + speed * (1 / 60)) % 0.4;
-          this.conveyorPhase.set(d.id, ph);
-          const dash = it.extra!.dash as Graphics;
-          dash.clear();
-          const w = len * PPM;
-          for (let x = -w / 2 + 14 + ph * PPM; x < w / 2 - 14; x += 0.4 * PPM) dash.moveTo(x, -6).lineTo(Math.min(x + 18, w / 2 - 14), -6);
-          dash.stroke({ width: 4, color: C.mustard, cap: 'round' });
-          dash.circle(-w / 2 + 19, 0, 13).circle(w / 2 - 19, 0, 13).fill(C.steel).stroke({ width: 3, color: C.ink });
-          break;
-        }
-        case 'hook':
-          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
-          break;
-        case 'button': {
-          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL) + 6);
-          (it.extra!.cap as Graphics).y = rt.pressed ? 10 : 0;
-          break;
-        }
-        case 'goal': {
-          it.node.position.set(sx(d.x * CELL), sy((d.y + d.h) * CELL));
-          const star = it.extra!.star as Graphics;
-          star.rotation = sim.success ? (sim.tick - sim.successTick) * 0.08 : 0;
-          star.scale.set(sim.success ? 1.3 : 1);
-          (it.extra!.box as Graphics).tint = sim.success ? C.green : 0xffffff;
-          break;
         }
       }
+      it.node.alpha = blocked === d.id ? 0.55 : 1;
+      if (it.main) it.main.tint = blocked === d.id ? 0xff8080 : 0xffffff;
     }
-    this.drawRopes();
     this.drawBelts();
-    this.drawSelection(selected, editing);
-  }
-
-  private drawRopes() {
-    const g = this.ropeG;
-    g.clear();
-    for (const r of this.sim.ropeViews()) {
-      const len = Math.hypot(r.bx - r.ax, r.by - r.ay);
-      if (r.cut) {
-        // two dangling ends that shrink back after the snip
-        const t = Math.min(1, (this.sim.tick - (r.cutTick ?? 0)) / 20);
-        const mx = (r.ax + r.bx) / 2, my = (r.ay + r.by) / 2;
-        g.moveTo(sx(r.ax), sy(r.ay)).lineTo(sx(r.ax + (mx - r.ax) * (1 - t * 0.6)), sy(r.ay + (my - r.ay) * (1 - t * 0.6)) + t * 20);
-        g.moveTo(sx(r.bx), sy(r.by)).lineTo(sx(r.bx + (mx - r.bx) * (1 - t * 0.6)), sy(r.by + (my - r.by) * (1 - t * 0.6)) + t * 20);
-      } else {
-        const slack = Math.max(0, r.maxLen - len);
-        const mx = (sx(r.ax) + sx(r.bx)) / 2, my = (sy(r.ay) + sy(r.by)) / 2 + slack * PPM * 0.7;
-        g.moveTo(sx(r.ax), sy(r.ay)).quadraticCurveTo(mx, my, sx(r.bx), sy(r.by));
-        // scissors waiting on the rope
-        this.drawScissors(g, (sx(r.ax) + sx(r.bx)) / 2, (sy(r.ay) + sy(r.by)) / 2);
-      }
-    }
-    g.stroke({ width: 4, color: C.rope, cap: 'round' });
-    for (const p of this.sim.pulleyViews()) {
-      g.moveTo(sx(p.ga[0]), sy(p.ga[1])).lineTo(sx(p.a[0]), sy(p.a[1]));
-      g.moveTo(sx(p.gb[0]), sy(p.gb[1])).lineTo(sx(p.b[0]), sy(p.b[1]));
-    }
-    g.stroke({ width: 4, color: C.rope, cap: 'round' });
-  }
-
-  private drawScissors(g: Graphics, x: number, y: number) {
-    g.circle(x - 16, y - 6, 6).circle(x - 16, y + 6, 6).moveTo(x - 10, y - 4).lineTo(x + 12, y + 3).moveTo(x - 10, y + 4).lineTo(x + 12, y - 3);
+    this.drawRopes();
+    this.drawSelection(selected, editing, blocked);
+    this.drawDebug();
   }
 
   private drawBelts() {
@@ -354,128 +313,206 @@ export class View {
     g.clear();
     for (const l of this.sim.level.links) {
       if (l.type !== 'belt') continue;
-      const a = this.sim.pose(l.from)!, b = this.sim.pose(l.to)!;
-      const ra = radiusPx(this.sim.parts.get(l.from)!.def), rb = radiusPx(this.sim.parts.get(l.to)!.def);
+      const A = this.sim.parts.get(l.from)!, B = this.sim.parts.get(l.to)!;
+      const a = this.sim.poseOf(A.rotor), b = this.sim.poseOf(B.rotor);
+      const ra = beltR(A.def) * PPM, rb = beltR(B.def) * PPM;
       const ax = sx(a.x), ay = sy(a.y), bx = sx(b.x), by = sy(b.y);
-      const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy);
-      const nx = -dy / L, ny = dx / L;
-      g.moveTo(ax + nx * ra, ay + ny * ra).lineTo(bx + nx * rb, by + ny * rb);
-      g.moveTo(ax - nx * ra, ay - ny * ra).lineTo(bx - nx * rb, by - ny * rb);
+      const L = Math.hypot(bx - ax, by - ay);
+      const nx = -(by - ay) / L, ny = (bx - ax) / L;
+      for (const [w, col] of [[7, PAL.ink], [3.5, PAL.rubberLt]] as const) {
+        g.moveTo(ax + nx * ra, ay + ny * ra).lineTo(bx + nx * rb, by + ny * rb);
+        g.moveTo(ax - nx * ra, ay - ny * ra).lineTo(bx - nx * rb, by - ny * rb);
+        g.stroke({ width: w, color: hex(col), cap: 'round' });
+      }
+      // the belt wraps the drive pulley on the back of the wheel
+      g.circle(ax, ay, ra).stroke({ width: 7, color: hex(PAL.ink) });
+      g.circle(ax, ay, ra).stroke({ width: 3.5, color: hex(PAL.rubberLt) });
     }
-    g.stroke({ width: 5, color: C.ink, cap: 'round' });
-    // wire from each button to the rope it cuts
-    for (const l of this.sim.level.links) {
-      if (l.type !== 'rope' || !l.cutBy) continue;
-      const btn = this.sim.parts.get(l.cutBy)!.def;
-      const r = this.sim.ropeViews().find((v) => v.id === l.id)!;
-      const x0 = sx(btn.x * CELL), y0 = sy(btn.y * CELL) - 4;
-      const x1 = (sx(r.ax) + sx(r.bx)) / 2 - 16, y1 = (sy(r.ay) + sy(r.by)) / 2 + 10;
-      dashed(g, x0, y0, x0, y1 + (y0 - y1) * 0.0, 10);
-      dashed(g, x0, y1, x1, y1, 10);
-    }
-    g.stroke({ width: 2.5, color: C.tomato, alpha: 0.7 });
   }
 
-  private drawSelection(selected: string | null, editing: boolean) {
+  private drawRopes() {
+    const g = this.ropeG, w = this.wireG;
+    g.clear();
+    w.clear();
+    const stroke = () => {
+      g.stroke({ width: 6.5, color: hex(PAL.ink), cap: 'round', join: 'round' });
+    };
+    const ropePath = (fn: () => void) => {
+      fn();
+      stroke();
+      fn();
+      g.stroke({ width: 3.2, color: hex('#C9955A'), cap: 'round', join: 'round' });
+    };
+    for (const r of this.sim.ropeViews()) {
+      const sc = this.scissors.get(r.id)!;
+      const ax = sx(r.ax), ay = sy(r.ay), bx = sx(r.bx), by = sy(r.by);
+      const [mx, my] = this.snipAt.get(r.id)!;
+      if (r.cut) {
+        // Two ends recoil and dangle after the snip.
+        const t = Math.min(1, (this.sim.tick - (r.cutTick ?? 0)) / 18);
+        const ease = 1 - (1 - t) * (1 - t);
+        ropePath(() => g.moveTo(ax, ay).quadraticCurveTo(ax + (mx - ax) * 0.3, ay + 30 * ease, ax + (mx - ax) * (1 - 0.7 * ease), ay + (my - ay) * (1 - 0.7 * ease) + 40 * ease));
+        ropePath(() => g.moveTo(bx, by).quadraticCurveTo(bx + (mx - bx) * 0.3, by - 10 * ease, bx + (mx - bx) * (1 - 0.8 * ease), by + (my - by) * (1 - 0.8 * ease) + 18 * ease));
+        setTex(sc, 'scissors:closed');
+        sc.position.set(mx, my);
+        sc.alpha = Math.max(0, 1 - Math.max(0, this.sim.tick - (r.cutTick ?? 0) - 30) / 30);
+      } else {
+        const len = Math.hypot(r.bx - r.ax, r.by - r.ay);
+        const sag = Math.max(0, r.maxLen - len) * PPM * 0.7;
+        ropePath(() => g.moveTo(ax, ay).quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + sag, bx, by));
+        setTex(sc, 'scissors:open');
+        sc.position.set(mx, my + sag / 2);
+        sc.alpha = 1;
+        sc.rotation = Math.atan2(by - ay, bx - ax) + Math.PI / 2;
+      }
+      // wire from the button that triggers the snip
+      const link = this.sim.level.links.find((l) => l.id === r.id);
+      if (link?.type === 'rope' && link.cutBy) {
+        const btn = this.sim.parts.get(link.cutBy)!.def;
+        const x0 = sx(btn.x * CELL) - 30, y0 = sy(btn.y * CELL + 0.08);
+        dashedLine(w, x0, y0, x0, my, 10, 7);
+        dashedLine(w, x0, my, mx - 14, my, 10, 7);
+        w.stroke({ width: 3, color: hex(PAL.tomato), alpha: 0.75, cap: 'round' });
+      }
+    }
+    for (const p of this.sim.pulleyViews()) {
+      const cx = (p.ga[0] + p.gb[0]) / 2, cy = p.ga[1];
+      ropePath(() => {
+        g.moveTo(sx(p.a[0]), sy(p.a[1])).lineTo(sx(p.ga[0]), sy(p.ga[1]));
+        g.arc(sx(cx), sy(cy), PULLEY.r * PPM, Math.PI, 0);
+        g.lineTo(sx(p.b[0]), sy(p.b[1]));
+      });
+    }
+  }
+
+  private drawSelection(selected: string | null, editing: boolean, blocked: string | null) {
     const g = this.selG;
     g.clear();
     if (!editing) return;
     for (const d of this.sim.level.parts) {
       if (!('movable' in d) || !d.movable) continue;
-      const b = partBoundsPx(d, this.sim);
+      const b = partBoundsPx(d);
       const sel = d.id === selected;
-      g.roundRect(b.x - 8, b.y - 8, b.w + 16, b.h + 16, 14).stroke({ width: sel ? 4 : 2.5, color: sel ? C.tomato : C.teal, alpha: sel ? 1 : 0.6 });
+      const col = blocked === d.id ? '#D62F2F' : sel ? PAL.tomato : PAL.teal;
+      dashedRect(g, b.x - 10, b.y - 10, b.w + 20, b.h + 20, 10, 7);
+      g.stroke({ width: sel ? 4 : 3, color: hex(col), alpha: sel ? 1 : 0.7, cap: 'round' });
     }
+  }
+
+  private drawDebug() {
+    const g = this.debugG;
+    g.clear();
+    if (!this.debug) return;
+    // Live collision shapes from the physics state.
+    for (const d of this.sim.level.parts) {
+      for (const p of livePrims(this.sim, d)) drawPrimOutline(g, p);
+    }
+    g.stroke({ width: 1.5, color: 0xff00cc });
   }
 }
 
 // ---------- helpers ----------
 
-function radiusPx(d: PartDef): number {
-  if (d.type === 'hamster') return HAMSTER.hubR * PPM;
-  if (d.type === 'wheel') return d.r * CELL * PPM;
-  return 10;
+const m = (v: number) => v * PPM;
+
+function beltR(d: PartDef): number {
+  if (d.type === 'hamster') return HAMSTER.hubR;
+  if (d.type === 'conveyor') return CONVEYOR.r;
+  return 0.25;
 }
 
-function dashed(g: Graphics, x0: number, y0: number, x1: number, y1: number, seg: number) {
+function drawTreads(g: Graphics, lenM: number, dist: number) {
+  g.clear();
+  const x2 = (lenM - 2 * CONVEYOR.r) * PPM;
+  const r = CONVEYOR.r * PPM - 4;
+  const pitch = 22;
+  // Treads move along the top to the right and back along the bottom.
+  const off = ((dist * PPM) % pitch + pitch) % pitch;
+  for (let x = m(CONVEYOR.rollerR) + 4 + off; x < x2 - m(CONVEYOR.rollerR) - 4; x += pitch) {
+    g.moveTo(x, -r + 1).lineTo(x + 8, -r + 1);
+  }
+  for (let x = x2 - m(CONVEYOR.rollerR) - 12 - off; x > m(CONVEYOR.rollerR) + 4; x -= pitch) {
+    g.moveTo(x, r - 1).lineTo(x + 8, r - 1);
+  }
+  g.stroke({ width: 3, color: hex(PAL.mustard), cap: 'round' });
+}
+
+function dashedLine(g: Graphics, x0: number, y0: number, x1: number, y1: number, dash: number, gap: number) {
   const L = Math.hypot(x1 - x0, y1 - y0);
   if (L < 1) return;
-  const n = Math.floor(L / seg);
-  for (let i = 0; i < n; i += 2) {
-    const t0 = i / n, t1 = Math.min(1, (i + 1) / n);
-    g.moveTo(x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0).lineTo(x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1);
+  const ux = (x1 - x0) / L, uy = (y1 - y0) / L;
+  for (let t = 0; t < L; t += dash + gap) {
+    const e = Math.min(L, t + dash);
+    g.moveTo(x0 + ux * t, y0 + uy * t).lineTo(x0 + ux * e, y0 + uy * e);
   }
 }
 
-function starPts(cx: number, cy: number, R: number, r: number): number[] {
-  const pts: number[] = [];
-  for (let k = 0; k < 10; k++) {
-    const a = -Math.PI / 2 + (k * Math.PI) / 5;
-    const rr = k % 2 === 0 ? R : r;
-    pts.push(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
-  }
-  return pts;
+function dashedRect(g: Graphics, x: number, y: number, w: number, h: number, dash: number, gap: number) {
+  dashedLine(g, x, y, x + w, y, dash, gap);
+  dashedLine(g, x + w, y, x + w, y + h, dash, gap);
+  dashedLine(g, x + w, y + h, x, y + h, dash, gap);
+  dashedLine(g, x, y + h, x, y, dash, gap);
 }
 
-/** Screen-space bounding box for hit-testing and selection outlines. */
-export function partBoundsPx(d: PartDef, sim: Sim) {
-  const p = sim.pose(d.id);
-  const cx = p ? sx(p.x) : sx(d.x * CELL);
-  const cy = p ? sy(p.y) : sy(d.y * CELL);
-  if (d.type === 'plank') {
-    const L = d.len * CELL * PPM, T = 0.2 * PPM;
-    const c = Math.abs(rotCos(d.rot)), s = Math.abs(rotSin(d.rot));
-    const w = L * c + T * s, h = L * s + T * c;
-    return { x: cx - w / 2, y: cy - h / 2, w, h };
+/** Screen-space bounding box of a part's solid shapes at its start position. */
+export function partBoundsPx(d: PartDef) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of partPrims(d)) {
+    const pts: [number, number, number][] = p.k === 'circle' ? [[p.x, p.y, p.r]]
+      : p.k === 'capsule' ? [[p.x1, p.y1, p.r], [p.x2, p.y2, p.r]]
+      : rboxCorners(p).map(([a, b]) => [a, b, 0]);
+    for (const [x, y, r] of pts) {
+      x0 = Math.min(x0, sx(x - r)); x1 = Math.max(x1, sx(x + r));
+      y0 = Math.min(y0, sy(y + r)); y1 = Math.max(y1, sy(y - r));
+    }
   }
-  if (d.type === 'ball') {
-    const r = { rubber: 0.3, bowling: 0.35, marble: 0.1 }[d.kind] * PPM;
-    return { x: cx - r, y: cy - r, w: r * 2, h: r * 2 };
-  }
-  if (d.type === 'bowl') {
-    const w = BOWL.halfW * 2 * PPM, h = BOWL.wallH * PPM;
-    return { x: cx - w / 2, y: cy - h, w, h };
-  }
-  const s = 0.5 * PPM;
-  return { x: cx - s / 2, y: cy - s / 2, w: s, h: s };
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
-// ---------- the hamster (original character: round, ginger, white belly, big pink ears) ----------
-
-function drawHamster() {
-  const node = new Container();
-  const body = new Graphics();
-  body.ellipse(0, 0, 30, 21).fill(C.ginger).stroke({ width: OUT, color: C.ink });
-  body.ellipse(5, 7, 17, 10).fill(C.paper);
-  body.circle(-4, -19, 8).fill(C.pink).stroke({ width: 3, color: C.ink });
-  body.circle(22, -16, 8).fill(C.pink).stroke({ width: 3, color: C.ink });
-  body.circle(29, 3, 4).fill(C.tomato).stroke({ width: 2, color: C.ink });
-  const eyeOpen = new Graphics();
-  eyeOpen.circle(19, -4, 3.6).fill(C.ink).circle(20, -5, 1.2).fill(0xffffff);
-  const eyeShut = new Graphics();
-  eyeShut.moveTo(15, -4).quadraticCurveTo(19, -1, 23, -4).stroke({ width: 2.5, color: C.ink, cap: 'round' });
-  const legs = new Graphics();
-  const zzz = new Text({ text: 'z z z', style: { fontFamily: 'system-ui', fontWeight: '800', fontSize: 16, fill: C.ink } });
-  zzz.position.set(-10, -60);
-  node.addChild(legs, body, eyeOpen, eyeShut, zzz);
-  return { node, parts: { body, eyeOpen, eyeShut, legs, zzz } as Record<string, Graphics | Text> };
+function rboxCorners(p: Extract<Prim, { k: 'rbox' }>): [number, number][] {
+  const c = p.q ? p.q[0] : 1, s = p.q ? p.q[1] : 0;
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [p.x + c * u * p.hw - s * v * p.hh, p.y + s * u * p.hw + c * v * p.hh]);
 }
 
-function animateHamster(parts: Record<string, Graphics | Container | Text>, awake: boolean, tick: number, ms: number) {
-  const body = parts.body as Graphics;
-  const legs = parts.legs as Graphics;
-  (parts.eyeOpen as Graphics).visible = awake;
-  (parts.eyeShut as Graphics).visible = !awake;
-  (parts.zzz as Text).visible = !awake;
-  legs.clear();
-  if (awake) {
-    const ph = tick * 0.6;
-    body.y = Math.abs(Math.sin(ph)) * -3;
-    const k = Math.sin(ph) * 9;
-    legs.moveTo(-14, 16).lineTo(-14 + k, 27).moveTo(12, 16).lineTo(12 - k, 27).stroke({ width: 4, color: C.ink, cap: 'round' });
+/** Solid shapes where the physics has them right now (moving parts follow their bodies). */
+function livePrims(sim: Sim, d: PartDef): Prim[] {
+  const rt = sim.parts.get(d.id);
+  if (!rt || d.type === 'goal') return [];
+  const start = partPrims(d);
+  const body = d.type === 'gear' ? rt.rotor : rt.body;
+  if (!body || ['plank', 'bowl', 'hook', 'pulley', 'conveyor', 'hamster', 'button'].includes(d.type)) {
+    if (d.type === 'button') {
+      // move the cap prim to the live plunger position
+      const capY = sim.poseOf(rt.cap).y - (d.y * CELL + BUTTON.cap.y);
+      return start.map((p, i) => (i === 1 && p.k === 'rbox' ? { ...p, y: p.y + capY } : p));
+    }
+    return start;
+  }
+  const p = sim.poseOf(body);
+  const ox = d.x * CELL, oy = d.y * CELL;
+  const c = Math.cos(p.a), s = Math.sin(p.a);
+  const tf = (x: number, y: number): [number, number] => [p.x + c * (x - ox) - s * (y - oy), p.y + s * (x - ox) + c * (y - oy)];
+  return start.map((q) => {
+    if (q.k === 'circle') { const [x, y] = tf(q.x, q.y); return { ...q, x, y }; }
+    if (q.k === 'capsule') { const [x1, y1] = tf(q.x1, q.y1); const [x2, y2] = tf(q.x2, q.y2); return { ...q, x1, y1, x2, y2 }; }
+    const [x, y] = tf(q.x, q.y);
+    const qc = q.q ? q.q[0] : 1, qs = q.q ? q.q[1] : 0;
+    return { ...q, x, y, q: [c * qc - s * qs, s * qc + c * qs] as [number, number] };
+  });
+}
+
+function drawPrimOutline(g: Graphics, p: Prim) {
+  if (p.k === 'circle') g.circle(sx(p.x), sy(p.y), p.r * PPM);
+  else if (p.k === 'capsule') {
+    const ang = Math.atan2(-(p.y2 - p.y1), p.x2 - p.x1);
+    const nx = Math.sin(ang) * p.r * PPM, ny = -Math.cos(ang) * p.r * PPM;
+    g.moveTo(sx(p.x1) + nx, sy(p.y1) + ny).lineTo(sx(p.x2) + nx, sy(p.y2) + ny);
+    g.arc(sx(p.x2), sy(p.y2), p.r * PPM, ang - Math.PI / 2, ang + Math.PI / 2);
+    g.lineTo(sx(p.x1) - nx, sy(p.y1) - ny);
+    g.arc(sx(p.x1), sy(p.y1), p.r * PPM, ang + Math.PI / 2, ang + (3 * Math.PI) / 2);
+    g.closePath();
   } else {
-    body.y = Math.sin(ms / 600) * 1.5; // gentle breathing
-    (parts.zzz as Text).alpha = 0.5 + 0.5 * Math.sin(ms / 400);
-    legs.moveTo(-14, 16).lineTo(-18, 22).moveTo(12, 16).lineTo(16, 22).stroke({ width: 4, color: C.ink, cap: 'round' });
+    const pts = rboxCorners(p).flatMap(([x, y]) => [sx(x), sy(y)]);
+    g.poly(pts, true);
   }
 }

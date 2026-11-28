@@ -28,5 +28,20 @@ for (let i = 1; i <= 10; i++) await touch('touchMove', 516 + i * 6.5, 370);
 await touch('touchEnd');
 const b1 = await part('bowl');
 console.log('bowl x', b0.x, '→', b1.x, '(integer cells:', Number.isInteger(b1.x), ')');
+// Try to drag the bowl right into the hamster wheel: it must refuse and stay outside.
+const b2 = await part('bowl');
+await touch('touchStart', 516 + 10 * 6.5, 370);
+for (let i = 1; i <= 20; i++) await touch('touchMove', 516 + 10 * 6.5 + i * 8, 370);
+await touch('touchEnd');
+const b3 = await part('bowl');
+const clash = await page.evaluate(async () => {
+  const { overlapping } = await import('/src/sim/placement.ts');
+  const L = window.__cw.sim.level;
+  return overlapping(L, L.parts.find((p) => p.id === 'bowl'));
+});
+console.log('bowl dragged into the wheel: x', b2.x, '→', b3.x, clash.length ? `OVERLAPS ${clash}` : '(stopped outside, no overlap)');
+let failed = clash.length > 0 || after.rot === before.rot || !Number.isInteger(b1.x);
 await page.screenshot({ path: process.argv[2] ?? 'touch.png' });
 await browser.close();
+console.log(failed ? 'TOUCH CHECK FAILED' : 'touch check passed');
+process.exit(failed ? 1 : 0);

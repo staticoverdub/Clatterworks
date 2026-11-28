@@ -5,73 +5,134 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clatterworks · asset preview</title>
 <style>
-  :root {
-    --ink: #2B2420; --paper: #FFF4E0; --bench: #F3E3C3;
-    --tomato: #E8553D; --mustard: #F2B33D; --teal: #5B8C85; --wood: #D9A25B; --sky: #8EC5D6;
-  }
+  :root { --ink: #2B2420; --paper: #FFF4E0; --bench: #F3E3C3; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.4 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: var(--ink); background: var(--bench); }
   header { padding: 20px 28px 8px; }
-  h1 { margin: 0; font-size: 28px; letter-spacing: .5px; }
-  header p { margin: 4px 0 0; opacity: .7; }
+  h1 { margin: 0; font-size: 28px; }
+  header p { margin: 4px 0 0; opacity: .75; max-width: 900px; }
   section { padding: 12px 28px 24px; }
   h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.5px; opacity: .6; margin: 12px 0; }
-  .swatches { display: flex; gap: 12px; flex-wrap: wrap; }
-  .swatch { width: 96px; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--paper); font-size: 12px; }
-  .swatch div { height: 56px; border-bottom: 3px solid var(--ink); }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .swatch { width: 92px; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--paper); font-size: 11px; }
+  .swatch div { height: 40px; border-bottom: 3px solid var(--ink); }
   .swatch span { display: block; padding: 4px 6px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
   .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 16px; padding: 12px; }
-  .stage { height: 180px; display: grid; place-items: center; border-radius: 10px;
-           background: repeating-linear-gradient(0deg, #0000 0 23px, #2B242014 23px 24px),
-                       repeating-linear-gradient(90deg, #0000 0 23px, #2B242014 23px 24px), #FFFBF2; }
-  .stage img { max-width: 90%; max-height: 160px; }
+  .stage { height: 220px; display: grid; place-items: center; border-radius: 10px; overflow: hidden;
+           background: repeating-linear-gradient(0deg, #0000 0 35px, #2B242012 35px 36px),
+                       repeating-linear-gradient(90deg, #0000 0 35px, #2B242012 35px 36px), #FFFBF2; }
+  .stage img { max-width: 95%; max-height: 205px; }
   .card h3 { margin: 10px 0 2px; font-size: 17px; }
-  .card p { margin: 0; font-size: 13px; opacity: .75; }
+  .card p { margin: 0; font-size: 13px; opacity: .75; min-height: 1.4em; }
   .tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 2px solid var(--ink); margin-top: 6px; }
-  .tag.sketch { background: var(--mustard); } .tag.final { background: var(--teal); color: var(--paper); }
-  .bg-toggle { margin-left: auto; }
+  .tag.solid { background: #5B8C85; color: var(--paper); } .tag.decor { background: #F2B33D; }
+  .shots img { width: 100%; border-radius: 10px; border: 3px solid var(--ink); }
 </style>
 </head>
 <body>
 <header>
   <h1>Clatterworks · asset preview</h1>
-  <p>Refresh to see new parts as they're drawn. Grid squares = one snap cell (24px).</p>
+  <p>Generated from <code>src/art/parts.ts</code>. Every solid part's ink outline is its exact collision shape, verified pixel by pixel
+  by <code>npm run check:art</code>. Shown at 1.5× game size; grid squares are one snap cell (0.25 m). Refresh to see changes.</p>
 </header>
-
-<section>
-  <h2>Palette · "tinkerer's workbench"</h2>
-  <div class="swatches">
-    <div class="swatch"><div style="background:#2B2420"></div><span>Ink #2B2420</span></div>
-    <div class="swatch"><div style="background:#FFF4E0"></div><span>Paper #FFF4E0</span></div>
-    <div class="swatch"><div style="background:#E8553D"></div><span>Tomato #E8553D</span></div>
-    <div class="swatch"><div style="background:#F2B33D"></div><span>Mustard #F2B33D</span></div>
-    <div class="swatch"><div style="background:#5B8C85"></div><span>Teal #5B8C85</span></div>
-    <div class="swatch"><div style="background:#D9A25B"></div><span>Wood #D9A25B</span></div>
-    <div class="swatch"><div style="background:#8EC5D6"></div><span>Sky #8EC5D6</span></div>
-  </div>
+<section class="shots">
+  <h2>In the game</h2>
+  <img src="previews/test-bench.png" alt="Test bench in the game">
 </section>
-
-<section>
-  <h2>In the game · test bench</h2>
-  <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));">
-    <div class="card"><img src="previews/test-bench-start.png" alt="Test bench before pressing Go" style="width:100%;border-radius:10px;border:2px solid #2B2420">
-      <h3>Before Go</h3><p>Outlined parts can be dragged. The hamster is asleep (z z z).</p><span class="tag sketch">sketch</span></div>
-    <div class="card"><img src="previews/test-bench-solved.png" alt="Test bench solved" style="width:100%;border-radius:10px;border:2px solid #2B2420">
-      <h3>Solved</h3><p>Ball → bowl wakes hamster → belt → conveyor → crate → button → snip → pulley lifts the flag.</p><span class="tag sketch">sketch</span></div>
-  </div>
-</section>
-
 <section>
   <h2>Parts</h2>
   <div class="grid">
-    <!-- PARTS: add new cards below this line -->
-    <div class="card"><div class="stage"><img src="parts/hamster-wheel.svg" alt="Hamster wheel"></div>
-      <h3>Hamster wheel</h3><p>Motor. A snack wakes the hamster; the wheel turns and drives belts.</p><span class="tag sketch">sketch</span></div>
-    <div class="card"><div class="stage"><img src="parts/ball-rubber.svg" alt="Rubber ball"></div>
-      <h3>Rubber ball</h3><p>Light and bouncy.</p><span class="tag sketch">sketch</span></div>
-    <div class="card"><div class="stage"><img src="parts/ramp-wood.svg" alt="Wooden ramp"></div>
-      <h3>Wooden plank</h3><p>Ramp or wall. Rotates in 15° steps, stretches in grid cells.</p><span class="tag sketch">sketch</span></div>
+    <div class="card"><div class="stage"><img src="parts/ball-rubber.svg" alt="Rubber ball" style="width:94.5px"></div>
+      <h3>Rubber ball</h3><p>Light and bouncy.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/ball-bowling.svg" alt="Bowling ball" style="width:109.5px"></div>
+      <h3>Bowling ball</h3><p>Heavy; barely bounces.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/marble.svg" alt="Marble" style="width:37.5px"></div>
+      <h3>Marble</h3><p>Small and fast. Too light to press a button.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/crate.svg" alt="Crate" style="width:79.5px"></div>
+      <h3>Crate</h3><p>Slides and stacks.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/crate-star.svg" alt="Star crate" style="width:79.5px"></div>
+      <h3>Star crate</h3><p>The goal object: get it to the star.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/weight.svg" alt="Heavy weight" style="width:82.5px"></div>
+      <h3>Heavy weight</h3><p>Rope ties to the eye bolt.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/plank.svg" alt="Wooden plank (3 m)" style="width:439.5px"></div>
+      <h3>Wooden plank (3 m)</h3><p>Ramp or wall; any length, tilts in 15° steps.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/rod.svg" alt="Steel rod (1.25 m)" style="width:187.5px"></div>
+      <h3>Steel rod (1.25 m)</h3><p>Thin but solid.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/bowl.svg" alt="Snack bowl" style="width:294px"></div>
+      <h3>Snack bowl</h3><p>Drop something in to wake the hamster.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/hamster-stand.svg" alt="Hamster wheel stand" style="width:238.5px"></div>
+      <h3>Hamster wheel stand</h3><p>Static frame.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/hamster-wheel.svg" alt="Hamster wheel" style="width:238.5px"></div>
+      <h3>Hamster wheel</h3><p>Solid; spins when the hamster runs.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/hamster-sleep.svg" alt="Hamster (asleep)" style="width:126px"></div>
+      <h3>Hamster (asleep)</h3><p>Lives inside the wheel.</p><span class="tag decor">decoration</span></div>
+    <div class="card"><div class="stage"><img src="parts/hamster-run-0.svg" alt="Hamster (running 1)" style="width:126px"></div>
+      <h3>Hamster (running 1)</h3><p>&nbsp;</p><span class="tag decor">decoration</span></div>
+    <div class="card"><div class="stage"><img src="parts/hamster-run-1.svg" alt="Hamster (running 2)" style="width:126px"></div>
+      <h3>Hamster (running 2)</h3><p>&nbsp;</p><span class="tag decor">decoration</span></div>
+    <div class="card"><div class="stage"><img src="parts/hamster-run-2.svg" alt="Hamster (running 3)" style="width:126px"></div>
+      <h3>Hamster (running 3)</h3><p>&nbsp;</p><span class="tag decor">decoration</span></div>
+    <div class="card"><div class="stage"><img src="parts/hamster-run-3.svg" alt="Hamster (running 4)" style="width:126px"></div>
+      <h3>Hamster (running 4)</h3><p>&nbsp;</p><span class="tag decor">decoration</span></div>
+    <div class="card"><div class="stage"><img src="parts/conveyor.svg" alt="Conveyor belt (3 m)" style="width:439.5px"></div>
+      <h3>Conveyor belt (3 m)</h3><p>Driven by a belt from a motor.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/gear.svg" alt="Gear" style="width:93px"></div>
+      <h3>Gear</h3><p>Turns the opposite way to what it meshes with.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/pulley-frame.svg" alt="Pulley frame" style="width:94.5px"></div>
+      <h3>Pulley frame</h3><p>Hangs from the ceiling.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/pulley-wheel.svg" alt="Pulley wheel" style="width:94.5px"></div>
+      <h3>Pulley wheel</h3><p>Turns as the rope runs.</p><span class="tag decor">decoration</span></div>
+    <div class="card"><div class="stage"><img src="parts/hook.svg" alt="Ceiling hook" style="width:60px"></div>
+      <h3>Ceiling hook</h3><p>Ropes tie to the eye.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/button-base.svg" alt="Button base" style="width:123px"></div>
+      <h3>Button base</h3><p>&nbsp;</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/button-cap.svg" alt="Button cap" style="width:88.5px"></div>
+      <h3>Button cap</h3><p>Springy: a crate or ball holds it down.</p><span class="tag solid">solid · outline = collision shape</span></div>
+    <div class="card"><div class="stage"><img src="parts/scissors-open.svg" alt="Scissors" style="width:84px"></div>
+      <h3>Scissors</h3><p>Snip a rope when a button is pressed.</p><span class="tag decor">decoration</span></div>
+    <div class="card"><div class="stage"><img src="parts/scissors-closed.svg" alt="Scissors (snipped)" style="width:84px"></div>
+      <h3>Scissors (snipped)</h3><p>&nbsp;</p><span class="tag decor">decoration</span></div>
+    <div class="card"><div class="stage"><img src="parts/goal-star.svg" alt="Goal star" style="width:78px"></div>
+      <h3>Goal star</h3><p>&nbsp;</p><span class="tag decor">decoration</span></div>
+  </div>
+</section>
+<section>
+  <h2>Palette · tinkerer's workbench</h2>
+  <div class="swatches">
+    <div class="swatch"><div style="background:#2B2420"></div><span>ink<br>#2B2420</span></div>
+    <div class="swatch"><div style="background:#FFF4E0"></div><span>paper<br>#FFF4E0</span></div>
+    <div class="swatch"><div style="background:#FFFBF2"></div><span>cream<br>#FFFBF2</span></div>
+    <div class="swatch"><div style="background:#E8553D"></div><span>tomato<br>#E8553D</span></div>
+    <div class="swatch"><div style="background:#B83A28"></div><span>tomatoDk<br>#B83A28</span></div>
+    <div class="swatch"><div style="background:#FF8A6E"></div><span>tomatoLt<br>#FF8A6E</span></div>
+    <div class="swatch"><div style="background:#F2B33D"></div><span>mustard<br>#F2B33D</span></div>
+    <div class="swatch"><div style="background:#C98A1C"></div><span>mustardDk<br>#C98A1C</span></div>
+    <div class="swatch"><div style="background:#FFD77A"></div><span>mustardLt<br>#FFD77A</span></div>
+    <div class="swatch"><div style="background:#5B8C85"></div><span>teal<br>#5B8C85</span></div>
+    <div class="swatch"><div style="background:#3F6B65"></div><span>tealDk<br>#3F6B65</span></div>
+    <div class="swatch"><div style="background:#8DBDB5"></div><span>tealLt<br>#8DBDB5</span></div>
+    <div class="swatch"><div style="background:#D9A25B"></div><span>wood<br>#D9A25B</span></div>
+    <div class="swatch"><div style="background:#A8743A"></div><span>woodDk<br>#A8743A</span></div>
+    <div class="swatch"><div style="background:#EBC283"></div><span>woodLt<br>#EBC283</span></div>
+    <div class="swatch"><div style="background:#8EC5D6"></div><span>sky<br>#8EC5D6</span></div>
+    <div class="swatch"><div style="background:#5E9DB3"></div><span>skyDk<br>#5E9DB3</span></div>
+    <div class="swatch"><div style="background:#CFE8F0"></div><span>skyLt<br>#CFE8F0</span></div>
+    <div class="swatch"><div style="background:#55606E"></div><span>iron<br>#55606E</span></div>
+    <div class="swatch"><div style="background:#3B4450"></div><span>ironDk<br>#3B4450</span></div>
+    <div class="swatch"><div style="background:#7E8A99"></div><span>ironLt<br>#7E8A99</span></div>
+    <div class="swatch"><div style="background:#9AA0A8"></div><span>steel<br>#9AA0A8</span></div>
+    <div class="swatch"><div style="background:#6B7077"></div><span>steelDk<br>#6B7077</span></div>
+    <div class="swatch"><div style="background:#C9CDD2"></div><span>steelLt<br>#C9CDD2</span></div>
+    <div class="swatch"><div style="background:#2F3A5C"></div><span>navy<br>#2F3A5C</span></div>
+    <div class="swatch"><div style="background:#1E2640"></div><span>navyDk<br>#1E2640</span></div>
+    <div class="swatch"><div style="background:#56669A"></div><span>navyLt<br>#56669A</span></div>
+    <div class="swatch"><div style="background:#E9A15A"></div><span>ginger<br>#E9A15A</span></div>
+    <div class="swatch"><div style="background:#C27A35"></div><span>gingerDk<br>#C27A35</span></div>
+    <div class="swatch"><div style="background:#F7C7B5"></div><span>pink<br>#F7C7B5</span></div>
+    <div class="swatch"><div style="background:#E39A86"></div><span>pinkDk<br>#E39A86</span></div>
+    <div class="swatch"><div style="background:#4A4440"></div><span>rubber<br>#4A4440</span></div>
+    <div class="swatch"><div style="background:#635B55"></div><span>rubberLt<br>#635B55</span></div>
   </div>
 </section>
 </body>

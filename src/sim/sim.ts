@@ -1,42 +1,49 @@
 // Builds a Box2D world from level data and steps it at a fixed 60 Hz.
 // Everything here must be deterministic: no Math.random, no Math.sin/cos,
 // no wall-clock time. Game logic (triggers, couplings, pulleys) runs inside step().
+// Every collider comes from geometry.ts, the same shapes the art is checked against.
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CELL, type Level, type LinkDef, type PartDef } from './level.ts';
 import { rotCos, rotSin } from './rot.ts';
 import { hashFloats } from './determinism-scene.ts';
+import {
+  BALLS, BOWL, BUTTON, CONVEYOR, GEAR, HAMSTER, PULLEY,
+  bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
+  hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, ropePoint, weightShape,
+  type Prim,
+} from './geometry.ts';
 
 type B2 = any;
 type Id = any;
 
 export const DT = 1 / 60;
+// Physics advances in STEPS_PER_TICK small steps per 60 Hz game tick, each with SUBSTEPS
+// solver sub-steps. Box2D only creates a contact once two shapes are within 2 cm, so a step
+// must be short enough that nothing moves much further than that between checks.
+export const STEPS_PER_TICK = 8;
 export const SUBSTEPS = 4;
+// Continuous-collision threshold: sweep ahead once a body moves more than this fraction of
+// its own size in one step. Box2D's default (0.5) let a falling crate sink 2 cm into a button.
+const SAFETY = 0.1;
+// Every loose object (ball, crate, weight) is a Box2D "bullet": swept collision against
+// moving parts as well as static ones, so a fast crate cannot pass into a light plunger.
 
-const PLANK_HALF_THICK = 0.1;
-const THIN_HALF_THICK = 0.04;
-const CRATE_HALF = 0.25;
-const BALL = {
-  rubber: { r: 0.3, density: 0.6, restitution: 0.55, friction: 0.7 },
-  bowling: { r: 0.35, density: 5, restitution: 0.05, friction: 0.4 },
-  marble: { r: 0.1, density: 3, restitution: 0.4, friction: 0.3 },
-} as const;
-export const BOWL = { halfW: 0.7, wallH: 0.8, wall: 0.08 };
-export const HAMSTER = { wheelR: 0.8, hubR: 0.3, speed: -6, wakeTicks: 45 };
-export const PULLEY_R = 0.35;
-const CONVEYOR_HALF_THICK = 0.2;
+interface Mat { friction?: number; restitution?: number; density?: number; rolling?: number; group?: number; ghost?: boolean }
 
 export interface PartRuntime {
   def: PartDef;
-  body?: Id;
-  shape?: Id;
-  joint?: Id;
-  // per-part state the renderer can read
+  body?: Id; // the main body (static or dynamic)
+  rotor?: Id; // the spinning body for hamster wheel, conveyor roller, gear
+  cap?: Id; // button plunger
+  joint?: Id; // the rotor's axle joint
+  shapes: Id[];
   awake?: boolean; // hamster
   wakeTick?: number;
   pressed?: boolean; // button
   occupied?: boolean; // bowl
   beltSpeed?: number; // conveyor surface speed, m/s
+  beltDist?: number; // how far the belt surface has travelled (for drawing)
 }
 
 export interface RopeView {
@@ -48,8 +55,16 @@ export interface RopeView {
 }
 
 export interface BodyPose { x: number; y: number; a: number }
-
 export type SimEvent = { tick: number; text: string };
+
+interface PulleyRt {
+  link: LinkDef & { type: 'pulleyRope' };
+  ga: [number, number];
+  gb: [number, number];
+  la: [number, number]; // local tie-on points
+  lb: [number, number];
+  total: number;
+}
 
 export class Sim {
   readonly b2: B2;
@@ -60,22 +75,33 @@ export class Sim {
   events: SimEvent[] = [];
   success = false;
   successTick = -1;
+  /** Deepest overlap seen between any two touching shapes, in metres (≤ 0). */
+  worstSeparation = 0;
+  worstSeparationTick = -1;
+  worstSeparationPair: [string, string] = ['', ''];
+  private worstPair: [string, string] = ['', ''];
+  private owners = new Map<number, string>();
   private goalCount = 0;
   private ropes = new Map<string, { link: LinkDef & { type: 'rope' }; joint: Id; len: number; cut: boolean; cutTick?: number }>();
-  private pulleys: { link: LinkDef & { type: 'pulleyRope' }; ga: [number, number]; gb: [number, number]; total: number }[] = [];
-  private dynamicOrder: string[] = [];
+  private pulleys: PulleyRt[] = [];
+  private loose: string[] = []; // free-moving objects that can trigger things
+  private dynamics: Id[] = []; // every dynamic body, in build order
+  private groups = new Map<string, number>();
 
   constructor(b2: B2, level: Level) {
     this.b2 = b2;
     this.level = level;
     const wd = b2.b2DefaultWorldDef();
     wd.gravity.Set(0, -10);
-    // Contraptions are small; sleeping bodies would ignore conveyors and couplings.
-    wd.enableSleep = false;
+    wd.enableSleep = false; // sleeping bodies would ignore conveyors and couplings
+    // Stiff contacts that push apart quickly keep objects from visibly sinking into each
+    // other, even a bowling ball landing on a light crate (tested in tools/physics-tests.mjs).
+    wd.contactHertz = 240;
+    wd.contactSpeed = 10;
     this.world = b2.b2CreateWorld(wd);
     wd.delete();
+    this.assignGroups();
     this.buildBounds();
-    // Deterministic build order: by id.
     const parts = [...level.parts].sort((a, b) => (a.id < b.id ? -1 : 1));
     for (const p of parts) this.buildPart(p);
     const links = [...level.links].sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -86,9 +112,24 @@ export class Sim {
     this.b2.b2DestroyWorld(this.world);
   }
 
+  /** Parts joined by a gear mesh share a negative collision group so their teeth can touch. */
+  private assignGroups() {
+    let next = 1;
+    const meshes = [...this.level.links].filter((l) => l.type === 'mesh').sort((a, b) => (a.id < b.id ? -1 : 1));
+    for (const l of meshes) {
+      if (l.type !== 'mesh') continue;
+      const g = this.groups.get(l.from) ?? this.groups.get(l.to) ?? -next++;
+      this.groups.set(l.from, g);
+      this.groups.set(l.to, g);
+    }
+    for (const p of [...this.level.parts].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+      if (p.type === 'hamster' && !this.groups.has(p.id)) this.groups.set(p.id, -next++);
+    }
+  }
+
   // ---------- building ----------
 
-  private makeBody(kind: 'static' | 'dynamic', x: number, y: number, rot = 0, opts: { bullet?: boolean } = {}) {
+  private makeBody(kind: 'static' | 'dynamic', x: number, y: number, rot = 0, bullet = false) {
     const b2 = this.b2;
     const def = b2.b2DefaultBodyDef();
     def.type = kind === 'static' ? b2.b2BodyType.b2_staticBody : b2.b2BodyType.b2_dynamicBody;
@@ -98,52 +139,64 @@ export class Sim {
     q.s = rotSin(rot);
     def.rotation = q;
     q.delete();
-    if (opts.bullet) def.isBullet = true;
+    if (bullet) {
+      def.isBullet = true;
+      def.safetyFactor = SAFETY;
+    }
     const id = b2.b2CreateBody(this.world, def);
     def.delete();
+    if (kind === 'dynamic') this.dynamics.push(id);
+    this.owners.set(id.index1, this.building);
     return id;
   }
 
-  private addBox(body: Id, hw: number, hh: number, o: { friction?: number; restitution?: number; density?: number; ghost?: boolean; cx?: number; cy?: number } = {}) {
+  private addPrims(body: Id, prims: Prim[], m: Mat = {}): Id[] {
     const b2 = this.b2;
-    const sd = b2.b2DefaultShapeDef();
-    if (o.friction !== undefined) sd.material.friction = o.friction;
-    if (o.restitution !== undefined) sd.material.restitution = o.restitution;
-    if (o.density !== undefined) sd.density = o.density;
-    if (o.ghost) sd.filter.setMaskBits64('0');
-    let poly;
-    if (o.cx !== undefined || o.cy !== undefined) {
-      const c = new b2.b2Vec2(o.cx ?? 0, o.cy ?? 0);
-      poly = b2.b2MakeOffsetBox(hw, hh, c, b2.b2Rot_identity);
-      c.delete();
-    } else poly = b2.b2MakeBox(hw, hh);
-    const shape = b2.b2CreatePolygonShape(body, sd, poly);
-    poly.delete();
-    sd.delete();
-    return shape;
+    const out: Id[] = [];
+    for (const p of prims) {
+      const sd = b2.b2DefaultShapeDef();
+      if (m.friction !== undefined) sd.material.friction = m.friction;
+      if (m.restitution !== undefined) sd.material.restitution = m.restitution;
+      if (m.rolling !== undefined) sd.material.rollingResistance = m.rolling;
+      if (m.density !== undefined) sd.density = m.density;
+      if (m.group) sd.filter.groupIndex = m.group;
+      if (m.ghost) sd.filter.setMaskBits64('0');
+      if (p.k === 'circle') {
+        const c = new b2.b2Circle();
+        c.center.Set(p.x, p.y);
+        c.radius = p.r;
+        out.push(b2.b2CreateCircleShape(body, sd, c));
+        c.delete();
+      } else if (p.k === 'capsule') {
+        const c = new b2.b2Capsule();
+        c.center1.Set(p.x1, p.y1);
+        c.center2.Set(p.x2, p.y2);
+        c.radius = p.r;
+        out.push(b2.b2CreateCapsuleShape(body, sd, c));
+        c.delete();
+      } else {
+        // Box2D's rounded box takes the inner half-extents plus a radius.
+        const centre = new b2.b2Vec2(p.x, p.y);
+        const q = new b2.b2Rot();
+        q.c = p.q ? p.q[0] : 1;
+        q.s = p.q ? p.q[1] : 0;
+        const poly = b2.b2MakeOffsetRoundedBox(p.hw - p.r, p.hh - p.r, centre, q, p.r);
+        out.push(b2.b2CreatePolygonShape(body, sd, poly));
+        poly.delete();
+        q.delete();
+        centre.delete();
+      }
+      sd.delete();
+    }
+    return out;
   }
 
-  private addCircle(body: Id, r: number, o: { friction?: number; restitution?: number; density?: number; ghost?: boolean } = {}) {
-    const b2 = this.b2;
-    const sd = b2.b2DefaultShapeDef();
-    if (o.friction !== undefined) sd.material.friction = o.friction;
-    if (o.restitution !== undefined) sd.material.restitution = o.restitution;
-    if (o.density !== undefined) sd.density = o.density;
-    if (o.ghost) sd.filter.setMaskBits64('0');
-    const c = new b2.b2Circle();
-    c.radius = r;
-    const shape = b2.b2CreateCircleShape(body, sd, c);
-    c.delete();
-    sd.delete();
-    return shape;
-  }
-
-  private axle(anchor: Id, wheel: Id, motor: boolean, torque: number) {
+  private axle(anchor: Id, rotor: Id, torque: number) {
     const b2 = this.b2;
     const jd = b2.b2DefaultRevoluteJointDef();
     jd.base.bodyIdA = anchor;
-    jd.base.bodyIdB = wheel;
-    jd.enableMotor = motor;
+    jd.base.bodyIdB = rotor;
+    jd.enableMotor = true;
     jd.motorSpeed = 0;
     jd.maxMotorTorque = torque;
     const j = b2.b2CreateRevoluteJoint(this.world, jd);
@@ -153,81 +206,122 @@ export class Sim {
 
   private buildBounds() {
     const floor = this.makeBody('static', 8, -0.5);
-    this.addBox(floor, 9, 0.5, { friction: 0.8 });
-    const left = this.makeBody('static', -0.5, 4.5);
-    this.addBox(left, 0.5, 6);
-    const right = this.makeBody('static', 16.5, 4.5);
-    this.addBox(right, 0.5, 6);
+    this.addPrims(floor, [{ k: 'rbox', x: 0, y: 0, hw: 9, hh: 0.5, r: 0 }], { friction: 0.8 });
+    const left = this.makeBody('static', -0.5, 6);
+    this.addPrims(left, [{ k: 'rbox', x: 0, y: 0, hw: 0.5, hh: 7, r: 0 }]);
+    const right = this.makeBody('static', 16.5, 6);
+    this.addPrims(right, [{ k: 'rbox', x: 0, y: 0, hw: 0.5, hh: 7, r: 0 }]);
+  }
+
+  private building = 'bounds';
+
+  private ownerOf(body: Id): string {
+    return this.owners.get(body.index1) ?? '?';
   }
 
   private buildPart(p: PartDef) {
-    const rt: PartRuntime = { def: p };
+    this.building = p.id;
+    const rt: PartRuntime = { def: p, shapes: [] };
     this.parts.set(p.id, rt);
     const x = p.x * CELL;
     const y = p.y * CELL;
+    const group = this.groups.get(p.id);
     switch (p.type) {
-      case 'plank': {
+      case 'plank':
         rt.body = this.makeBody('static', x, y, p.rot);
-        rt.shape = this.addBox(rt.body, (p.len * CELL) / 2, p.thin ? THIN_HALF_THICK : PLANK_HALF_THICK, { friction: 0.6 });
+        rt.shapes = this.addPrims(rt.body, plankShape(p.len * CELL, p.thin), { friction: 0.6 });
         break;
-      }
       case 'ball': {
-        const k = BALL[p.kind];
-        rt.body = this.makeBody('dynamic', x, y, 0, { bullet: p.kind !== 'rubber' });
-        rt.shape = this.addCircle(rt.body, k.r, k);
+        const k = BALLS[p.kind];
+        rt.body = this.makeBody('dynamic', x, y, 0, true);
+        rt.shapes = this.addPrims(rt.body, [{ k: 'circle', x: 0, y: 0, r: k.r }], k);
         if (p.vx) {
           const v = new this.b2.b2Vec2(p.vx, 0);
           this.b2.b2Body_SetLinearVelocity(rt.body, v);
           v.delete();
         }
-        this.dynamicOrder.push(p.id);
+        this.loose.push(p.id);
         break;
       }
-      case 'crate': {
-        rt.body = this.makeBody('dynamic', x, y);
-        rt.shape = this.addBox(rt.body, CRATE_HALF, CRATE_HALF, { density: p.heavy ? 2.5 : 0.6, friction: 0.7 });
-        this.dynamicOrder.push(p.id);
+      case 'crate':
+        rt.body = this.makeBody('dynamic', x, y, 0, true);
+        rt.shapes = this.addPrims(rt.body, crateShape(), { density: 0.6, friction: 0.7 });
+        this.loose.push(p.id);
         break;
-      }
-      case 'bowl': {
-        // U-shape: floor and two walls; (x, y) is the bottom centre.
+      case 'weight':
+        rt.body = this.makeBody('dynamic', x, y, 0, true);
+        rt.shapes = this.addPrims(rt.body, weightShape(), { density: 2.2, friction: 0.6 });
+        this.loose.push(p.id);
+        break;
+      case 'bowl':
         rt.body = this.makeBody('static', x, y);
-        const { halfW, wallH, wall } = BOWL;
-        this.addBox(rt.body, halfW, wall, { cy: wall, friction: 0.9, restitution: 0 });
-        this.addBox(rt.body, wall, wallH / 2, { cx: -halfW + wall, cy: wallH / 2, restitution: 0 });
-        this.addBox(rt.body, wall, wallH / 2, { cx: halfW - wall, cy: wallH / 2, restitution: 0 });
+        rt.shapes = this.addPrims(rt.body, bowlShape(), { friction: 0.9, restitution: 0 });
         break;
-      }
       case 'hamster': {
-        const anchor = this.makeBody('static', x, y);
-        rt.body = this.makeBody('dynamic', x, y);
-        this.addCircle(rt.body, HAMSTER.wheelR, { ghost: true, density: 1 });
-        rt.joint = this.axle(anchor, rt.body, true, 0);
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, hamsterStandShape(), { group });
+        rt.rotor = this.makeBody('dynamic', x, y);
+        this.addPrims(rt.rotor, hamsterWheelShape(), { density: 1, friction: 0.5, group });
+        rt.joint = this.axle(rt.body, rt.rotor, 0); // spins freely until the hamster wakes
         rt.awake = false;
-        this.dynamicOrder.push(p.id);
-        break;
-      }
-      case 'wheel': {
-        const anchor = this.makeBody('static', x, y);
-        rt.body = this.makeBody('dynamic', x, y);
-        this.addCircle(rt.body, p.r * CELL, { ghost: true, density: 1 });
-        // A strong motor at speed 0 holds it still until a belt or gear drives it.
-        rt.joint = this.axle(anchor, rt.body, true, 1000);
-        this.dynamicOrder.push(p.id);
         break;
       }
       case 'conveyor': {
-        const len = p.len * CELL;
-        rt.body = this.makeBody('static', x + len / 2, y);
-        rt.shape = this.addBox(rt.body, len / 2, CONVEYOR_HALF_THICK, { friction: 0.9 });
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, conveyorShape(p.len * CELL), { friction: 0.9, group });
+        rt.rotor = this.makeBody('dynamic', x, y);
+        this.addPrims(rt.rotor, [{ k: 'circle', x: 0, y: 0, r: CONVEYOR.rollerR }], { ghost: true, density: 1 });
+        rt.joint = this.axle(rt.body, rt.rotor, 1000);
+        rt.beltSpeed = 0;
+        rt.beltDist = 0;
+        break;
+      }
+      case 'gear': {
+        rt.body = this.makeBody('static', x, y);
+        rt.rotor = this.makeBody('dynamic', x, y);
+        rt.shapes = this.addPrims(rt.rotor, gearShape(), { density: 1, friction: 0.5, group });
+        rt.joint = this.axle(rt.body, rt.rotor, 1000); // held still until driven
         break;
       }
       case 'hook':
-      case 'pulley': {
         rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, hookShape());
+        break;
+      case 'pulley':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, pulleyShape(), { friction: 0.5 });
+        break;
+      case 'button': {
+        const b2 = this.b2;
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, buttonBaseShape(), { friction: 0.7 });
+        rt.cap = this.makeBody('dynamic', x, y + BUTTON.cap.y);
+        this.addPrims(rt.cap, buttonCapShape(), { density: 0.5, friction: 0.8, restitution: 0 });
+        // A springy plunger that slides straight down.
+        const jd = b2.b2DefaultPrismaticJointDef();
+        jd.base.bodyIdA = rt.body;
+        jd.base.bodyIdB = rt.cap;
+        jd.base.localFrameA.p.Set(0, BUTTON.cap.y);
+        const up = new b2.b2Rot();
+        up.c = 0;
+        up.s = 1; // slide axis points up
+        jd.base.localFrameA.q = up;
+        jd.base.localFrameB.q = up;
+        up.delete();
+        jd.enableLimit = true;
+        jd.lowerTranslation = -BUTTON.travel;
+        jd.upperTranslation = 0;
+        // A soft spring aimed above the top stop gives a preload: the cap stays up until
+        // something heavier than about a marble sits on it, then it goes all the way down.
+        jd.enableSpring = true;
+        jd.hertz = BUTTON.springHz;
+        jd.dampingRatio = 0.6;
+        jd.targetTranslation = BUTTON.preload;
+        rt.joint = b2.b2CreatePrismaticJoint(this.world, jd);
+        jd.delete();
+        rt.pressed = false;
         break;
       }
-      case 'button':
       case 'goal':
         break;
     }
@@ -236,16 +330,19 @@ export class Sim {
   private buildLink(l: LinkDef) {
     const b2 = this.b2;
     if (l.type === 'rope') {
-      const a = this.parts.get(l.a)!.body;
-      const b = this.parts.get(l.b)!.body;
-      const [ax, ay] = this.pos(a);
-      const [bx, by] = this.pos(b);
+      const A = this.parts.get(l.a)!, B = this.parts.get(l.b)!;
+      const la = ropePoint(A.def.type), lb = ropePoint(B.def.type);
+      const [ax, ay] = this.worldPoint(A.body, la);
+      const [bx, by] = this.worldPoint(B.body, lb);
       const len = Math.hypot(bx - ax, by - ay);
       const jd = b2.b2DefaultDistanceJointDef();
-      jd.base.bodyIdA = a;
-      jd.base.bodyIdB = b;
+      jd.base.bodyIdA = A.body;
+      jd.base.bodyIdB = B.body;
+      jd.base.localFrameA.p.Set(la[0], la[1]);
+      jd.base.localFrameB.p.Set(lb[0], lb[1]);
+      jd.base.collideConnected = true;
       jd.length = len;
-      jd.enableSpring = true; // spring with hertz 0 = no spring force: a slack rope
+      jd.enableSpring = true; // a spring with hertz 0 has no force: the rope can go slack
       jd.hertz = 0;
       jd.enableLimit = true;
       jd.minLength = 0;
@@ -255,15 +352,16 @@ export class Sim {
       this.ropes.set(l.id, { link: l, joint, len, cut: false });
     } else if (l.type === 'pulleyRope') {
       const p = this.parts.get(l.pulley)!.def;
-      const px = p.x * CELL;
-      const py = p.y * CELL;
-      const ga: [number, number] = [px - PULLEY_R, py];
-      const gb: [number, number] = [px + PULLEY_R, py];
-      const [axp, ayp] = this.pos(this.parts.get(l.a)!.body);
-      const [bxp, byp] = this.pos(this.parts.get(l.b)!.body);
-      // A little slack so the pulley rope starts relaxed rather than fighting other ropes.
-      const total = Math.hypot(ga[0] - axp, ga[1] - ayp) + Math.hypot(gb[0] - bxp, gb[1] - byp) + 0.05;
-      this.pulleys.push({ link: l, ga, gb, total });
+      const px = p.x * CELL, py = p.y * CELL;
+      const A = this.parts.get(l.a)!, B = this.parts.get(l.b)!;
+      const la = ropePoint(A.def.type), lb = ropePoint(B.def.type);
+      const ga: [number, number] = [px - PULLEY.r, py];
+      const gb: [number, number] = [px + PULLEY.r, py];
+      const [ax, ay] = this.worldPoint(A.body, la);
+      const [bx, by] = this.worldPoint(B.body, lb);
+      // A little slack so the rope starts relaxed instead of fighting other ropes.
+      const total = Math.hypot(ga[0] - ax, ga[1] - ay) + Math.hypot(gb[0] - bx, gb[1] - by) + 0.05;
+      this.pulleys.push({ link: l, ga, gb, la, lb, total });
     }
   }
 
@@ -276,33 +374,40 @@ export class Sim {
     return r;
   }
 
-  pose(id: string): BodyPose | null {
-    const rt = this.parts.get(id);
-    if (!rt?.body) return null;
-    const p = this.b2.b2Body_GetPosition(rt.body);
-    const q = this.b2.b2Body_GetRotation(rt.body);
+  worldPoint(body: Id, local: [number, number]): [number, number] {
+    const v = new this.b2.b2Vec2(local[0], local[1]);
+    const w = this.b2.b2Body_GetWorldPoint(body, v);
+    const r: [number, number] = [w.x, w.y];
+    v.delete();
+    w.delete();
+    return r;
+  }
+
+  poseOf(body: Id): BodyPose {
+    const p = this.b2.b2Body_GetPosition(body);
+    const q = this.b2.b2Body_GetRotation(body);
     const out = { x: p.x, y: p.y, a: this.b2.b2Rot_GetAngle(q) };
     p.delete();
     q.delete();
     return out;
   }
 
-  private vel(body: Id): [number, number] {
-    const v = this.b2.b2Body_GetLinearVelocity(body);
-    const r: [number, number] = [v.x, v.y];
-    v.delete();
-    return r;
+  pose(id: string): BodyPose | null {
+    const rt = this.parts.get(id);
+    return rt?.body ? this.poseOf(rt.body) : null;
   }
 
   private omega(id: string): number {
     const rt = this.parts.get(id);
-    return rt?.body ? this.b2.b2Body_GetAngularVelocity(rt.body) : 0;
+    return rt?.rotor ? this.b2.b2Body_GetAngularVelocity(rt.rotor) : 0;
   }
 
-  private radiusOf(id: string): number {
+  /** Radius at which a belt or gear touches this part. */
+  private driveRadius(id: string): number {
     const d = this.parts.get(id)!.def;
     if (d.type === 'hamster') return HAMSTER.hubR;
-    if (d.type === 'wheel') return d.r * CELL;
+    if (d.type === 'conveyor') return CONVEYOR.r;
+    if (d.type === 'gear') return GEAR.pitch;
     return 0.25;
   }
 
@@ -310,12 +415,9 @@ export class Sim {
     this.events.push({ tick: this.tick, text });
   }
 
-  /** Is any dynamic body's centre inside the rectangle? Checked in id order. */
-  private anyBodyIn(x0: number, y0: number, x1: number, y1: number, except: Set<string> = new Set()): boolean {
-    for (const id of this.dynamicOrder) {
-      if (except.has(id)) continue;
-      const d = this.parts.get(id)!.def;
-      if (d.type === 'hamster' || d.type === 'wheel') continue;
+  /** Is any loose object's centre inside the rectangle? Checked in id order. */
+  private anyLooseIn(x0: number, y0: number, x1: number, y1: number): boolean {
+    for (const id of this.loose) {
       const [px, py] = this.pos(this.parts.get(id)!.body);
       if (px >= x0 && px <= x1 && py >= y0 && py <= y1) return true;
     }
@@ -325,10 +427,13 @@ export class Sim {
   // ---------- stepping ----------
 
   step() {
-    const b2 = this.b2;
     this.preStep();
-    b2.b2World_Step(this.world, DT, SUBSTEPS);
-    this.solvePulleys();
+    const h = DT / STEPS_PER_TICK;
+    for (let k = 0; k < STEPS_PER_TICK; k++) {
+      // Pulley tension goes in before each step so the contact solver sees it too.
+      this.solvePulleys(h);
+      this.b2.b2World_Step(this.world, h, SUBSTEPS);
+    }
     this.postStep();
     this.tick++;
   }
@@ -336,77 +441,106 @@ export class Sim {
   private preStep() {
     const b2 = this.b2;
     for (const rt of this.parts.values()) {
-      const d = rt.def;
-      if (d.type === 'hamster' && rt.awake) {
-        // Ramp up over wakeTicks so the start looks like a hamster getting going.
+      if (rt.def.type === 'hamster' && rt.awake) {
+        // Ramp up so the start looks like a hamster getting going.
         const t = Math.min(1, (this.tick - rt.wakeTick!) / HAMSTER.wakeTicks);
         b2.b2RevoluteJoint_SetMaxMotorTorque(rt.joint, 400);
         b2.b2RevoluteJoint_SetTargetMotorSpeed(rt.joint, HAMSTER.speed * t);
       }
     }
-    // Belts (same direction) and gears (opposite), in id order.
+    // Belts turn the same way, gears turn the opposite way. In id order.
     const links = [...this.level.links].sort((a, b) => (a.id < b.id ? -1 : 1));
     for (const l of links) {
       if (l.type !== 'belt' && l.type !== 'mesh') continue;
-      const to = this.parts.get(l.to)!;
-      const surface = this.omega(l.from) * this.radiusOf(l.from);
+      const surface = this.omega(l.from) * this.driveRadius(l.from);
       const sign = l.type === 'belt' ? 1 : -1;
-      b2.b2RevoluteJoint_SetTargetMotorSpeed(to.joint, (sign * surface) / this.radiusOf(l.to));
+      b2.b2RevoluteJoint_SetTargetMotorSpeed(this.parts.get(l.to)!.joint, (sign * surface) / this.driveRadius(l.to));
     }
-    // Conveyors take their surface speed from their drive roller.
     for (const rt of this.parts.values()) {
       const d = rt.def;
       if (d.type !== 'conveyor') continue;
-      // Box2D copies tangent speed into contacts when they are created, so changing
-      // the material later has no effect. Rebuild the belt surface when the speed
-      // changes, quantised to 0.1 m/s steps so it only happens a few times.
-      // A clockwise drive roller (negative ω) moves the top surface right (positive tangent speed).
-      const raw = -this.omega(d.drive) * this.radiusOf(d.drive);
+      // A clockwise roller (negative ω) moves the top surface right (positive tangent speed).
+      // Box2D copies tangent speed into contacts when they are created, so the belt surface
+      // is rebuilt when its speed changes (quantised to 0.1 m/s, so only during spin-up).
+      const raw = -this.omega(d.id) * CONVEYOR.r;
       const speed = Math.round(raw * 10) / 10;
-      if (speed !== (rt.beltSpeed ?? 0)) {
+      if (speed !== rt.beltSpeed) {
         rt.beltSpeed = speed;
-        b2.b2DestroyShape(rt.shape, false);
+        for (const s of rt.shapes) b2.b2DestroyShape(s, false);
         const sd = b2.b2DefaultShapeDef();
         sd.material.friction = 0.9;
         sd.material.tangentSpeed = speed;
-        const poly = b2.b2MakeBox((d.len * CELL) / 2, CONVEYOR_HALF_THICK);
-        rt.shape = b2.b2CreatePolygonShape(rt.body, sd, poly);
-        poly.delete();
+        const g = this.groups.get(d.id);
+        if (g) sd.filter.groupIndex = g;
+        const prim = conveyorShape(d.len * CELL)[0] as Extract<Prim, { k: 'capsule' }>;
+        const c = new b2.b2Capsule();
+        c.center1.Set(prim.x1, prim.y1);
+        c.center2.Set(prim.x2, prim.y2);
+        c.radius = prim.r;
+        rt.shapes = [b2.b2CreateCapsuleShape(rt.body, sd, c)];
+        c.delete();
         sd.delete();
       }
+      rt.beltDist! += speed * DT;
     }
   }
 
-  /** Two bodies hanging either side of a pulley: lenA + lenB ≤ total. Rope only pulls. */
-  private solvePulleys() {
-    const b2 = this.b2;
+  /** Two bodies hanging either side of a pulley: lenA + lenB ≤ total. The rope only pulls. */
+  private solvePulleys(h: number) {
     for (const p of this.pulleys) {
       const A = this.parts.get(p.link.a)!.body;
       const B = this.parts.get(p.link.b)!.body;
-      const [ax, ay] = this.pos(A);
-      const [bx, by] = this.pos(B);
+      const [ax, ay] = this.worldPoint(A, p.la);
+      const [bx, by] = this.worldPoint(B, p.lb);
       let uax = p.ga[0] - ax, uay = p.ga[1] - ay;
       let ubx = p.gb[0] - bx, uby = p.gb[1] - by;
-      const la = Math.hypot(uax, uay), lb = Math.hypot(ubx, uby);
-      if (la < 1e-6 || lb < 1e-6) continue;
-      uax /= la; uay /= la; ubx /= lb; uby /= lb;
-      const C = la + lb - p.total; // > 0 means over-stretched
+      const lenA = Math.hypot(uax, uay), lenB = Math.hypot(ubx, uby);
+      if (lenA < 1e-6 || lenB < 1e-6) continue;
+      uax /= lenA; uay /= lenA; ubx /= lenB; uby /= lenB;
+      const C = lenA + lenB - p.total; // > 0: over-stretched
       if (C < -0.005) continue; // slack
-      const [vax, vay] = this.vel(A);
-      const [vbx, vby] = this.vel(B);
-      const cdot = -(vax * uax + vay * uay) - (vbx * ubx + vby * uby);
-      const ima = 1 / b2.b2Body_GetMass(A);
-      const imb = 1 / b2.b2Body_GetMass(B);
-      const bias = C > 0 ? (0.2 * C) / DT : 0;
-      const T = (cdot + bias) / (ima + imb);
+      const va = this.pointVel(A, p.la), vb = this.pointVel(B, p.lb);
+      const cdot = -(va[0] * uax + va[1] * uay) - (vb[0] * ubx + vb[1] * uby);
+      const kA = this.invEffMass(A, ax, ay, uax, uay);
+      const kB = this.invEffMass(B, bx, by, ubx, uby);
+      const bias = C > 0 ? (0.2 * C) / h : 0;
+      const T = (cdot + bias) / (kA + kB);
       if (T <= 0) continue;
-      const ia = new b2.b2Vec2(T * uax, T * uay);
-      const ib = new b2.b2Vec2(T * ubx, T * uby);
-      b2.b2Body_ApplyLinearImpulseToCenter(A, ia, true);
-      b2.b2Body_ApplyLinearImpulseToCenter(B, ib, true);
-      ia.delete();
-      ib.delete();
+      this.impulseAt(A, T * uax, T * uay, ax, ay);
+      this.impulseAt(B, T * ubx, T * uby, bx, by);
     }
+  }
+
+  private pointVel(body: Id, local: [number, number]): [number, number] {
+    const v = new this.b2.b2Vec2(local[0], local[1]);
+    const w = this.b2.b2Body_GetLocalPointVelocity(body, v);
+    const r: [number, number] = [w.x, w.y];
+    v.delete();
+    w.delete();
+    return r;
+  }
+
+  /** 1/m + (r × u)² / I for an impulse along u applied at world point (px, py). */
+  private invEffMass(body: Id, px: number, py: number, ux: number, uy: number): number {
+    const b2 = this.b2;
+    const md = b2.b2Body_GetMassData(body);
+    const m = md.mass;
+    const cl: [number, number] = [md.center.x, md.center.y];
+    md.delete();
+    const [cx, cy] = this.worldPoint(body, cl);
+    const I = b2.b2Body_GetRotationalInertia(body);
+    const rx = px - cx, ry = py - cy;
+    const rxu = rx * uy - ry * ux;
+    return 1 / m + (I > 0 ? (rxu * rxu) / I : 0);
+  }
+
+  private impulseAt(body: Id, ix: number, iy: number, px: number, py: number) {
+    const b2 = this.b2;
+    const i = new b2.b2Vec2(ix, iy);
+    const p = new b2.b2Vec2(px, py);
+    b2.b2Body_ApplyLinearImpulse(body, i, p, true);
+    i.delete();
+    p.delete();
   }
 
   private postStep() {
@@ -415,7 +549,7 @@ export class Sim {
       const d = rt.def;
       if (d.type === 'bowl') {
         const x = d.x * CELL, y = d.y * CELL;
-        const occ = this.anyBodyIn(x - BOWL.halfW, y, x + BOWL.halfW, y + BOWL.wallH);
+        const occ = this.anyLooseIn(x - BOWL.sensorHw, y, x + BOWL.sensorHw, y + BOWL.wallH);
         if (occ && !rt.occupied) this.log('Something landed in the bowl');
         rt.occupied = occ;
       } else if (d.type === 'hamster' && !rt.awake) {
@@ -425,8 +559,9 @@ export class Sim {
           this.log('Hamster woke up!');
         }
       } else if (d.type === 'button' && !rt.pressed) {
-        const x = d.x * CELL, y = d.y * CELL;
-        if (this.anyBodyIn(x - 0.45, y - 0.25, x + 0.45, y + 0.5)) {
+        const [, capY] = this.pos(rt.cap);
+        const depth = d.y * CELL + BUTTON.cap.y - capY;
+        if (depth >= BUTTON.pressedAt) {
           rt.pressed = true;
           this.log('Button pressed');
           for (const r of this.ropes.values()) {
@@ -454,13 +589,45 @@ export class Sim {
     }
   }
 
+  /** Scan every contact for overlap. Used by tests to prove nothing sinks into anything. */
+  measureOverlap(): number {
+    const b2 = this.b2;
+    let worst = 0;
+    for (const body of this.dynamics) {
+      const cap = b2.b2Body_GetContactCapacity(body);
+      if (!cap) continue;
+      const data = b2.b2Body_GetContactData(body, cap);
+      const n = data.length ?? data.size?.() ?? 0;
+      for (let i = 0; i < n; i++) {
+        const cd = data.get ? data.get(i) : data[i];
+        const m = cd.manifold;
+        for (let k = 0; k < m.pointCount; k++) {
+          const mp = m.GetPoint(k);
+          if (mp.separation < worst) {
+            worst = mp.separation;
+            this.worstPair = [this.ownerOf(b2.b2Shape_GetBody(cd.shapeIdA)), this.ownerOf(b2.b2Shape_GetBody(cd.shapeIdB))];
+          }
+          mp.delete?.();
+        }
+        cd.delete?.();
+      }
+    }
+    if (worst < this.worstSeparation) {
+      this.worstSeparation = worst;
+      this.worstSeparationTick = this.tick;
+      this.worstSeparationPair = this.worstPair;
+    }
+    return worst;
+  }
+
   // ---------- views for the renderer ----------
 
   ropeViews(): RopeView[] {
     const out: RopeView[] = [];
     for (const [id, r] of this.ropes) {
-      const [ax, ay] = this.pos(this.parts.get(r.link.a)!.body);
-      const [bx, by] = this.pos(this.parts.get(r.link.b)!.body);
+      const A = this.parts.get(r.link.a)!, B = this.parts.get(r.link.b)!;
+      const [ax, ay] = this.worldPoint(A.body, ropePoint(A.def.type));
+      const [bx, by] = this.worldPoint(B.body, ropePoint(B.def.type));
       out.push({ id, ax, ay, bx, by, maxLen: r.len, cut: r.cut, cutTick: r.cutTick });
     }
     return out;
@@ -468,17 +635,17 @@ export class Sim {
 
   pulleyViews() {
     return this.pulleys.map((p) => {
-      const [ax, ay] = this.pos(this.parts.get(p.link.a)!.body);
-      const [bx, by] = this.pos(this.parts.get(p.link.b)!.body);
-      return { pulley: p.link.pulley, ga: p.ga, gb: p.gb, a: [ax, ay] as [number, number], b: [bx, by] as [number, number] };
+      const a = this.worldPoint(this.parts.get(p.link.a)!.body, p.la);
+      const b = this.worldPoint(this.parts.get(p.link.b)!.body, p.lb);
+      return { pulley: p.link.pulley, ga: p.ga, gb: p.gb, a, b, total: p.total };
     });
   }
 
   /** Hash of every dynamic body's exact state: identical runs give identical hashes. */
   stateHash(): string {
     const vals: number[] = [this.tick];
-    for (const id of this.dynamicOrder) {
-      const p = this.pose(id)!;
+    for (const body of this.dynamics) {
+      const p = this.poseOf(body);
       vals.push(p.x, p.y, p.a);
     }
     return hashFloats(vals);
