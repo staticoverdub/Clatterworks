@@ -1,16 +1,26 @@
+// Clatterworks: screens, the parts box, edit mode and the run loop.
+// The level (fixed parts + what the player placed) is the only source of truth; Go builds a
+// fresh deterministic physics world from it, Stop throws that world away.
+
 import { Application } from 'pixi.js';
 import Box2DFactory from 'box2d3-wasm/compat';
-import { CELL, TEST_BENCH, cloneLevel, type Level, type PartDef } from './sim/level.ts';
+import { CELL, TEST_BENCH, type Level, type PartDef } from './sim/level.ts';
 import { DT, Sim } from './sim/sim.ts';
 import { normRot } from './sim/rot.ts';
-import { PPM, STAGE_H, STAGE_W, View, loadLevelArt, partBoundsPx } from './render/view.ts';
+import { PPM, STAGE_H, STAGE_W, View, artForPart, loadLevelArt, partBoundsPx, sy } from './render/view.ts';
 import { overlapping } from './sim/placement.ts';
+import { BENCH_LEVEL, LEVELS, assemble, placedPart, type LevelDef, type Placement } from './game/levels.ts';
+import * as progress from './game/progress.ts';
+import { buildTitleHamster, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
+import { plankArt } from './art/parts.ts';
 import './style.css';
 
-const b2 = await Box2DFactory();
+const $ = (id: string) => document.getElementById(id)!;
+const BENCH = new URLSearchParams(location.search).has('bench');
 
+const b2 = await Box2DFactory();
 const app = new Application();
-const stageEl = document.getElementById('stage')!;
+const stageEl = $('stage');
 await app.init({
   resizeTo: stageEl,
   background: 0xf3e3c3,
@@ -19,37 +29,120 @@ await app.init({
   autoDensity: true,
 });
 stageEl.appendChild(app.canvas);
-
 const view = new View();
 app.stage.addChild(view.root);
+view.debug = new URLSearchParams(location.search).has('debug');
 
-// ---------- state ----------
+// ---------- play state ----------
 
-let level: Level = loadSaved() ?? cloneLevel(TEST_BENCH);
+let def: LevelDef = LEVELS[0];
+let level: Level = { name: "", parts: [], links: [] }; // nothing until a level opens (its art loads first)
+/** Which parts came out of the parts box: id → bin slot and copy number. */
+const placedMeta = new Map<string, { slot: number; n: number }>();
 let sim = new Sim(b2, level);
 let running = false;
 let speed = 1;
 let acc = 0;
 let selected: string | null = null;
 let shownEvents = 0;
-let blocked: string | null = null; // part currently dragged into another part
-await loadLevelArt(level);
+let blocked: string | null = null;
+let winTimer = 0;
 view.bind(sim);
-view.debug = new URLSearchParams(location.search).has('debug');
 
-const $ = (id: string) => document.getElementById(id)!;
 const goBtn = $('go') as HTMLButtonElement;
 const resetBtn = $('reset') as HTMLButtonElement;
 const speedBtn = $('speed') as HTMLButtonElement;
 const tools = $('tools');
+const tray = $('tray');
 const feed = $('feed');
-const banner = $('banner');
 const hashEl = $('hash');
+const win = $('win');
 
-// ---------- layout: fit the 16×9 m stage into the window ----------
+// ---------- screens & routing (#/ · #/levels · #/play/<id>) ----------
+
+type Screen = 'players' | 'levels' | 'play';
+function show(screen: Screen) {
+  for (const s of ['players', 'levels', 'play'] as const) $(`screen-${s}`).hidden = s !== screen;
+  if (screen === 'play') app.ticker.start();
+  else app.ticker.stop();
+  if (screen === 'players') {
+    buildTitleHamster();
+    renderPlayers(() => go('#/levels'));
+  }
+  if (screen === 'levels') renderLevels((id) => go(`#/play/${id}`));
+}
+
+function go(hash: string) {
+  if (location.hash === hash) route();
+  else location.hash = hash;
+}
+
+async function route() {
+  if (running) setRunning(false);
+  if (BENCH) return openLevel(BENCH_LEVEL);
+  const h = location.hash;
+  const who = progress.current();
+  if (h.startsWith('#/play/') && who) {
+    const lv = LEVELS.find((l) => `#/play/${l.id}` === h);
+    if (lv) return openLevel(lv);
+  }
+  if (h === '#/levels' && who) return show('levels');
+  show('players');
+}
+window.addEventListener('hashchange', route);
+
+$('to-players').onclick = () => go('#/');
+$('to-levels').onclick = () => go(BENCH ? '#/' : '#/levels');
+$('new-player').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = ($('new-name') as HTMLInputElement).value;
+  if (!name.trim()) return;
+  progress.addPlayer(name);
+  go('#/levels');
+});
+$('new-cancel').onclick = () => showNewPlayer(false);
+
+// ---------- opening a level ----------
+
+async function openLevel(lv: LevelDef) {
+  def = lv === BENCH_LEVEL ? { ...BENCH_LEVEL, parts: structuredClone(TEST_BENCH.parts) } : lv;
+  const saved = BENCH ? [] : (progress.current()?.layouts[def.id] ?? []);
+  placedMeta.clear();
+  const valid = saved.filter((p) => p.slot < def.bin.length && p.n < def.bin[p.slot].count);
+  for (const p of valid) placedMeta.set(placedPart(def, p).id, { slot: p.slot, n: p.n });
+  level = assemble(def, valid);
+  // Art for everything in the room and everything in the box.
+  await loadLevelArt({ ...level, parts: [...level.parts, ...def.bin.map((s, i) => placedPart(def, { slot: i, n: 0, x: 0, y: 0, rot: 0 }))] });
+  $('level-title').textContent = def.title;
+  $('level-goal').textContent = def.goal;
+  document.title = `Clatterworks · ${def.title}`;
+  tray.hidden = def.bin.length === 0;
+  selected = null;
+  show('play');
+  setRunning(false);
+  renderTray();
+  layout();
+}
+
+function placements(): Placement[] {
+  const out: Placement[] = [];
+  for (const d of level.parts) {
+    const m = placedMeta.get(d.id);
+    if (m) out.push({ slot: m.slot, n: m.n, x: d.x, y: d.y, rot: d.type === 'plank' ? d.rot : 0 });
+  }
+  return out;
+}
+
+function save() {
+  if (!BENCH) progress.saveLayout(def.id, placements());
+}
+
+// ---------- layout: fit the 16 × 9 m room into the stage ----------
 
 function layout() {
   const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  if (!w || !h) return;
+  app.resize(); // the canvas was created while the play screen was hidden
   const s = Math.min(w / STAGE_W, h / STAGE_H);
   view.root.scale.set(s);
   view.root.position.set((w - STAGE_W * s) / 2, (h - STAGE_H * s) / 2);
@@ -71,19 +164,16 @@ function rebuild() {
   view.bind(sim);
   shownEvents = 0;
   feed.replaceChildren();
-  banner.hidden = true;
   hashEl.textContent = '';
 }
 
 function setRunning(on: boolean) {
   running = on;
   acc = 0;
-  if (on) {
-    selected = null;
-    rebuild();
-  } else {
-    rebuild(); // back to the start positions
-  }
+  if (on) selected = null;
+  clearTimeout(winTimer);
+  win.hidden = true;
+  rebuild();
   goBtn.textContent = on ? '■ Stop' : '▶ Go';
   goBtn.classList.toggle('stop', on);
   document.body.classList.toggle('running', on);
@@ -91,22 +181,168 @@ function setRunning(on: boolean) {
 }
 
 goBtn.onclick = () => setRunning(!running);
+
+let resetArmed = 0;
 resetBtn.onclick = () => {
-  level = cloneLevel(TEST_BENCH);
-  localStorage.removeItem(SAVE_KEY);
+  // Two taps, so a stray finger doesn't throw away a whole machine.
+  if (!resetArmed) {
+    resetBtn.textContent = 'Sure?';
+    resetBtn.classList.add('armed');
+    resetArmed = window.setTimeout(disarmReset, 2500);
+    return;
+  }
+  disarmReset();
+  if (def.id === 'bench') def = { ...def, parts: structuredClone(TEST_BENCH.parts) };
+  placedMeta.clear();
+  level = assemble(def, []);
   selected = null;
+  save();
   setRunning(false);
+  renderTray();
 };
+function disarmReset() {
+  clearTimeout(resetArmed);
+  resetArmed = 0;
+  resetBtn.textContent = '↺';
+  resetBtn.classList.remove('armed');
+}
+
 const SPEEDS = [0.5, 1, 2, 4];
 speedBtn.onclick = () => {
   speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
   speedBtn.textContent = `${speed === 0.5 ? '½' : speed}×`;
 };
 
-// ---------- edit mode: tap to select, drag to move, snap to grid ----------
+$('win-again').onclick = () => {
+  setRunning(false);
+  setRunning(true);
+};
+$('win-levels').onclick = () => go(BENCH ? '#/' : '#/levels');
+$('win-next').onclick = () => {
+  const i = LEVELS.findIndex((l) => l.id === def.id);
+  if (LEVELS[i + 1]) go(`#/play/${LEVELS[i + 1].id}`);
+  else go('#/levels');
+};
 
-interface Drag { id: string; pointerId: number; startX: number; startY: number; origX: number; origY: number; moved: boolean; validX: number; validY: number }
+function showWin() {
+  const i = LEVELS.findIndex((l) => l.id === def.id);
+  const n = placedMeta.size;
+  const next = LEVELS[i + 1];
+  $('win-note').textContent = next
+    ? `Solved with ${n} ${n === 1 ? 'part' : 'parts'} from the box.`
+    : 'That was the last puzzle for now. More are on the way!';
+  ($('win-next') as HTMLButtonElement).hidden = !next;
+  win.hidden = false;
+  ($(next ? 'win-next' : 'win-levels') as HTMLButtonElement).focus();
+}
+
+// ---------- the parts box ----------
+
+function remaining(slot: number) {
+  let used = 0;
+  for (const m of placedMeta.values()) if (m.slot === slot) used++;
+  return def.bin[slot].count - used;
+}
+
+function renderTray() {
+  const host = $('tray-slots');
+  host.replaceChildren();
+  def.bin.forEach((s, i) => {
+    const left = remaining(i);
+    const b = document.createElement('button');
+    b.className = 'slot';
+    b.dataset.slot = String(i);
+    b.disabled = left === 0 || running;
+    b.setAttribute('aria-label', `${partName(s.part.type)}, ${left} left`);
+    const img = new Image();
+    // Planks are long and thin: draw the icon shorter (lengths stay in proportion) so it reads.
+    img.src = svgUrl(s.part.type === 'plank' ? plankArt(s.part.len * CELL * 0.45, s.part.thin) : artForPart(placedPart(def, { slot: i, n: 0, x: 0, y: 0, rot: 0 })));
+    img.alt = '';
+    img.draggable = false;
+    const badge = document.createElement('span');
+    badge.className = 'count';
+    badge.textContent = `×${left}`;
+    b.append(img, badge);
+    b.addEventListener('pointerdown', (e) => trayDown(e, i));
+    b.addEventListener('click', (e) => {
+      // Keyboard (Enter/Space) or a tap without a drag: put one in a free spot.
+      if ((e as PointerEvent).pointerType === undefined || e.detail === 0) placeFromTray(i);
+    });
+    host.append(b);
+  });
+}
+
+function partName(t: string) {
+  return ({ plank: 'Plank', ball: 'Ball', crate: 'Crate', weight: 'Weight', bowl: 'Snack bowl' } as Record<string, string>)[t] ?? t;
+}
+
+function freeCopy(slot: number) {
+  const used = new Set([...placedMeta.values()].filter((m) => m.slot === slot).map((m) => m.n));
+  for (let n = 0; n < def.bin[slot].count; n++) if (!used.has(n)) return n;
+  return -1;
+}
+
+function addPart(slot: number, x: number, y: number): PartDef | null {
+  const n = freeCopy(slot);
+  if (n < 0) return null;
+  const t = def.bin[slot].part;
+  const d = placedPart(def, { slot, n, x, y, rot: t.type === 'plank' ? t.rot : 0 });
+  level.parts.push(d);
+  placedMeta.set(d.id, { slot, n });
+  return d;
+}
+
+function removePart(id: string) {
+  level.parts = level.parts.filter((p) => p.id !== id);
+  placedMeta.delete(id);
+  if (selected === id) selected = null;
+}
+
+/** Tap on the box: drop the part in the nearest free spot to the middle of the room. */
+function placeFromTray(slot: number) {
+  if (running) return;
+  const d = addPart(slot, 32, 20);
+  if (!d) return;
+  outer: for (let r = 0; r < 40; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        d.x = 32 + dx;
+        d.y = 20 + dy;
+        if (d.x < 0 || d.x > 64 || d.y < 0 || d.y > 36) continue;
+        if (!overlapping(level, d).length) break outer;
+      }
+    }
+  }
+  if (overlapping(level, d).length) {
+    removePart(d.id);
+    bump(tray);
+    return;
+  }
+  selected = d.id;
+  afterEdit();
+}
+
+function afterEdit() {
+  rebuild();
+  save();
+  renderTray();
+  placeTools();
+}
+
+// ---------- dragging: from the box, around the room, back into the box ----------
+
+interface Drag {
+  id: string; pointerId: number;
+  startX: number; startY: number; origX: number; origY: number;
+  moved: boolean;
+  validX: number | null; validY: number | null; // last spot that didn't overlap anything
+  fromTray: boolean;
+  lift: number; // touch: hold the part above the finger so it can be seen
+  cx: number; cy: number; // part origin → middle of its outline, in stage px
+}
 let drag: Drag | null = null;
+let pendingTray: { slot: number; pointerId: number; x: number; y: number; type: string } | null = null;
 
 function movable(): PartDef[] {
   return level.parts.filter((p) => 'movable' in p && p.movable);
@@ -118,15 +354,23 @@ function hitTest(px: number, py: number): string | null {
   let bestD = Infinity;
   for (const d of movable()) {
     const b = partBoundsPx(d);
-    const dx = Math.max(b.x - px, 0, px - (b.x + b.w));
-    const dy = Math.max(b.y - py, 0, py - (b.y + b.h));
-    const dist = Math.hypot(dx, dy);
+    const dist = Math.hypot(Math.max(b.x - px, 0, px - (b.x + b.w)), Math.max(b.y - py, 0, py - (b.y + b.h)));
     if (dist <= PAD && dist < bestD) {
       best = d.id;
       bestD = dist;
     }
   }
   return best;
+}
+
+function centreOffset(d: PartDef) {
+  const b = partBoundsPx({ ...d, x: 0, y: 0 } as PartDef);
+  return { cx: b.x + b.w / 2, cy: b.y + b.h / 2 - sy(0) };
+}
+
+function trayDown(e: PointerEvent, slot: number) {
+  if (running || remaining(slot) === 0) return;
+  pendingTray = { slot, pointerId: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType };
 }
 
 app.canvas.addEventListener('pointerdown', (e) => {
@@ -137,29 +381,54 @@ app.canvas.addEventListener('pointerdown', (e) => {
   placeTools();
   if (!id) return;
   const d = level.parts.find((q) => q.id === id)!;
-  drag = { id, pointerId: e.pointerId, startX: p.x, startY: p.y, origX: d.x, origY: d.y, moved: false, validX: d.x, validY: d.y };
-  app.canvas.setPointerCapture(e.pointerId);
+  drag = { id, pointerId: e.pointerId, startX: p.x, startY: p.y, origX: d.x, origY: d.y, moved: false, validX: d.x, validY: d.y, fromTray: false, lift: 0, cx: 0, cy: 0 };
 });
 
-app.canvas.addEventListener('pointermove', (e) => {
+window.addEventListener('pointermove', (e) => {
+  if (pendingTray && e.pointerId === pendingTray.pointerId && !drag) {
+    if (Math.hypot(e.clientX - pendingTray.x, e.clientY - pendingTray.y) < 8) return;
+    // Pull a part out of the box.
+    const d = addPart(pendingTray.slot, 0, 0);
+    const type = pendingTray.type;
+    pendingTray = null;
+    if (!d) return;
+    const { cx, cy } = centreOffset(d);
+    drag = { id: d.id, pointerId: e.pointerId, startX: 0, startY: 0, origX: 0, origY: 0, moved: true, validX: null, validY: null, fromTray: true, lift: type === 'touch' ? 70 : 0, cx, cy };
+    selected = d.id;
+    renderTray();
+  }
   if (!drag || e.pointerId !== drag.pointerId) return;
-  const p = toStage(e.clientX, e.clientY);
-  const cellPx = CELL * PPM;
-  const dx = Math.round((p.x - drag.startX) / cellPx);
-  const dy = -Math.round((p.y - drag.startY) / cellPx);
-  if (dx === 0 && dy === 0 && !drag.moved) return;
-  drag.moved = true;
   const d = level.parts.find((q) => q.id === drag!.id)!;
-  const nx = clamp(drag.origX + dx, 0, 64), ny = clamp(drag.origY + dy, 0, 36);
-  if (nx !== d.x || ny !== d.y) {
+  const p = toStage(e.clientX, e.clientY - drag.lift);
+  const cellPx = CELL * PPM;
+  let nx: number, ny: number;
+  if (drag.fromTray) {
+    nx = Math.round((p.x - drag.cx) / cellPx);
+    ny = Math.round((sy(0) - (p.y - drag.cy)) / cellPx);
+  } else {
+    const dx = Math.round((p.x - drag.startX) / cellPx);
+    const dy = -Math.round((p.y - drag.startY) / cellPx);
+    if (dx === 0 && dy === 0 && !drag.moved) return;
+    nx = drag.origX + dx;
+    ny = drag.origY + dy;
+  }
+  drag.moved = true;
+  nx = clamp(nx, 0, 64);
+  ny = clamp(ny, 0, 36);
+  const overTray = placedMeta.has(d.id) && inside(tray, e.clientX, e.clientY);
+  const ghost = overTray ? d.id : null;
+  if (nx !== d.x || ny !== d.y || ghost !== view.ghost) {
     d.x = nx;
     d.y = ny;
-    // Parts can't be dropped inside each other: show it red and snap back on release.
-    if (overlapping(level, d).length) blocked = d.id;
+    view.ghost = ghost;
+    // Parts can't be dropped inside each other: show it red, snap back on release.
+    if (!ghost && overlapping(level, d).length) blocked = d.id;
     else {
       blocked = null;
-      drag.validX = nx;
-      drag.validY = ny;
+      if (!ghost) {
+        drag.validX = nx;
+        drag.validY = ny;
+      }
     }
     rebuild();
     placeTools();
@@ -167,20 +436,36 @@ app.canvas.addEventListener('pointermove', (e) => {
 });
 
 const endDrag = (e: PointerEvent) => {
-  if (!drag || e.pointerId !== drag.pointerId) return;
-  if (blocked) {
-    const d = level.parts.find((q) => q.id === drag!.id)!;
-    d.x = drag.validX;
-    d.y = drag.validY;
-    blocked = null;
-    rebuild();
-    placeTools();
+  if (pendingTray && e.pointerId === pendingTray.pointerId) {
+    const slot = pendingTray.slot;
+    pendingTray = null;
+    if (!drag) placeFromTray(slot); // a tap on the box
+    return;
   }
-  if (drag.moved) save();
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  const d = level.parts.find((q) => q.id === drag!.id)!;
+  if (view.ghost === d.id || (blocked && drag.validX === null)) {
+    // Dropped on the box, or never found a free spot: back in the box.
+    removePart(d.id);
+    if (blocked) bump(tray);
+  } else if (blocked) {
+    d.x = drag.validX!;
+    d.y = drag.validY!;
+  }
+  view.ghost = null;
+  blocked = null;
+  const moved = drag.moved;
   drag = null;
+  if (moved) afterEdit();
 };
-app.canvas.addEventListener('pointerup', endDrag);
-app.canvas.addEventListener('pointercancel', endDrag);
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+
+function inside(el: HTMLElement, x: number, y: number) {
+  if (el.hidden) return false;
+  const r = el.getBoundingClientRect();
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
 
 function rotateSelected(dir: number) {
   const d = level.parts.find((q) => q.id === selected);
@@ -189,12 +474,10 @@ function rotateSelected(dir: number) {
   d.rot = normRot(d.rot + dir);
   if (overlapping(level, d).length) {
     d.rot = before;
-    bump();
+    bump(tools);
     return;
   }
-  rebuild();
-  save();
-  placeTools();
+  afterEdit();
 }
 
 function nudgeSelected(dx: number, dy: number) {
@@ -205,55 +488,62 @@ function nudgeSelected(dx: number, dy: number) {
   d.y = clamp(d.y + dy, 0, 36);
   if (overlapping(level, d).length) {
     [d.x, d.y] = [bx, by];
-    bump();
+    bump(tools);
     return;
   }
-  rebuild();
-  save();
-  placeTools();
+  afterEdit();
 }
 
-/** A little shake on the toolbar when a move isn't allowed. */
-function bump() {
-  tools.classList.remove('bump');
-  void tools.offsetWidth;
-  tools.classList.add('bump');
+function returnSelected() {
+  if (!selected || !placedMeta.has(selected)) return;
+  removePart(selected);
+  afterEdit();
+}
+
+/** A little shake when something isn't allowed. */
+function bump(el: HTMLElement) {
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
 }
 
 $('rotL').onclick = () => rotateSelected(1);
 $('rotR').onclick = () => rotateSelected(-1);
+$('remove').onclick = returnSelected;
 $('done').onclick = () => {
   selected = null;
   placeTools();
 };
 
-/** Float the rotate toolbar just above the selected part. */
+/** Float the toolbar just above the selected part. */
 function placeTools() {
   const d = level.parts.find((q) => q.id === selected);
-  if (!d || running) {
+  if (!d || running || drag) {
     tools.hidden = true;
     return;
   }
   tools.hidden = false;
   tools.classList.toggle('no-rotate', d.type !== 'plank');
+  tools.classList.toggle('no-remove', !placedMeta.has(d.id));
   const b = partBoundsPx(d);
   const s = view.root.scale.x;
   const x = view.root.x + (b.x + b.w / 2) * s;
   const y = view.root.y + b.y * s - 16;
-  tools.style.left = `${clamp(x, 120, stageEl.clientWidth - 120)}px`;
-  tools.style.top = `${Math.max(70, y)}px`;
+  tools.style.left = `${clamp(x, 160, stageEl.clientWidth - 160)}px`;
+  tools.style.top = `${Math.max(96, y)}px`;
 }
 
 // ---------- keyboard: everything works without a pointer ----------
 
 window.addEventListener('keydown', (e) => {
+  if ($('screen-play').hidden) return;
   if (e.key === ' ' || e.key === 'Enter') {
     if (document.activeElement?.tagName === 'BUTTON') return;
     e.preventDefault();
     setRunning(!running);
   } else if (e.key === 'd' && !selected) {
     view.debug = !view.debug;
-  } else if (e.key === 'Tab' && !running) {
+  } else if (e.key === 'Tab' && !running && movable().length && !document.activeElement?.closest('.tray, .bar, .win')) {
     e.preventDefault();
     const ids = movable().map((p) => p.id);
     const i = selected ? ids.indexOf(selected) : -1;
@@ -266,12 +556,13 @@ window.addEventListener('keydown', (e) => {
       nudgeSelected(...moves[e.key]);
     } else if (e.key === 'q') rotateSelected(1);
     else if (e.key === 'e') rotateSelected(-1);
+    else if (e.key === 'Delete' || e.key === 'Backspace') returnSelected();
     else if (e.key === 'd') view.debug = !view.debug;
     else if (e.key === 'Escape') {
       selected = null;
       placeTools();
     }
-  }
+  } else if (running && e.key === 'Escape') setRunning(false);
 });
 
 // ---------- main loop: fixed 60 Hz physics, any display rate ----------
@@ -295,7 +586,7 @@ app.ticker.add((t) => {
     }
     if (n === 16) acc = 0; // too slow to keep up: drop time rather than spiral
   } else if (running && sim.success) {
-    // keep animating the celebration and swinging bits for a while
+    // keep the celebration and swinging bits moving for a while
     if (sim.tick - sim.successTick < 240) sim.step();
   }
   while (shownEvents < sim.events.length) {
@@ -304,29 +595,13 @@ app.ticker.add((t) => {
     li.textContent = `${EMOJI[ev.text] ?? '•'} ${ev.text}`;
     feed.prepend(li);
     if (ev.text === 'Goal reached!') {
-      banner.hidden = false;
-      hashEl.textContent = `solved at ${(ev.tick / 60).toFixed(2)} s · state ${sim.stateHash()}`;
+      if (!BENCH) progress.markSolved(def.id, placedMeta.size);
+      if (BENCH || view.debug) hashEl.textContent = `solved at ${(ev.tick / 60).toFixed(2)} s · state ${sim.stateHash()}`;
+      winTimer = window.setTimeout(showWin, 1400);
     }
   }
   view.update(selected, !running, blocked);
 });
-
-layout();
-
-// ---------- saving edits on this device ----------
-
-const SAVE_KEY = 'clatterworks.testbench.v2';
-function save() {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(level));
-}
-function loadSaved(): Level | null {
-  try {
-    const s = localStorage.getItem('clatterworks.testbench.v2');
-    return s ? (JSON.parse(s) as Level) : null;
-  } catch {
-    return null;
-  }
-}
 
 function clamp(v: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(hi, v));
@@ -337,6 +612,27 @@ function clamp(v: number, lo: number, hi: number) {
   get sim() {
     return sim;
   },
+  get level() {
+    return level;
+  },
   run: () => setRunning(true),
   stop: () => setRunning(false),
+  /** Where a part's middle is on screen, in client pixels. */
+  partScreen(id: string) {
+    const d = level.parts.find((p) => p.id === id);
+    if (!d) return null;
+    const b = partBoundsPx(d);
+    const r = app.canvas.getBoundingClientRect();
+    const s = view.root.scale.x;
+    return { x: r.left + view.root.x + (b.x + b.w / 2) * s, y: r.top + view.root.y + (b.y + b.h / 2) * s };
+  },
+  /** Client pixels of a room cell (grid coordinates). */
+  cellScreen(x: number, y: number) {
+    const r = app.canvas.getBoundingClientRect();
+    const s = view.root.scale.x;
+    return { x: r.left + view.root.x + x * CELL * PPM * s, y: r.top + view.root.y + sy(y * CELL) * s };
+  },
 };
+
+$('loading').remove();
+await route();

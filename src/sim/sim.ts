@@ -8,7 +8,7 @@ import { CELL, type Level, type LinkDef, type PartDef } from './level.ts';
 import { rotCos, rotSin } from './rot.ts';
 import { hashFloats } from './determinism-scene.ts';
 import {
-  BALLS, BOWL, BUTTON, CONVEYOR, GEAR, HAMSTER, PULLEY,
+  BALLS, BOWL, BUTTON, CRATE, WEIGHT, CONVEYOR, GEAR, HAMSTER, PULLEY,
   bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, ropePoint, weightShape,
   type Prim,
@@ -64,6 +64,14 @@ interface PulleyRt {
   la: [number, number]; // local tie-on points
   lb: [number, number];
   total: number;
+}
+
+/** How far below its centre a loose object reaches (its radius, roughly). */
+function lowReach(d: PartDef): number {
+  if (d.type === 'ball') return BALLS[d.kind].r;
+  if (d.type === 'crate') return CRATE.hw;
+  if (d.type === 'weight') return -(WEIGHT.block.y - WEIGHT.block.hh);
+  return 0;
 }
 
 export class Sim {
@@ -262,7 +270,7 @@ export class Sim {
         rt.shapes = this.addPrims(rt.body, hamsterStandShape(), { group });
         rt.rotor = this.makeBody('dynamic', x, y);
         this.addPrims(rt.rotor, hamsterWheelShape(), { density: 1, friction: 0.5, group });
-        rt.joint = this.axle(rt.body, rt.rotor, 0); // spins freely until the hamster wakes
+        rt.joint = this.axle(rt.body, rt.rotor, 1000); // held still while the hamster sleeps (an uneven wheel would swing and creep the belt)
         rt.awake = false;
         break;
       }
@@ -415,11 +423,12 @@ export class Sim {
     this.events.push({ tick: this.tick, text });
   }
 
-  /** Is any loose object's centre inside the rectangle? Checked in id order. */
-  private anyLooseIn(x0: number, y0: number, x1: number, y1: number): boolean {
+  /** Has any loose object dipped into the bowl: centre between the walls and its bottom below the rim? */
+  private anyLooseInBowl(bx: number, by: number): boolean {
     for (const id of this.loose) {
-      const [px, py] = this.pos(this.parts.get(id)!.body);
-      if (px >= x0 && px <= x1 && py >= y0 && py <= y1) return true;
+      const rt = this.parts.get(id)!;
+      const [px, py] = this.pos(rt.body);
+      if (Math.abs(px - bx) <= BOWL.sensorHw && py - lowReach(rt.def) <= by + BOWL.wallH && py >= by) return true;
     }
     return false;
   }
@@ -549,7 +558,7 @@ export class Sim {
       const d = rt.def;
       if (d.type === 'bowl') {
         const x = d.x * CELL, y = d.y * CELL;
-        const occ = this.anyLooseIn(x - BOWL.sensorHw, y, x + BOWL.sensorHw, y + BOWL.wallH);
+        const occ = this.anyLooseInBowl(x, y);
         if (occ && !rt.occupied) this.log('Something landed in the bowl');
         rt.occupied = occ;
       } else if (d.type === 'hamster' && !rt.awake) {

@@ -95,6 +95,11 @@ export async function loadLevelArt(level: Level) {
   await Promise.all([...keys].map(load));
 }
 
+/** The drawing used for a part's icon (parts box, menus). */
+export function artForPart(d: PartDef): Art {
+  return artFor(keysFor(d)[0]);
+}
+
 function sprite(key: string): Sprite {
   const c = cache.get(key)!;
   const s = new Sprite(c.tex);
@@ -139,6 +144,8 @@ export class View {
   private pulleyStart = new Map<string, number>();
   private snipAt = new Map<string, [number, number]>(); // where each rope's scissors sit (fixed)
   debug = false;
+  /** Part being dragged over the parts box: drawn faded (it will go back in the box). */
+  ghost: string | null = null;
 
   constructor() {
     this.root.addChild(this.bg, this.grid, this.back, this.parts, this.front);
@@ -299,7 +306,7 @@ export class View {
           it.node.rotation = -p.a;
         }
       }
-      it.node.alpha = blocked === d.id ? 0.55 : 1;
+      it.node.alpha = this.ghost === d.id ? 0.35 : blocked === d.id ? 0.55 : 1;
       if (it.main) it.main.tint = blocked === d.id ? 0xff8080 : 0xffffff;
     }
     this.drawBelts();
@@ -393,6 +400,7 @@ export class View {
       if (!('movable' in d) || !d.movable) continue;
       const b = partBoundsPx(d);
       const sel = d.id === selected;
+      if (this.ghost === d.id) continue;
       const col = blocked === d.id ? '#D62F2F' : sel ? PAL.tomato : PAL.teal;
       dashedRect(g, b.x - 10, b.y - 10, b.w + 20, b.h + 20, 10, 7);
       g.stroke({ width: sel ? 4 : 3, color: hex(col), alpha: sel ? 1 : 0.7, cap: 'round' });

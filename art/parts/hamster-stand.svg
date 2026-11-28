@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-79 -79 159 187" width="159" height="187"><defs><clipPath id="c"><line x1="-17.28" y1="48" x2="-52.8" y2="95.04" stroke="#000" stroke-width="1.5999999999999996" stroke-linecap="round" /><line x1="17.28" y1="48" x2="52.8" y2="95.04" stroke="#000" stroke-width="1.5999999999999996" stroke-linecap="round" /><rect x="-63.2" y="97.11999999999999" width="126.4" height="3.5199999999999996" rx="0" fill="#000" /></clipPath></defs>
-    <line x1="-17.28" y1="48" x2="-52.8" y2="95.04" stroke="#2B2420" stroke-width="9.6" stroke-linecap="round" /><line x1="17.28" y1="48" x2="52.8" y2="95.04" stroke="#2B2420" stroke-width="9.6" stroke-linecap="round" /><rect x="-67.2" y="93.11999999999999" width="134.4" height="11.52" rx="2.88" fill="#2B2420" /><line x1="-17.28" y1="48" x2="-52.8" y2="95.04" stroke="#5B8C85" stroke-width="1.5999999999999996" stroke-linecap="round" /><line x1="17.28" y1="48" x2="52.8" y2="95.04" stroke="#5B8C85" stroke-width="1.5999999999999996" stroke-linecap="round" /><rect x="-63.2" y="97.11999999999999" width="126.4" height="3.5199999999999996" rx="0" fill="#5B8C85" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-79 -79 159 178" width="159" height="178"><defs><clipPath id="c"><line x1="-17.28" y1="48" x2="-52.8" y2="86.4" stroke="#000" stroke-width="1.5999999999999996" stroke-linecap="round" /><line x1="17.28" y1="48" x2="52.8" y2="86.4" stroke="#000" stroke-width="1.5999999999999996" stroke-linecap="round" /><rect x="-63.2" y="88.47999999999999" width="126.4" height="3.5199999999999996" rx="0" fill="#000" /></clipPath></defs>
+    <line x1="-17.28" y1="48" x2="-52.8" y2="86.4" stroke="#2B2420" stroke-width="9.6" stroke-linecap="round" /><line x1="17.28" y1="48" x2="52.8" y2="86.4" stroke="#2B2420" stroke-width="9.6" stroke-linecap="round" /><rect x="-67.2" y="84.47999999999999" width="134.4" height="11.52" rx="2.88" fill="#2B2420" /><line x1="-17.28" y1="48" x2="-52.8" y2="86.4" stroke="#5B8C85" stroke-width="1.5999999999999996" stroke-linecap="round" /><line x1="17.28" y1="48" x2="52.8" y2="86.4" stroke="#5B8C85" stroke-width="1.5999999999999996" stroke-linecap="round" /><rect x="-63.2" y="88.47999999999999" width="126.4" height="3.5199999999999996" rx="0" fill="#5B8C85" />
     <g clip-path="url(#c)">
-      <line x1="-17.28" y1="48" x2="-52.8" y2="95.04" stroke="#8DBDB5" stroke-width="3" transform="translate(-2 0)"/>
-      <line x1="17.28" y1="48" x2="52.8" y2="95.04" stroke="#3F6B65" stroke-width="3" transform="translate(2 0)"/>
-      <rect x="-63.2" y="97.11999999999999" width="126.4" height="3.5199999999999996" fill="#D9A25B"/>
-      <rect x="-63.2" y="97.11999999999999" width="126.4" height="2" fill="#EBC283"/>
-      <circle cx="-52.8" cy="98.88" r="2.4" fill="#2B2420"/>
-      <circle cx="52.8" cy="98.88" r="2.4" fill="#2B2420"/>
+      <line x1="-17.28" y1="48" x2="-52.8" y2="86.4" stroke="#8DBDB5" stroke-width="3" transform="translate(-2 0)"/>
+      <line x1="17.28" y1="48" x2="52.8" y2="86.4" stroke="#3F6B65" stroke-width="3" transform="translate(2 0)"/>
+      <rect x="-63.2" y="88.47999999999999" width="126.4" height="3.5199999999999996" fill="#D9A25B"/>
+      <rect x="-63.2" y="88.47999999999999" width="126.4" height="2" fill="#EBC283"/>
+      <circle cx="-52.8" cy="90.24" r="2.4" fill="#2B2420"/>
+      <circle cx="52.8" cy="90.24" r="2.4" fill="#2B2420"/>
     </g></svg>

@@ -28,6 +28,8 @@ jobs:
         run: npm run check:determinism
       - name: Physics tests (nothing passes through or sinks into anything)
         run: npm test
+      - name: Check every level is solvable, forgiving, and not pre-solved
+        run: npm run check:levels
       - name: Check the test bench still solves
         run: |
           npm run bench -- 12 | tee bench.txt

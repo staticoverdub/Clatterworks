@@ -5,28 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#F3E3C3">
   <link rel="icon" href="data:,">
-  <title>Clatterworks · test bench</title>
+  <title>Clatterworks</title>
 </head>
 <body>
-  <header class="bar">
-    <h1>Clatterworks <span>test bench</span></h1>
-    <div class="hint">Drag the outlined parts. Tap one to tilt it. Then press <b>Go</b>.</div>
-    <div class="controls">
-      <button id="speed" class="pill" title="Speed">1×</button>
-      <button id="reset" class="pill" title="Put everything back">↺ Reset</button>
-      <button id="go" class="go">▶ Go</button>
+  <!-- Who's playing? -->
+  <section id="screen-players" class="screen" hidden>
+    <div class="title-card">
+      <div id="title-hamster" class="title-hamster" aria-hidden="true"></div>
+      <h1 class="logo">Clatterworks</h1>
+      <p class="tagline">Build a machine. Press Go. Watch it clatter!</p>
     </div>
-  </header>
-  <main id="stage">
-    <div id="tools" class="tools" hidden>
-      <button id="rotL" class="tool" aria-label="Tilt left">⟲</button>
-      <button id="rotR" class="tool" aria-label="Tilt right">⟳</button>
-      <button id="done" class="tool done" aria-label="Done">✓</button>
+    <h2 class="ask">Who's building today?</h2>
+    <div id="player-list" class="player-list"></div>
+    <form id="new-player" class="new-player" hidden>
+      <label for="new-name">What's your name?</label>
+      <input id="new-name" maxlength="16" autocomplete="off" spellcheck="false">
+      <button type="submit" class="go">Let's go!</button>
+      <button type="button" id="new-cancel" class="pill">Cancel</button>
+    </form>
+  </section>
+
+  <!-- Pick a puzzle -->
+  <section id="screen-levels" class="screen" hidden>
+    <header class="bar">
+      <button id="to-players" class="pill back" aria-label="Change builder">◀</button>
+      <h1 id="levels-who" class="who"></h1>
+      <div class="spacer"></div>
+    </header>
+    <div id="level-sets" class="level-sets"></div>
+  </section>
+
+  <!-- Playing a level -->
+  <section id="screen-play" class="screen play" hidden>
+    <header class="bar">
+      <button id="to-levels" class="pill back" aria-label="Back to the puzzles">◀</button>
+      <div class="level-info">
+        <h1 id="level-title"></h1>
+        <p id="level-goal"></p>
+      </div>
+      <div class="controls">
+        <button id="speed" class="pill" title="Speed">1×</button>
+        <button id="reset" class="pill" title="Put everything back in the box">↺</button>
+        <button id="go" class="go">▶ Go</button>
+      </div>
+    </header>
+    <div class="play-body">
+      <main id="stage">
+        <div id="tools" class="tools" hidden>
+          <button id="rotL" class="tool" aria-label="Tilt left">⟲</button>
+          <button id="rotR" class="tool" aria-label="Tilt right">⟳</button>
+          <button id="remove" class="tool remove" aria-label="Put back in the box">📦</button>
+          <button id="done" class="tool done" aria-label="Done">✓</button>
+        </div>
+        <ul id="feed" class="feed" aria-live="polite"></ul>
+        <div id="hash" class="hashline"></div>
+        <div id="win" class="win" hidden>
+          <div class="win-card">
+            <div class="win-stars">⭐</div>
+            <h2>You did it!</h2>
+            <p id="win-note"></p>
+            <div class="win-buttons">
+              <button id="win-again" class="pill">↻ Watch again</button>
+              <button id="win-levels" class="pill">Puzzles</button>
+              <button id="win-next" class="go">Next ▶</button>
+            </div>
+          </div>
+        </div>
+      </main>
+      <aside id="tray" class="tray" aria-label="Parts box">
+        <div class="tray-label">Parts</div>
+        <div id="tray-slots" class="tray-slots"></div>
+      </aside>
     </div>
-    <div id="banner" class="banner" hidden>⭐ It worked! ⭐</div>
-    <ul id="feed" class="feed" aria-live="polite"></ul>
-    <div id="hash" class="hashline"></div>
-  </main>
+  </section>
+
+  <div id="loading" class="loading">Loading the workshop…</div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

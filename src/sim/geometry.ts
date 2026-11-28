@@ -28,7 +28,7 @@ export const WEIGHT = {
 };
 
 // A flared pet bowl: flat floor, walls leaning out 15°. Origin = bottom centre.
-export const BOWL = { floorHw: 0.55, t: 0.1, wallHh: 0.42, r: 0.03, wallH: 0.88, sensorHw: 0.4 };
+export const BOWL = { floorHw: 0.7, t: 0.1, wallHh: 0.42, r: 0.03, wallH: 0.88, sensorHw: 0.55 };
 
 export const HAMSTER = {
   wheelR: 0.8,
@@ -36,9 +36,9 @@ export const HAMSTER = {
   speed: -6, // rad/s once fully awake (clockwise)
   wakeTicks: 45,
   legTop: 0.5, // legs run from (±0.18, -legTop) …
-  legFoot: { x: 0.55, y: -0.99 }, // … to here
+  legFoot: { x: 0.55, y: -0.9 }, // … to here
   legR: 0.05,
-  base: { y: -1.03, hw: 0.7, hh: 0.06, r: 0.03 },
+  base: { y: -0.94, hw: 0.7, hh: 0.06, r: 0.03 }, // bottom at exactly -1 m: axle 4 cells above whatever it stands on
 };
 
 export const CONVEYOR = { r: 0.2, rollerR: 0.16 }; // origin = centre of the drive roller (left end)
