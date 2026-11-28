@@ -92,10 +92,11 @@ await page.screenshot({ path: `${out}/5-progress.png` });
 
 // The hamster level. Pretend the other Hamster House puzzles are done, so solving this one
 // finishes the set and the finale should play.
-await page.evaluate(() => {
+await page.evaluate(async () => {
+  const { LEVELS } = await import('/src/game/levels.ts');
   const save = JSON.parse(localStorage.getItem('clatterworks.save.v1'));
   const p = save.players.find((q) => q.id === save.current);
-  for (const id of ['snack-slide', 'hamster-express']) p.solved[id] = { parts: 1, at: 0 };
+  for (const l of LEVELS) if (l.set === 'hamster' && l.id !== 'wake-up') p.solved[l.id] = { parts: 1, at: 0 };
   localStorage.setItem('clatterworks.save.v1', JSON.stringify(save));
 });
 await page.goto('http://localhost:5173/#/play/wake-up');
@@ -114,6 +115,7 @@ await page.waitForSelector('#win:not([hidden])', { timeout: 15000 }).catch(() =>
 const heard3 = await page.evaluate(() => window.__cw.sound.log.slice());
 for (const s of ['bowl', 'squeak', 'crate', 'win', 'music:set:hamster', 'music:finale']) check(heard3.includes(s), `level 3: heard "${s}"`);
 check(await page.isVisible('#win'), 'level 3 solved');
+check(!(await page.isHidden('#lesson')) && (await page.textContent('#lesson-word')) === 'Trigger', 'win card shows the lesson');
 
 check(errors.length === 0, `no page errors ${errors.join(' | ')}`);
 await browser.close();

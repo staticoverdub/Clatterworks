@@ -9,7 +9,7 @@ import { DT, Sim } from './sim/sim.ts';
 import { normRot } from './sim/rot.ts';
 import { PPM, STAGE_H, STAGE_W, View, artForPart, loadLevelArt, partBoundsPx, sy } from './render/view.ts';
 import { overlapping } from './sim/placement.ts';
-import { BENCH_LEVEL, LEVELS, assemble, placedPart, type LevelDef, type Placement } from './game/levels.ts';
+import { BENCH_LEVEL, LEVELS, SETS, assemble, lessonKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
 import * as progress from './game/progress.ts';
 import { SET_NAMES, buildTitleHamster, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
 import { plankArt } from './art/parts.ts';
@@ -68,7 +68,8 @@ type Screen = 'players' | 'levels' | 'play';
 function show(screen: Screen) {
   for (const s of ['players', 'levels', 'play'] as const) $(`screen-${s}`).hidden = s !== screen;
   document.body.classList.toggle('on-play', screen === 'play');
-  sound.setTrack(screen === 'players' ? 'title' : screen === 'levels' ? 'levels' : `set:${def.set}`);
+  const set = SETS.find((s) => s.id === def.set);
+  sound.setTrack(screen === 'players' ? 'title' : screen === 'levels' ? 'levels' : `set:${def.set}`, set?.borrow);
   if (screen !== 'play') sfx.stop();
   if (screen === 'play') app.ticker.start();
   else app.ticker.stop();
@@ -135,7 +136,7 @@ function placements(): Placement[] {
   const out: Placement[] = [];
   for (const d of level.parts) {
     const m = placedMeta.get(d.id);
-    if (m) out.push({ slot: m.slot, n: m.n, x: d.x, y: d.y, rot: d.type === 'plank' ? d.rot : 0 });
+    if (m) out.push({ slot: m.slot, n: m.n, x: d.x, y: d.y, rot: placementRot(def, m.slot, d) });
   }
   return out;
 }
@@ -179,6 +180,8 @@ function setRunning(on: boolean) {
   acc = 0;
   if (on) selected = null;
   clearTimeout(winTimer);
+  clearTimeout(lessonTimer);
+  sound.stopSpeaking();
   win.hidden = true;
   sfx.stop();
   if (on) sound.play('go');
@@ -233,17 +236,52 @@ $('win-next').onclick = () => {
   else go('#/levels');
 };
 
+let firstSolve = false; // this win solved the puzzle for the first time: read the lesson aloud
+let lessonTimer = 0;
+
+/** The science idea behind the puzzle, on the win card; read aloud the first time it's solved. */
+function showLesson(lv: LevelDef, autoplay: boolean) {
+  const box = $('lesson');
+  const say = $('lesson-say') as HTMLButtonElement;
+  clearTimeout(lessonTimer);
+  box.hidden = !lv.lesson;
+  if (!lv.lesson) return;
+  $('lesson-word').textContent = lv.lesson.word;
+  $('lesson-text').textContent = lv.lesson.text;
+  say.hidden = true;
+  const key = lessonKey(lv.lesson);
+  const talk = () => {
+    say.classList.add('talking');
+    void sound.speak(key, () => say.classList.remove('talking'));
+  };
+  say.onclick = (e) => {
+    e.stopPropagation();
+    if (say.classList.contains('talking')) sound.stopSpeaking();
+    else talk();
+  };
+  void sound.hasVoice(key).then((has) => {
+    say.hidden = !has;
+    // Wait for the win jingle to finish first.
+    if (has && autoplay) lessonTimer = window.setTimeout(talk, 1900);
+  });
+}
+
 function showWin() {
   const i = LEVELS.findIndex((l) => l.id === def.id);
   const n = placedMeta.size;
-  const next = LEVELS[i + 1];
+  // Next only if it's open (a new set opens once half of this one is solved).
+  const next = LEVELS[i + 1] && progress.unlocked(LEVELS, i + 1) ? LEVELS[i + 1] : undefined;
   $('win-note').textContent = finishedSet
     ? `You finished every puzzle in ${SET_NAMES[def.set] ?? 'this set'}! 🎉`
     : next
       ? `Solved with ${n} ${n === 1 ? 'part' : 'parts'} from the box.`
-      : 'That was the last puzzle for now. More are on the way!';
+      : LEVELS[i + 1]
+        ? 'Solve a few more puzzles in this set to open the next one!'
+        : 'That was the last puzzle for now. More are on the way!';
   if (finishedSet) sound.playOnce('finale');
   finishedSet = false;
+  showLesson(def, firstSolve);
+  firstSolve = false;
   ($('win-next') as HTMLButtonElement).hidden = !next;
   win.hidden = false;
   ($(next ? 'win-next' : 'win-levels') as HTMLButtonElement).focus();
@@ -299,7 +337,7 @@ function addPart(slot: number, x: number, y: number): PartDef | null {
   const n = freeCopy(slot);
   if (n < 0) return null;
   const t = def.bin[slot].part;
-  const d = placedPart(def, { slot, n, x, y, rot: t.type === 'plank' ? t.rot : 0 });
+  const d = placedPart(def, { slot, n, x, y, rot: t.type === 'plank' || t.type === 'pin' ? t.rot : 0 });
   level.parts.push(d);
   placedMeta.set(d.id, { slot, n });
   return d;
@@ -487,16 +525,23 @@ function inside(el: HTMLElement, x: number, y: number) {
 
 function rotateSelected(dir: number) {
   const d = level.parts.find((q) => q.id === selected);
-  if (!d || d.type !== 'plank') return;
-  const before = d.rot;
-  d.rot = normRot(d.rot + dir);
+  if (!d || !turnable(d)) return;
+  const undo = { ...d };
+  if (d.type === 'plank' || d.type === 'pin') d.rot = normRot(d.rot + dir);
+  else if (d.type === 'seesaw') d.pivot = d.len - d.pivot; // flip it end for end
+  else if (d.type === 'fan') d.dir = d.dir === 1 ? -1 : 1; // turn it round
   if (overlapping(level, d).length) {
-    d.rot = before;
+    Object.assign(d, undo);
     bump(tools);
     return;
   }
   sound.play('rotate', 1, { rate: dir > 0 ? 1.05 : 0.95 });
   afterEdit();
+}
+
+/** Planks and pins tilt; seesaws and fans flip round. */
+function turnable(d: PartDef): boolean {
+  return ['plank', 'pin', 'seesaw', 'fan'].includes(d.type);
 }
 
 function nudgeSelected(dx: number, dy: number) {
@@ -544,7 +589,12 @@ function placeTools() {
     return;
   }
   tools.hidden = false;
-  tools.classList.toggle('no-rotate', d.type !== 'plank');
+  tools.classList.toggle('no-rotate', !turnable(d));
+  // Seesaws and fans don't tilt, they flip round: one ⇆ button.
+  const flips = d.type === 'seesaw' || d.type === 'fan';
+  tools.classList.toggle('flip', flips);
+  $('rotL').textContent = flips ? '⇆' : '⟲';
+  $('rotL').setAttribute('aria-label', flips ? 'Flip it round' : 'Tilt left');
   tools.classList.toggle('no-remove', !placedMeta.has(d.id));
   const b = partBoundsPx(d);
   const s = view.root.scale.x;
@@ -594,6 +644,8 @@ const EMOJI: Record<string, string> = {
   'Button pressed': '🔴',
   'Snip! Rope cut': '✂️',
   'Goal reached!': '⭐',
+  'Pop! A balloon burst': '🎈',
+  'Fan switched on': '🌀',
 };
 
 app.ticker.add((t) => {
@@ -624,6 +676,7 @@ app.ticker.add((t) => {
       if (!BENCH) {
         const setDone = () => LEVELS.filter((l) => l.set === def.set).every((l) => progress.current()?.solved[l.id]);
         const before = setDone();
+        firstSolve = !progress.current()?.solved[def.id];
         progress.markSolved(def.id, placedMeta.size);
         finishedSet = !before && setDone();
       }

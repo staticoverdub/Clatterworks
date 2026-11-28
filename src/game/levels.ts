@@ -4,10 +4,11 @@
 
 import type { Level, LinkDef, PartDef } from '../sim/level.ts';
 import { TEST_BENCH } from '../sim/level.ts';
+import { GENERATED } from './levels-gen.ts';
 
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 /** Parts a player can place from the bin: loose things and planks. */
-export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' }>;
+export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' }>;
 export type PartTemplate = DistOmit<Placeable, 'id' | 'x' | 'y' | 'movable'>;
 
 export interface BinSlot {
@@ -32,8 +33,19 @@ export interface LevelDef {
   solution: Omit<Placement, 'n'>[];
   /** Tempting answers that must NOT work, so the lesson stays true (also checked). */
   wrong?: Omit<Placement, 'n'>[][];
-  /** Level set it belongs to (decides the music later). */
+  /** Level set it belongs to (decides the music). */
   set: string;
+  /** The science idea the puzzle shows, read out on the win card. */
+  lesson?: Lesson;
+}
+
+export interface Lesson { word: string; text: string }
+
+/** The narrator file for a lesson: many puzzles share a lesson, so it's keyed by the words. */
+export function lessonKey(l: Lesson): string {
+  let h = 0x811c9dc5;
+  for (const ch of l.text) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  return `lesson-${h.toString(16).padStart(8, '0')}`;
 }
 
 export function partId(level: LevelDef, slot: number, n: number): string {
@@ -43,8 +55,20 @@ export function partId(level: LevelDef, slot: number, n: number): string {
 export function placedPart(level: LevelDef, p: Placement): PartDef {
   const t = level.bin[p.slot].part;
   const d = { ...t, id: partId(level, p.slot, p.n), x: p.x, y: p.y, movable: true } as PartDef;
-  if (d.type === 'plank') d.rot = p.rot;
+  if (d.type === 'plank' || d.type === 'pin') d.rot = p.rot;
+  // Seesaws and fans only flip: rot 12 (half a turn) means the mirror image.
+  if (d.type === 'seesaw' && p.rot === 12) d.pivot = d.len - d.pivot;
+  if (d.type === 'fan' && p.rot === 12) d.dir = d.dir === 1 ? -1 : 1;
   return d;
+}
+
+/** How a placed part is stored: its rotation, or 12 for a flipped seesaw or fan. */
+export function placementRot(level: LevelDef, slot: number, d: PartDef): number {
+  const t = level.bin[slot].part;
+  if (d.type === 'plank' || d.type === 'pin') return d.rot;
+  if (d.type === 'seesaw' && t.type === 'seesaw') return d.pivot !== t.pivot ? 12 : 0;
+  if (d.type === 'fan' && t.type === 'fan') return d.dir !== t.dir ? 12 : 0;
+  return 0;
 }
 
 /** The physics level: fixed parts plus everything the player placed. */
@@ -71,7 +95,7 @@ export function solutionPlacements(level: LevelDef): Placement[] {
 const wall = (id: string, x: number, y: number, len: number): PartDef => ({ id, type: 'plank', x, y, rot: 6, len });
 const shelf = (id: string, x: number, y: number, len: number, rot = 0): PartDef => ({ id, type: 'plank', x, y, rot, len });
 
-export const LEVELS: LevelDef[] = [
+const HANDMADE: LevelDef[] = [
   // ======================= The Workshop: ramps and balls =======================
   {
     id: 'roll-away',
@@ -292,6 +316,40 @@ export const LEVELS: LevelDef[] = [
     ],
   },
 ];
+
+// What each hand-made puzzle shows. Short, true, and said the way you'd say it to a six-year-old.
+const HANDMADE_LESSONS: Record<string, Lesson> = {
+  'roll-away': { word: 'Gravity', text: 'Gravity pulls everything down. A ramp turns that falling into rolling, and sends the ball sideways, right where you want it.' },
+  'zig-zag': { word: 'Changing direction', text: 'A moving ball keeps going the same way until something pushes it a new way. Each ramp gave it a push and turned it around.' },
+  'bounce-house': { word: 'Bounce', text: 'When the rubber ball hit the plank, it squashed like a spring, then sprang back. That stored-up squish is what bounced it over the wall.' },
+  'mind-the-gap': { word: 'Momentum', text: 'Whoosh! The ball was going so fast it flew right over the gap. A moving thing wants to keep on moving. That\'s called momentum.' },
+  'pick-a-ball': { word: 'Mass', text: 'The bowling ball is heavy, so it hits hard. A heavy thing moving has more push than a light thing going the same speed.' },
+  'wake-up': { word: 'Trigger', text: 'One little ball started a whole machine! A small push that sets off something much bigger is called a trigger.' },
+  'snack-slide': { word: 'Push back', text: 'When the ball hit your plank, the plank pushed back just as hard and sent the ball into the bowl. Every push gets a push back.' },
+  'hamster-express': { word: 'Belts', text: 'The hamster\'s running went round the belt and into the conveyor. A belt carries a spin from one wheel to another, like the chain on a bike.' },
+  'snip': { word: 'Tension', text: 'A rope can only pull, never push. When the scissors cut it, nothing held the star up any more, and gravity took over.' },
+  'up-we-go': { word: 'Pulley', text: 'The weight went down, so the star went up! A pulley changes which way a pull goes: pull down on one side and the other side rises.' },
+  'big-machine': { word: 'Chain reaction', text: 'Ball, bowl, hamster, belt, crate, button, scissors, pulley! Each part passed its push to the next. That\'s a chain reaction, and you built it.' },
+};
+
+/** The level sets, in order. Each plays `set:<id>` music, or borrows `borrow` until it has its own track. */
+export const SETS: { id: string; name: string; borrow?: string }[] = [
+  { id: 'workshop', name: 'The Workshop' },
+  { id: 'hamster', name: 'Hamster House' },
+  { id: 'pulleys', name: 'Up and Away' },
+  { id: 'bounce', name: 'Boing Boing', borrow: 'set:workshop' },
+  { id: 'levers', name: 'Tip and Toss', borrow: 'set:pulleys' },
+  { id: 'dominoes', name: 'Domino Alley', borrow: 'set:hamster' },
+  { id: 'balloons', name: 'Balloon Sky', borrow: 'set:pulleys' },
+  { id: 'fans', name: 'Breezy Workshop', borrow: 'set:hamster' },
+  { id: 'grand', name: 'Grand Machines', borrow: 'sandbox' },
+];
+
+/** Every puzzle in play order: each set's hand-made puzzles, then its generated ones. */
+export const LEVELS: LevelDef[] = SETS.flatMap((set) => [
+  ...HANDMADE.filter((l) => l.set === set.id).map((l) => ({ ...l, lesson: l.lesson ?? HANDMADE_LESSONS[l.id] })),
+  ...Object.values(GENERATED).flat().filter((l) => l.set === set.id),
+]);
 
 /** The engineering test bench as a level: everything fixed, the original movable parts draggable. */
 export const BENCH_LEVEL: LevelDef = {

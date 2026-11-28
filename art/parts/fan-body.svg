@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-31 -81 63 84" width="63" height="84">
+    <rect x="-24.96" y="-7.68" width="49.92" height="7.68" rx="1.92" fill="#2B2420" /><line x1="0" y1="-7.68" x2="0" y2="-28.8" stroke="#2B2420" stroke-width="8.64" stroke-linecap="round" /><rect x="-21.96" y="-4.68" width="43.92" height="1.6799999999999997" rx="0" fill="#55606E" /><line x1="0" y1="-7.68" x2="0" y2="-28.8" stroke="#55606E" stroke-width="2.6400000000000006" stroke-linecap="round" />
+    <circle cx="0" cy="-49.92" r="28.8" fill="#2B2420" /><circle cx="0" cy="-49.92" r="24.8" fill="#5B8C85" />
+    <circle cx="0" cy="-49.92" r="19.8" fill="#CFE8F0"/>
+    <circle cx="0" cy="-49.92" r="7.294117647058824" fill="none" stroke="#6B7077" stroke-width="1.6"/><circle cx="0" cy="-49.92" r="14.588235294117649" fill="none" stroke="#6B7077" stroke-width="1.6"/><circle cx="0" cy="-49.92" r="21.882352941176475" fill="none" stroke="#6B7077" stroke-width="1.6"/>
+    <circle cx="0" cy="-49.92" r="19.8" fill="none" stroke="#2B2420" stroke-width="2"/>
+    <path d="M -17.855999999999998 -59.84 A 21.08 21.08 0 0 1 -2.4800000000000004 -70.75200000000001" fill="none" stroke="#8DBDB5" stroke-width="3" stroke-linecap="round"/>
+    <rect x="-21.96" y="-4.68" width="43.92" height="1.8" fill="#7E8A99"/>
+    <path d="M -6 -5.84 l 5 2 l -5 2 M 2 -5.84 l 5 2 l -5 2" fill="none" stroke="#F2B33D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>

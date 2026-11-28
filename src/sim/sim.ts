@@ -5,11 +5,11 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CELL, type Level, type LinkDef, type PartDef } from './level.ts';
-import { rotCos, rotSin } from './rot.ts';
+import { ROT_STEP_RAD, rotCos, rotSin } from './rot.ts';
 import { hashFloats } from './determinism-scene.ts';
 import {
-  BALLS, BOWL, BUTTON, CRATE, WEIGHT, CONVEYOR, GEAR, HAMSTER, PULLEY,
-  bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
+  BALLS, BALLOON, BOWL, BUTTON, CRATE, DOMINO, FAN, PIN, SEESAW, WEIGHT, CONVEYOR, GEAR, HAMSTER, PULLEY,
+  balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, ropePoint, weightShape,
   type Prim,
 } from './geometry.ts';
@@ -44,7 +44,16 @@ export interface PartRuntime {
   occupied?: boolean; // bowl
   beltSpeed?: number; // conveyor surface speed, m/s
   beltDist?: number; // how far the belt surface has travelled (for drawing)
+  bodies?: Id[]; // dominoes: one body each
+  beam?: Id; // seesaw
+  popped?: boolean; // balloon
+  popTick?: number;
+  lastPose?: BodyPose; // balloon: where it was when it popped
+  on?: boolean; // fan
+  onTick?: number;
 }
+
+interface Loose { id: string; body: Id; reach: number; width: number }
 
 export interface RopeView {
   id: string;
@@ -52,6 +61,7 @@ export interface RopeView {
   maxLen: number;
   cut: boolean;
   cutTick?: number;
+  popped?: boolean; // its balloon burst (no scissors)
 }
 
 export interface BodyPose { x: number; y: number; a: number }
@@ -73,6 +83,17 @@ function lowReach(d: PartDef): number {
   if (d.type === 'ball') return BALLS[d.kind].r;
   if (d.type === 'crate') return CRATE.hw;
   if (d.type === 'weight') return -(WEIGHT.block.y - WEIGHT.block.hh);
+  if (d.type === 'balloon') return BALLOON.r;
+  return 0;
+}
+
+/** How wide a loose object is to the wind (air pushes on its width). */
+function windWidth(d: PartDef): number {
+  if (d.type === 'ball') return 2 * BALLS[d.kind].r;
+  if (d.type === 'crate') return 2 * CRATE.hw;
+  if (d.type === 'weight') return 2 * WEIGHT.block.hh;
+  if (d.type === 'balloon') return 2 * BALLOON.r;
+  if (d.type === 'dominoes') return 2 * DOMINO.hh;
   return 0;
 }
 
@@ -92,9 +113,9 @@ export class Sim {
   private worstPair: [string, string] = ['', ''];
   private owners = new Map<number, string>();
   private goalCount = 0;
-  private ropes = new Map<string, { link: LinkDef & { type: 'rope' }; joint: Id; len: number; cut: boolean; cutTick?: number }>();
+  private ropes = new Map<string, { link: LinkDef & { type: 'rope' }; joint: Id; len: number; cut: boolean; cutTick?: number; popped?: boolean }>();
   private pulleys: PulleyRt[] = [];
-  private loose: string[] = []; // free-moving objects that can trigger things
+  private loose: Loose[] = []; // free-moving objects that can trigger things and feel the wind
   private dynamics: Id[] = []; // every dynamic body, in build order
   private groups = new Map<string, number>();
   /** Impacts since the renderer last drained them (capped, so headless runs don't grow it). */
@@ -142,7 +163,7 @@ export class Sim {
 
   // ---------- building ----------
 
-  private makeBody(kind: 'static' | 'dynamic', x: number, y: number, rot = 0, bullet = false) {
+  private makeBody(kind: 'static' | 'dynamic', x: number, y: number, rot = 0, bullet = false, opt: { gravityScale?: number; damping?: number; lockRotation?: boolean } = {}) {
     const b2 = this.b2;
     const def = b2.b2DefaultBodyDef();
     def.type = kind === 'static' ? b2.b2BodyType.b2_staticBody : b2.b2BodyType.b2_dynamicBody;
@@ -155,6 +176,16 @@ export class Sim {
     if (bullet) {
       def.isBullet = true;
       def.safetyFactor = SAFETY;
+    }
+    if (opt.gravityScale !== undefined) def.gravityScale = opt.gravityScale;
+    if (opt.lockRotation) {
+      const ml = def.motionLocks;
+      ml.angularZ = true;
+      def.motionLocks = ml;
+    }
+    if (opt.damping !== undefined) {
+      def.linearDamping = opt.damping;
+      def.angularDamping = opt.damping;
     }
     const id = b2.b2CreateBody(this.world, def);
     def.delete();
@@ -225,6 +256,12 @@ export class Sim {
     this.addPrims(left, [{ k: 'rbox', x: 0, y: 0, hw: 0.5, hh: 7, r: 0 }]);
     const right = this.makeBody('static', 16.5, 6);
     this.addPrims(right, [{ k: 'rbox', x: 0, y: 0, hw: 0.5, hh: 7, r: 0 }]);
+    // A ceiling, wherever the newer parts are (older levels keep their exact behaviour):
+    // balloons float up to it and a seesaw can fling a ball that high.
+    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin'].includes(p.type))) {
+      const top = this.makeBody('static', 8, 9.5);
+      this.addPrims(top, [{ k: 'rbox', x: 0, y: 0, hw: 9, hh: 0.5, r: 0 }]);
+    }
   }
 
   private building = 'bounds';
@@ -254,18 +291,18 @@ export class Sim {
           this.b2.b2Body_SetLinearVelocity(rt.body, v);
           v.delete();
         }
-        this.loose.push(p.id);
+        this.addLoose(p, rt.body);
         break;
       }
       case 'crate':
         rt.body = this.makeBody('dynamic', x, y, 0, true);
         rt.shapes = this.addPrims(rt.body, crateShape(), { density: 0.6, friction: 0.7 });
-        this.loose.push(p.id);
+        this.addLoose(p, rt.body);
         break;
       case 'weight':
         rt.body = this.makeBody('dynamic', x, y, 0, true);
         rt.shapes = this.addPrims(rt.body, weightShape(), { density: 2.2, friction: 0.6 });
-        this.loose.push(p.id);
+        this.addLoose(p, rt.body);
         break;
       case 'bowl':
         rt.body = this.makeBody('static', x, y);
@@ -336,9 +373,55 @@ export class Sim {
         rt.pressed = false;
         break;
       }
+      case 'seesaw': {
+        const b2 = this.b2;
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, seesawFrameShape(), { friction: 0.6 });
+        rt.beam = this.makeBody('dynamic', x, y, seesawTilt(p.len, p.pivot));
+        rt.shapes.push(...this.addPrims(rt.beam, seesawBeamShape(p.len * CELL, p.pivot * CELL), { density: 0.6, friction: 0.7 }));
+        const jd = b2.b2DefaultRevoluteJointDef();
+        jd.base.bodyIdA = rt.body;
+        jd.base.bodyIdB = rt.beam;
+        jd.enableLimit = true;
+        jd.lowerAngle = -SEESAW.limitSteps * ROT_STEP_RAD;
+        jd.upperAngle = SEESAW.limitSteps * ROT_STEP_RAD;
+        rt.joint = b2.b2CreateRevoluteJoint(this.world, jd);
+        jd.delete();
+        break;
+      }
+      case 'dominoes': {
+        rt.bodies = [];
+        for (let i = 0; i < p.n; i++) {
+          const b = this.makeBody('dynamic', x + i * CELL, y, 0, true);
+          rt.shapes.push(...this.addPrims(b, dominoShape(), { density: DOMINO.density, friction: DOMINO.friction, restitution: 0 }));
+          rt.bodies.push(b);
+          this.loose.push({ id: p.id, body: b, reach: 0, width: windWidth(p) });
+        }
+        rt.body = rt.bodies[0];
+        break;
+      }
+      case 'balloon':
+        rt.body = this.makeBody('dynamic', x, y, 0, true, { gravityScale: BALLOON.gravityScale, damping: BALLOON.damping, lockRotation: true });
+        rt.shapes = this.addPrims(rt.body, balloonShape(), { density: BALLOON.density, friction: 0.1, restitution: 0.3 }); // slippery: slides along a ceiling
+        this.addLoose(p, rt.body);
+        break;
+      case 'pin':
+        rt.body = this.makeBody('static', x, y, p.rot);
+        rt.shapes = this.addPrims(rt.body, pinShape(), { friction: 0.5 });
+        break;
+      case 'fan':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, fanShape(), { friction: 0.5 });
+        rt.on = !p.startBy;
+        rt.onTick = 0;
+        break;
       case 'goal':
         break;
     }
+  }
+
+  private addLoose(d: PartDef, body: Id) {
+    this.loose.push({ id: d.id, body, reach: lowReach(d), width: windWidth(d) });
   }
 
   private buildLink(l: LinkDef) {
@@ -408,6 +491,7 @@ export class Sim {
 
   pose(id: string): BodyPose | null {
     const rt = this.parts.get(id);
+    if (rt?.popped) return null;
     return rt?.body ? this.poseOf(rt.body) : null;
   }
 
@@ -432,10 +516,10 @@ export class Sim {
 
   /** Has any loose object dipped into the bowl: centre between the walls and its bottom below the rim? */
   private anyLooseInBowl(bx: number, by: number): boolean {
-    for (const id of this.loose) {
-      const rt = this.parts.get(id)!;
-      const [px, py] = this.pos(rt.body);
-      if (Math.abs(px - bx) <= BOWL.sensorHw && py - lowReach(rt.def) <= by + BOWL.wallH && py >= by) return true;
+    for (const l of this.loose) {
+      if (this.parts.get(l.id)!.popped) continue;
+      const [px, py] = this.pos(l.body);
+      if (Math.abs(px - bx) <= BOWL.sensorHw && py - l.reach <= by + BOWL.wallH && py >= by) return true;
     }
     return false;
   }
@@ -448,6 +532,7 @@ export class Sim {
     for (let k = 0; k < STEPS_PER_TICK; k++) {
       // Pulley tension goes in before each step so the contact solver sees it too.
       this.solvePulleys(h);
+      this.blow();
       this.b2.b2World_Step(this.world, h, SUBSTEPS);
       this.collectHits();
     }
@@ -522,6 +607,51 @@ export class Sim {
       }
       rt.beltDist! += speed * DT;
     }
+  }
+
+  /**
+   * Fans push everything in their air stream. The push is the same for the same width, so
+   * light things fly and heavy things barely notice (F = m·a). Solid parts block the air.
+   */
+  private blow() {
+    const b2 = this.b2;
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'fan' || !rt.on) continue;
+      const ramp = Math.min(1, (this.tick - rt.onTick! + 1) / FAN.spinUp);
+      const hx = d.x * CELL, hy = d.y * CELL + FAN.head.y;
+      const x0 = hx + d.dir * FAN.head.r;
+      for (const l of this.loose) {
+        if (this.parts.get(l.id)!.popped) continue;
+        const [px, py] = this.pos(l.body);
+        const dist = (px - x0) * d.dir;
+        if (dist < 0 || dist > FAN.reach || Math.abs(py - hy) > FAN.halfH) continue;
+        if (this.airBlocked(x0 + d.dir * 0.03, hy, px, py, l.body)) continue;
+        const f = FAN.push * l.width * (1 - dist / FAN.reach) * ramp * d.dir;
+        const v = new b2.b2Vec2(f, 0);
+        b2.b2Body_ApplyForceToCenter(l.body, v, true);
+        v.delete();
+      }
+    }
+  }
+
+  /** Is there a solid thing between the fan and this body? */
+  private airBlocked(x0: number, y0: number, x1: number, y1: number, target: Id): boolean {
+    const b2 = this.b2;
+    const o = new b2.b2Vec2(x0, y0);
+    const t = new b2.b2Vec2(x1 - x0, y1 - y0);
+    const f = b2.b2DefaultQueryFilter();
+    const r = b2.b2World_CastRayClosest(this.world, o, t, f);
+    let blocked = false;
+    if (r.hit) {
+      const body = b2.b2Shape_GetBody(r.shapeId);
+      blocked = body.index1 !== target.index1;
+    }
+    r.delete?.();
+    f.delete?.();
+    o.delete();
+    t.delete();
+    return blocked;
   }
 
   /** Two bodies hanging either side of a pulley: lenA + lenB ≤ total. The rope only pulls. */
@@ -612,8 +742,17 @@ export class Sim {
             }
           }
         }
+      } else if (d.type === 'fan' && !rt.on && d.startBy) {
+        if (this.parts.get(d.startBy)?.pressed) {
+          rt.on = true;
+          rt.onTick = this.tick;
+          this.log('Fan switched on');
+        }
+      } else if (d.type === 'balloon' && !rt.popped) {
+        this.checkPop(rt);
       } else if (d.type === 'goal' && !this.success) {
-        const t = this.parts.get(d.target)?.body;
+        const tr = this.parts.get(d.target);
+        const t = tr?.popped ? undefined : tr?.body;
         if (!t) continue;
         const [px, py] = this.pos(t);
         const x0 = d.x * CELL, y0 = d.y * CELL;
@@ -625,6 +764,36 @@ export class Sim {
           this.log('Goal reached!');
         }
       }
+    }
+  }
+
+  /** A balloon pops when its skin reaches the point of a pin. */
+  private checkPop(rt: PartRuntime) {
+    const [bx, by] = this.pos(rt.body);
+    for (const o of this.parts.values()) {
+      const d = o.def;
+      if (d.type !== 'pin') continue;
+      const tx = d.x * CELL - rotSin(d.rot) * PIN.tip, ty = d.y * CELL + rotCos(d.rot) * PIN.tip;
+      const dx = tx - bx, dy = ty - by;
+      const reach = BALLOON.r + BALLOON.popReach;
+      if (dx * dx + dy * dy > reach * reach) continue;
+      rt.lastPose = this.poseOf(rt.body);
+      // Ropes tied to the balloon go slack, then the balloon is gone.
+      for (const r of this.ropes.values()) {
+        if (!r.cut && (r.link.a === rt.def.id || r.link.b === rt.def.id)) {
+          this.b2.b2DestroyJoint(r.joint);
+          r.cut = true;
+          r.cutTick = this.tick;
+          r.popped = true;
+        }
+      }
+      this.dynamics = this.dynamics.filter((b) => b.index1 !== rt.body.index1);
+      this.loose = this.loose.filter((l) => l.body.index1 !== rt.body.index1);
+      this.b2.b2DestroyBody(rt.body);
+      rt.popped = true;
+      rt.popTick = this.tick;
+      this.log('Pop! A balloon burst');
+      return;
     }
   }
 
@@ -665,9 +834,15 @@ export class Sim {
     const out: RopeView[] = [];
     for (const [id, r] of this.ropes) {
       const A = this.parts.get(r.link.a)!, B = this.parts.get(r.link.b)!;
-      const [ax, ay] = this.worldPoint(A.body, ropePoint(A.def.type));
-      const [bx, by] = this.worldPoint(B.body, ropePoint(B.def.type));
-      out.push({ id, ax, ay, bx, by, maxLen: r.len, cut: r.cut, cutTick: r.cutTick });
+      const end = (P: PartRuntime): [number, number] => {
+        const lp = ropePoint(P.def.type);
+        if (!P.popped) return this.worldPoint(P.body, lp);
+        const q = P.lastPose!;
+        return [q.x + lp[0], q.y + lp[1]];
+      };
+      const [ax, ay] = end(A);
+      const [bx, by] = end(B);
+      out.push({ id, ax, ay, bx, by, maxLen: r.len, cut: r.cut, cutTick: r.cutTick, popped: r.popped });
     }
     return out;
   }
@@ -678,6 +853,18 @@ export class Sim {
       const b = this.worldPoint(this.parts.get(p.link.b)!.body, p.lb);
       return { pulley: p.link.pulley, ga: p.ga, gb: p.gb, a, b, total: p.total };
     });
+  }
+
+  /** The fastest anything is moving (m/s, or rad/s × 0.3 for spinning parts). For early stopping in tools. */
+  maxSpeed(): number {
+    const b2 = this.b2;
+    let best = 0;
+    for (const body of this.dynamics) {
+      const v = b2.b2Body_GetLinearVelocity(body);
+      best = Math.max(best, Math.hypot(v.x, v.y), Math.abs(b2.b2Body_GetAngularVelocity(body)) * 0.3);
+      v.delete();
+    }
+    return best;
   }
 
   /** Hash of every dynamic body's exact state: identical runs give identical hashes. */

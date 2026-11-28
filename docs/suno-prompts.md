@@ -99,3 +99,59 @@ glockenspiel counter-melody, one rising key change for a big happy lift. Proud, 
 parade-like, like confetti going off. Major key, 120 BPM. 60–90 seconds is plenty; this one
 plays once and is allowed a big ending.
 (For this track only, leave "ending" and "outro" out of the exclude list.)
+
+---
+
+# New level sets (added with the 100-puzzle pack)
+
+Until these exist, each set borrows an earlier tune (see `SETS` in `src/game/levels.ts`).
+Name the files like the others and drop them in `audio/music/`; I'll loop and level them.
+
+## 7. Set 4 · Boing Boing (`set4-bounce.mp3`): rubber balls, bouncing over walls
+Instrumental bouncy, springy music for a children's physics puzzle game about bouncing
+balls. Plucked pizzicato strings and marimba trading short hopping phrases, slide whistle
+used sparingly for small upward swoops, rubbery upright bass with playful slides, light
+brushed snare, woodblock and soft cowbell on the off-beats, glockenspiel sparkles. Bright
+and giggly but not frantic. Major key, 108 BPM, light swing, lots of short staccato notes
+and little jumps in the melody. Consistent energy, starts straight on the groove, no intro,
+no outro, no fade out, steady throughout so it loops seamlessly. Uncluttered mix.
+
+## 8. Set 5 · Tip and Toss (`set5-levers.mp3`): seesaws and catapults
+Instrumental see-sawing rocking music for a kids' puzzle game about levers and seesaws.
+Two-note rocking figure on marimba and bassoon going up and down like a seesaw, tuba or
+upright bass on the off-beat, clarinet melody that climbs and tumbles, woodblock ticks,
+brushed drums, a soft "boing" from a jaw harp now and then. Playful, a little cheeky,
+like a playground on a sunny afternoon. Major key, 100 BPM, gentle 6/8 lilt. Consistent
+energy, no intro, no outro, no fade out, steady so it loops seamlessly. Uncluttered mix.
+
+## 9. Set 6 · Domino Alley (`set6-dominoes.mp3`): toppling dominoes, chain reactions
+Instrumental crisp, clicky, patient music for a children's game about lining up dominoes
+and watching them fall. Steady tick-tock of woodblock and claves, clean muted marimba
+running in even eighth notes like a line of tiles, celesta and glockenspiel picking out a
+simple melody, upright bass walking in steps, light brushes. A sense of quiet build and
+satisfaction without getting louder. Major key, 104 BPM, straight even feel. Consistent
+energy, no intro, no outro, no fade out, steady throughout so it loops seamlessly.
+
+## 10. Set 7 · Balloon Sky (`set7-balloons.mp3`): balloons floating up, pins
+Instrumental floaty, airy, light-hearted music for a kids' puzzle game about balloons
+drifting up past pins. Soft flute and recorder melody that drifts upward, harp and
+celesta arpeggios, gentle accordion pads, light ukulele, soft upright bass, very light
+shaker, no heavy drums. Dreamy but cheerful, like a breezy fair day. Major key, 88 BPM,
+gentle waltz-like sway. Consistent energy, no intro, no outro, no fade out, steady so it
+loops seamlessly. Soft enough to hear a balloon pop over it.
+
+## 11. Set 8 · Breezy Workshop (`set8-fans.mp3`): fans blowing things around
+Instrumental breezy, whirring, cheerful music for a children's game about desk fans
+blowing balls and balloons. Melodica and harmonica-free accordion melody, fluttering flute
+trills like gusts of wind, spinning marimba and vibraphone arpeggios, rolling upright bass,
+brushed drums with a light shuffle, soft whoosh-like cymbal swells kept very gentle.
+Busy but light, like a windy spring morning in a workshop. Major key, 110 BPM, light swing.
+Consistent energy, no intro, no outro, no fade out, steady throughout so it loops seamlessly.
+
+## 12. Set 9 · Grand Machines (`set9-grand.mp3`): the big multi-step contraptions
+Instrumental triumphant-but-cozy workshop music for the hardest puzzles in a kids' game,
+where many parts work together. The full workshop band at once: marimba and pizzicato
+groove, clarinet and muted trumpet trading the melody, glockenspiel, toy piano, walking
+upright bass, brushed drums with a confident swing, woodblock clockwork ticking throughout.
+Proud and clever, a little grand, never loud or epic. Major key, 116 BPM, swung. Consistent
+energy, no intro, no outro, no fade out, steady throughout so it loops seamlessly.

@@ -4,7 +4,7 @@ import type { PartDef } from '../sim/level.ts';
 import type { Sim } from '../sim/sim.ts';
 import { sound, type LoopHandle, type Sfx } from './sound.ts';
 
-const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook']);
+const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin']);
 
 /** The sound a loose thing makes when it hits something. */
 function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
@@ -15,6 +15,10 @@ function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
       return { sfx: 'crate', heavy: 0.5 };
     case 'weight':
       return { sfx: 'impact-heavy', heavy: 1 };
+    case 'dominoes':
+      return { sfx: 'domino', heavy: 0.2 };
+    case 'balloon':
+      return { sfx: 'boing', heavy: 0 };
     default:
       return null;
   }
@@ -27,6 +31,8 @@ export class GameSounds {
   private belts = new Map<string, LoopHandle>();
   private pulleyLen = new Map<string, number>();
   private pulleyQuiet = new Map<string, number>();
+  private fans = new Map<string, LoopHandle>();
+  private beam = new Map<string, { a: number; w: number }>();
 
   /** Impacts → clunks, boings and clicks, louder for faster hits. */
   hits(sim: Sim) {
@@ -45,11 +51,12 @@ export class GameSounds {
       this.recent.push(now);
       const loud = Math.pow(Math.min(1, (h.speed - 0.4) / 6), 0.7);
       const pan = (h.x / 16) * 1.2 - 0.6;
-      const rate = (0.94 + Math.random() * 0.12) * (1 - 0.06 * v.heavy * loud);
+      let rate = (0.94 + Math.random() * 0.12) * (1 - 0.06 * v.heavy * loud);
+      if ((va ? A : B)?.type === 'balloon') rate *= 1.5; // a soft, high bonk
       if (other && other.type === 'bowl') continue; // the bowl has its own plink (event)
       sound.play(v.sfx, loud, { rate, pan });
       if (other && METAL.has(other.type)) sound.play('metal', loud * 0.8, { rate, pan });
-      else if (v.sfx !== 'boing' && v.sfx !== 'marble' && (!other || other.type === 'plank')) {
+      else if (v.sfx !== 'boing' && v.sfx !== 'marble' && (!other || other.type === 'plank' || other.type === 'seesaw')) {
         sound.play('impact-wood-light', loud * 0.5, { rate: rate * 1.05, pan });
       }
     }
@@ -66,6 +73,7 @@ export class GameSounds {
     } else if (text.startsWith('Button pressed')) sound.play('button');
     else if (text.startsWith('Snip')) sound.play('snip');
     else if (text.startsWith('Goal reached')) sound.play('win');
+    else if (text.startsWith('Pop!')) sound.play('pop', 1, { rate: 0.95 + Math.random() * 0.1 });
   }
 
   /** Every frame while running: engines hum with their speed, pulleys creak when they move. */
@@ -75,6 +83,19 @@ export class GameSounds {
       if (d.type === 'hamster' && rt.awake) {
         const w = Math.abs(sim.omega(d.id));
         this.wheels.get(d.id)?.setVolume(Math.min(1, w / 6));
+      } else if (d.type === 'fan' && rt.on) {
+        if (!this.fans.has(d.id)) this.fans.set(d.id, sound.loop('fan-loop'));
+        this.fans.get(d.id)?.setVolume(Math.min(1, (sim.tick - (rt.onTick ?? 0)) / 30));
+      } else if (d.type === 'seesaw') {
+        // The beam swinging round: a whoosh if it's fast, a thunk when it hits its stop.
+        const p = sim.poseOf(rt.beam);
+        const prev = this.beam.get(d.id);
+        const w = prev ? (p.a - prev.a) * 60 : 0;
+        if (prev && Math.abs(prev.w) > 1.2 && Math.abs(w) < Math.abs(prev.w) * 0.4) {
+          sound.play('seesaw', Math.min(1, Math.abs(prev.w) / 5), { rate: 0.95 + Math.random() * 0.1, pan: (d.x / 64) * 1.2 - 0.6 });
+          if (Math.abs(prev.w) > 4) sound.play('whoosh', 0.7);
+        }
+        this.beam.set(d.id, { a: p.a, w });
       } else if (d.type === 'conveyor') {
         const v = Math.abs(rt.beltSpeed ?? 0);
         if (v > 0.05 && !this.belts.has(d.id)) this.belts.set(d.id, sound.loop('conveyor-loop'));
@@ -96,9 +117,11 @@ export class GameSounds {
 
   /** Machine stopped: silence the engines and forget the moving state. */
   stop() {
-    for (const l of [...this.wheels.values(), ...this.belts.values()]) l.stop();
+    for (const l of [...this.wheels.values(), ...this.belts.values(), ...this.fans.values()]) l.stop();
     this.wheels.clear();
     this.belts.clear();
+    this.fans.clear();
+    this.beam.clear();
     this.pulleyLen.clear();
     this.lastPair.clear();
   }

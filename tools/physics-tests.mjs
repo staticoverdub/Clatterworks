@@ -3,7 +3,7 @@
 // Usage: node --experimental-strip-types --no-warnings tools/physics-tests.mjs
 import Box2DFactory from 'box2d3-wasm/compat';
 import { Sim } from '../src/sim/sim.ts';
-import { TEST_BENCH } from '../src/sim/level.ts';
+import { TEST_BENCH, PARTS_BENCH } from '../src/sim/level.ts';
 import { BUTTON, CRATE, BALLS, PULLEY, HAMSTER, BOWL } from '../src/sim/geometry.ts';
 
 const b2 = await Box2DFactory();
@@ -157,6 +157,46 @@ for (const [what, part, expect] of [
   check('nothing sinks in (whole bench)', sim.worstSeparation > -MAX_OVERLAP, `worst ${cm(sim.worstSeparation)}, ${who(sim)}`);
   check('test bench is deterministic', hashes[0] === hashes[1], hashes.join(' '));
   for (const e of sim.events) console.log(`    [${(e.tick / 60).toFixed(2)}s] ${e.text}`);
+}
+
+// 9. The newer parts: everything they promise, and nothing sinks in.
+{
+  const hashes = [];
+  let sim;
+  let sawMax = 0, sawMin = 0, fanPushed = false, rubberStart = null, tossTop = 0;
+  // Sinking = overlap that lasts: the worst overlap held for 3 ticks in a row (a single-tick
+  // blip as two fast things meet is under a pixel and never seen).
+  let lasting = 0, peak = 0;
+  for (let k = 0; k < 2; k++) {
+    sim = new Sim(b2, JSON.parse(JSON.stringify(PARTS_BENCH)));
+    rubberStart = sim.pose('rubber').x;
+    const recent = [];
+    for (let i = 0; i < 12 * 60; i++) {
+      sim.step();
+      const w = sim.measureOverlap();
+      peak = Math.min(peak, w);
+      recent.push(w);
+      if (recent.length > 3) recent.shift();
+      if (recent.length === 3) lasting = Math.min(lasting, Math.max(...recent));
+      tossTop = Math.max(tossTop, sim.pose('toss').y);
+      const a = sim.poseOf(sim.parts.get('saw').beam).a;
+      sawMax = Math.max(sawMax, a);
+      sawMin = Math.min(sawMin, a);
+      if (sim.pose('rubber').x > rubberStart + 1) fanPushed = true;
+    }
+    hashes.push(sim.stateHash());
+  }
+  const ev = sim.events.map((e) => e.text);
+  check('button switches the fan on', ev.includes('Fan switched on'));
+  check('the fan blows the rubber ball along', fanPushed);
+  const toppled = sim.parts.get('row').bodies.filter((b) => Math.abs(sim.poseOf(b).a) > 0.6).length;
+  check('the dominoes all fall', toppled === 6, `${toppled} of 6 toppled`);
+  check('seesaw tips both ways, never past its 15° stops', sawMin < -0.25 && sawMax > 0.25 && sawMax < 0.27 && sawMin > -0.27, `${(sawMin * 57.3).toFixed(1)}° … ${(sawMax * 57.3).toFixed(1)}°`);
+  check('balloon pops on the pin', ev.some((t) => t.startsWith('Pop!')) && sim.pose('b1') === null);
+  check('two balloons lift a crate to the ceiling', sim.success, sim.success ? `at ${(sim.successTick / 60).toFixed(2)} s` : `crate at ${sim.pose('lifted').y.toFixed(2)} m`);
+  check('the seesaw tosses the crate up', tossTop > 1.5, `${tossTop.toFixed(2)} m high`);
+  check('nothing sinks in (parts bench)', lasting > -MAX_OVERLAP, `worst lasting ${cm(lasting)}, one-tick peak ${cm(peak)}`);
+  check('parts bench is deterministic', hashes[0] === hashes[1], hashes.join(' '));
 }
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');

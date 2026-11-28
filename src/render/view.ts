@@ -4,13 +4,14 @@
 
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { CELL, WORLD_H, WORLD_W, type Level, type PartDef } from '../sim/level.ts';
-import { BUTTON, CONVEYOR, HAMSTER, PULLEY, type Prim } from '../sim/geometry.ts';
+import { BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, balloonShape, dominoShape, seesawBeamShape, type Prim } from '../sim/geometry.ts';
 import { partPrims } from '../sim/placement.ts';
 import type { Sim } from '../sim/sim.ts';
 import {
   PAL, ballArt, bowlArt, buttonBaseArt, buttonCapArt, conveyorArt, crateArt, gearArt, goalStarArt,
   hamsterArt, hamsterStandArt, hamsterWheelArt, hookArt, plankArt, pulleyFrameArt, pulleyWheelArt,
   scissorsArt, weightArt, type Art,
+  balloonArt, dominoArt, dominoesIconArt, fanBladesArt, fanBodyArt, fanIconArt, pinArt, popArt, seesawBeamArt, seesawFrameArt, seesawIconArt,
 } from '../art/parts.ts';
 
 export const PPM = 96;
@@ -48,6 +49,14 @@ function artFor(key: string): Art {
     case 'bcap': return buttonCapArt();
     case 'scissors': return scissorsArt(a === 'closed');
     case 'star': return goalStarArt();
+    case 'sframe': return seesawFrameArt();
+    case 'sbeam': return seesawBeamArt(Number(a) * CELL, Number(b) * CELL);
+    case 'domino': return dominoArt(Number(a));
+    case 'balloon': return balloonArt(Number(a));
+    case 'pop': return popArt(Number(a));
+    case 'pin': return pinArt();
+    case 'fanbody': return fanBodyArt();
+    case 'fanblades': return fanBladesArt();
   }
   throw new Error(`no art for ${key}`);
 }
@@ -85,6 +94,11 @@ function keysFor(d: PartDef): string[] {
     case 'pulley': return ['pframe', 'pwheel'];
     case 'button': return ['bbase', 'bcap'];
     case 'goal': return ['star'];
+    case 'seesaw': return ['sframe', `sbeam:${d.len}:${d.pivot}`];
+    case 'dominoes': return [0, 1, 2, 3, 4, 5].map((k) => `domino:${k}`);
+    case 'balloon': return [`balloon:${d.colour ?? 0}`, `pop:${d.colour ?? 0}`];
+    case 'pin': return ['pin'];
+    case 'fan': return ['fanbody', 'fanblades'];
   }
 }
 
@@ -97,6 +111,9 @@ export async function loadLevelArt(level: Level) {
 
 /** The drawing used for a part's icon (parts box, menus). */
 export function artForPart(d: PartDef): Art {
+  if (d.type === 'seesaw') return seesawIconArt(d.len, d.pivot, CELL);
+  if (d.type === 'dominoes') return dominoesIconArt(d.n, CELL);
+  if (d.type === 'fan') return fanIconArt();
   return artFor(keysFor(d)[0]);
 }
 
@@ -124,6 +141,8 @@ interface Item {
   hamster?: Sprite;
   treads?: Graphics;
   zone?: Graphics;
+  many?: Sprite[]; // dominoes
+  wind?: Graphics; // fan
 }
 
 export class View {
@@ -134,6 +153,7 @@ export class View {
   private parts = new Container();
   private front = new Container(); // ropes, scissors, selection, debug
   private beltG = new Graphics();
+  private windG = new Graphics();
   private ropeG = new Graphics();
   private wireG = new Graphics();
   private selG = new Graphics();
@@ -149,7 +169,7 @@ export class View {
 
   constructor() {
     this.root.addChild(this.bg, this.grid, this.back, this.parts, this.front);
-    this.back.addChild(this.beltG);
+    this.back.addChild(this.beltG, this.windG);
     this.front.addChild(this.wireG, this.ropeG, this.selG, this.debugG);
     this.drawRoom();
   }
@@ -184,7 +204,7 @@ export class View {
     this.scissors.forEach((s) => s.destroy());
     this.scissors.clear();
     this.pulleyStart.clear();
-    const order: PartDef['type'][] = ['goal', 'hook', 'pulley', 'plank', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'weight', 'crate', 'ball'];
+    const order: PartDef['type'][] = ['goal', 'hook', 'pulley', 'fan', 'plank', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'weight', 'crate', 'ball', 'balloon'];
     const defs = [...sim.level.parts].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
     for (const d of defs) {
       const it = this.makeItem(d);
@@ -194,6 +214,8 @@ export class View {
     this.snipAt.clear();
     for (const r of sim.ropeViews()) {
       this.snipAt.set(r.id, [(sx(r.ax) + sx(r.bx)) / 2, (sy(r.ay) + sy(r.by)) / 2]);
+      const link = sim.level.links.find((l) => l.id === r.id);
+      if (link?.type !== 'rope' || !link.cutBy) continue; // only ropes a button cuts have scissors
       const s = sprite('scissors:open');
       this.scissors.set(r.id, s);
       this.front.addChild(s);
@@ -240,6 +262,23 @@ export class View {
         it.spin = add('star');
         break;
       }
+      case 'seesaw':
+        it.main = add('sframe');
+        it.spin = add(`sbeam:${d.len}:${d.pivot}`);
+        break;
+      case 'dominoes':
+        it.many = Array.from({ length: d.n }, (_, i) => add(`domino:${(i * 7 + d.x) % 6}`));
+        break;
+      case 'balloon':
+        it.main = add(`balloon:${d.colour ?? 0}`);
+        it.cap = add(`pop:${d.colour ?? 0}`);
+        it.cap.visible = false;
+        break;
+      case 'fan':
+        it.main = add('fanbody');
+        it.spin = add('fanblades');
+        it.spin.y = -m(FAN.head.y);
+        break;
       default:
         it.main = add(keysFor(d)[0]);
     }
@@ -300,6 +339,45 @@ export class View {
           it.main!.rotation = -sim.poseOf(rt.rotor).a;
           break;
         }
+        case 'seesaw': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          it.spin!.rotation = -sim.poseOf(rt.beam).a;
+          break;
+        }
+        case 'dominoes': {
+          it.node.position.set(0, 0);
+          rt.bodies!.forEach((b: unknown, i: number) => {
+            const p = sim.poseOf(b);
+            it.many![i].position.set(sx(p.x), sy(p.y));
+            it.many![i].rotation = -p.a;
+          });
+          break;
+        }
+        case 'balloon': {
+          if (rt.popped) {
+            const q = rt.lastPose!;
+            it.node.position.set(sx(q.x), sy(q.y));
+            it.main!.visible = false;
+            const t = sim.tick - (rt.popTick ?? 0);
+            it.cap!.visible = t < 24;
+            it.cap!.scale.set((0.8 + t * 0.03) / RES);
+            it.cap!.alpha = 1 - t / 24;
+          } else {
+            const p = sim.pose(d.id)!;
+            it.node.position.set(sx(p.x), sy(p.y));
+            it.node.rotation = -p.a;
+            it.main!.visible = true;
+            it.cap!.visible = false;
+          }
+          break;
+        }
+        case 'fan': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          it.main!.scale.x = d.dir / RES;
+          if (rt.on) it.spin!.rotation -= d.dir * Math.min(1, (sim.tick - (rt.onTick ?? 0)) / FAN.spinUp) * 0.6;
+          if (!sim.tick) it.spin!.rotation = 0;
+          break;
+        }
         default: {
           const p = sim.pose(d.id)!;
           it.node.position.set(sx(p.x), sy(p.y));
@@ -310,6 +388,7 @@ export class View {
       if (it.main) it.main.tint = blocked === d.id ? 0xff8080 : 0xffffff;
     }
     this.drawBelts();
+    this.drawWind(editing);
     this.drawRopes();
     this.drawSelection(selected, editing, blocked);
     this.drawDebug();
@@ -337,6 +416,41 @@ export class View {
     }
   }
 
+  /** Moving wind streaks in front of every fan that's on. */
+  private drawWind(editing: boolean) {
+    const g = this.windG;
+    g.clear();
+    for (const d of this.sim.level.parts) {
+      if (d.type !== 'fan') continue;
+      const rt = this.sim.parts.get(d.id)!;
+      if (editing) {
+        // While building: a faint preview of where the air will blow, so kids can aim.
+        const x0 = sx(d.x * CELL + d.dir * (FAN.head.r + 0.05)), yc = sy(d.y * CELL + FAN.head.y);
+        const L = FAN.reach * PPM, H = FAN.halfH * PPM;
+        g.poly([x0, yc - H * 0.55, x0 + d.dir * L, yc - H, x0 + d.dir * L, yc + H, x0, yc + H * 0.55]).fill({ color: hex(PAL.sky), alpha: 0.12 });
+        for (let k = 1; k <= 3; k++) {
+          const cx = x0 + d.dir * L * (k / 4);
+          g.moveTo(cx - d.dir * 9, yc - 12).lineTo(cx + d.dir * 3, yc).lineTo(cx - d.dir * 9, yc + 12);
+        }
+        g.stroke({ width: 4, color: hex(PAL.skyDk), alpha: 0.35, cap: 'round', join: 'round' });
+        continue;
+      }
+      if (!rt.on) continue;
+      const ramp = Math.min(1, (this.sim.tick - (rt.onTick ?? 0)) / FAN.spinUp);
+      const x0 = sx(d.x * CELL + d.dir * (FAN.head.r + 0.08)), y0 = sy(d.y * CELL + FAN.head.y);
+      const L = FAN.reach * PPM;
+      for (let k = 0; k < 5; k++) {
+        const lane = (k - 2) * FAN.halfH * PPM * 0.38;
+        const phase = ((this.sim.tick * 5 + k * 47) % L) / L; // 0..1 along the stream
+        const len = 46 * (1 - phase * 0.5);
+        const xa = x0 + d.dir * phase * L, xb = xa + d.dir * len;
+        const wob = Math.sin(phase * 9 + k) * 4;
+        g.moveTo(xa, y0 + lane + wob).quadraticCurveTo((xa + xb) / 2, y0 + lane - wob, xb, y0 + lane + wob);
+        g.stroke({ width: 3, color: hex(PAL.skyDk), alpha: ramp * 0.55 * (1 - phase), cap: 'round' });
+      }
+    }
+  }
+
   private drawRopes() {
     const g = this.ropeG, w = this.wireG;
     g.clear();
@@ -351,9 +465,24 @@ export class View {
       g.stroke({ width: 3.2, color: hex('#C9955A'), cap: 'round', join: 'round' });
     };
     for (const r of this.sim.ropeViews()) {
-      const sc = this.scissors.get(r.id)!;
+      const sc = this.scissors.get(r.id);
       const ax = sx(r.ax), ay = sy(r.ay), bx = sx(r.bx), by = sy(r.by);
       const [mx, my] = this.snipAt.get(r.id)!;
+      if (r.popped) {
+        // The balloon burst: its string just hangs from the other end.
+        const t = Math.min(1, (this.sim.tick - (r.cutTick ?? 0)) / 18);
+        const link = this.sim.level.links.find((l) => l.id === r.id);
+        const bIsBalloon = link?.type === 'rope' && this.sim.parts.get(link.b)?.popped;
+        const [fx, fy] = bIsBalloon ? [ax, ay] : [bx, by];
+        ropePath(() => g.moveTo(fx, fy).quadraticCurveTo(fx + 6, fy + 20, fx + 2, fy + 34 * t + 6));
+        continue;
+      }
+      if (!sc) {
+        const len = Math.hypot(r.bx - r.ax, r.by - r.ay);
+        const sag = Math.max(0, r.maxLen - len) * PPM * 0.7;
+        ropePath(() => g.moveTo(ax, ay).quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + sag, bx, by));
+        continue;
+      }
       if (r.cut) {
         // Two ends recoil and dangle after the snip.
         const t = Math.min(1, (this.sim.tick - (r.cutTick ?? 0)) / 18);
@@ -381,6 +510,17 @@ export class View {
         dashedLine(w, x0, my, mx - 14, my, 10, 7);
         w.stroke({ width: 3, color: hex(PAL.tomato), alpha: 0.75, cap: 'round' });
       }
+    }
+    // Wires from a button to the fan it switches on.
+    for (const d of this.sim.level.parts) {
+      if (d.type !== 'fan' || !d.startBy) continue;
+      const btn = this.sim.level.parts.find((q) => q.id === d.startBy);
+      if (!btn) continue;
+      const x0 = sx(btn.x * CELL) + 30, y0 = sy(btn.y * CELL + 0.08);
+      const x1 = sx(d.x * CELL) - d.dir * 26, y1 = sy(d.y * CELL + 0.06);
+      dashedLine(w, x0, y0, x0, y1, 10, 7); // up from the button…
+      dashedLine(w, x0, y1, x1, y1, 10, 7); // …and across to the fan's base
+      w.stroke({ width: 3, color: hex(PAL.tomato), alpha: this.sim.parts.get(d.id)?.on ? 0.35 : 0.75, cap: 'round' });
     }
     for (const p of this.sim.pulleyViews()) {
       const cx = (p.ga[0] + p.gb[0]) / 2, cy = p.ga[1];
@@ -485,7 +625,23 @@ function rboxCorners(p: Extract<Prim, { k: 'rbox' }>): [number, number][] {
 /** Solid shapes where the physics has them right now (moving parts follow their bodies). */
 function livePrims(sim: Sim, d: PartDef): Prim[] {
   const rt = sim.parts.get(d.id);
-  if (!rt || d.type === 'goal') return [];
+  if (!rt || d.type === 'goal' || rt.popped) return [];
+  const at = (body: unknown, local: Prim[]) => {
+    const p = sim.poseOf(body);
+    const c = Math.cos(p.a), s = Math.sin(p.a);
+    const tf = (x: number, y: number): [number, number] => [p.x + c * x - s * y, p.y + s * x + c * y];
+    return local.map((q): Prim => {
+      if (q.k === 'circle') { const [x, y] = tf(q.x, q.y); return { ...q, x, y }; }
+      if (q.k === 'capsule') { const [x1, y1] = tf(q.x1, q.y1); const [x2, y2] = tf(q.x2, q.y2); return { ...q, x1, y1, x2, y2 }; }
+      const [x, y] = tf(q.x, q.y);
+      const qc = q.q ? q.q[0] : 1, qs = q.q ? q.q[1] : 0;
+      return { ...q, x, y, q: [c * qc - s * qs, s * qc + c * qs] };
+    });
+  };
+  if (d.type === 'seesaw') return [...partPrims(d).slice(0, 3), ...at(rt.beam, seesawBeamShape(d.len * CELL, d.pivot * CELL))];
+  if (d.type === 'dominoes') return rt.bodies!.flatMap((b: unknown) => at(b, dominoShape()));
+  if (d.type === 'balloon') return at(rt.body, balloonShape());
+  if (d.type === 'pin' || d.type === 'fan') return partPrims(d);
   const start = partPrims(d);
   const body = d.type === 'gear' ? rt.rotor : rt.body;
   if (!body || ['plank', 'bowl', 'hook', 'pulley', 'conveyor', 'hamster', 'button'].includes(d.type)) {

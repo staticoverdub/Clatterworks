@@ -10,8 +10,8 @@
 // Units: 1 SVG unit = 1 px at 96 px per metre, y down, origin = the part's physics origin.
 
 import {
-  BALLS, BOWL, BUTTON, CONVEYOR, CRATE, GEAR, HAMSTER, HOOK, PLANK, PULLEY, WEIGHT,
-  bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
+  BALLS, BALLOON, BOWL, BUTTON, CONVEYOR, CRATE, DOMINO, FAN, GEAR, HAMSTER, HOOK, PIN, PLANK, PULLEY, SEESAW, WEIGHT,
+  balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape,
   type BallKind, type Prim,
 } from '../sim/geometry.ts';
@@ -218,16 +218,21 @@ export function weightArt(): Art {
 
 export function plankArt(lenM: number, thin = false): Art {
   const prims = plankShape(lenM, thin);
-  const box = bounds(prims);
+  return doc(bounds(prims), plankBody(lenM, thin), 'c', clipOf(prims, thin ? 3 : 4));
+}
+
+/** A plank drawn centred on (0, 0), using clip path #c. */
+function plankBody(lenM: number, thin = false, colour: string = PAL.wood): string {
+  const prims = plankShape(lenM, thin);
   const hw = m(lenM / 2) - (thin ? 3 : 4);
   if (thin) {
     const hh = m(PLANK.thinHh) - 3;
-    return doc(box, `
+    return `
       ${base(prims, PAL.steel, 3)}
       <g clip-path="url(#c)">
         <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${hh * 0.7}" fill="${PAL.steelLt}"/>
         <rect x="${-hw}" y="${hh * 0.35}" width="${2 * hw}" height="${hh}" fill="${PAL.steelDk}"/>
-      </g>`, 'c', clipOf(prims, 3));
+      </g>`;
   }
   const hh = m(PLANK.hh) - 4;
   let grain = '';
@@ -238,15 +243,15 @@ export function plankArt(lenM: number, thin = false): Art {
     grain += `<path d="M ${x} ${y} q ${len / 2} ${i % 2 ? -2 : 2} ${len} 0" fill="none" stroke="${PAL.woodDk}" stroke-width="1.4" stroke-linecap="round"/>`;
     if (i % 4 === 1) grain += `<ellipse cx="${x + len + 6}" cy="${-y * 0.6}" rx="3" ry="1.8" fill="none" stroke="${PAL.woodDk}" stroke-width="1.3"/>`;
   }
-  return doc(box, `
-    ${base(prims, PAL.wood)}
+  return `
+    ${base(prims, colour)}
     <g clip-path="url(#c)">
       <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="3" fill="${PAL.woodLt}"/>
       <rect x="${-hw}" y="${hh - 3.5}" width="${2 * hw}" height="3.5" fill="${PAL.woodDk}"/>
       ${grain}
       <circle cx="${-hw + 7}" cy="0" r="2.2" fill="${PAL.ink}"/>
       <circle cx="${hw - 7}" cy="0" r="2.2" fill="${PAL.ink}"/>
-    </g>`, 'c', clipOf(prims));
+    </g>`;
 }
 
 // ---------- snack bowl ----------
@@ -490,6 +495,191 @@ export function buttonCapArt(): Art {
     </g>`, 'c', clipOf(prims));
 }
 
+// ---------- seesaw: A-frame + beam ----------
+
+export function seesawFrameArt(): Art {
+  const prims = seesawFrameShape();
+  const box = bounds(prims);
+  const S = SEESAW;
+  const by = -m(S.base.y), bhw = m(S.base.hw) - 3, bhh = m(S.base.hh) - 3;
+  const leg = (sx: number, col: string) => `<line x1="${sx * m(S.legTop.x)}" y1="${-m(S.legTop.y)}" x2="${sx * m(S.legFoot.x)}" y2="${-m(S.legFoot.y)}" stroke="${col}" stroke-width="2.6" stroke-linecap="round" transform="translate(${sx * 1.6} 0)"/>`;
+  return doc(box, `
+    ${base(prims, PAL.tomato)}
+    <g clip-path="url(#c)">
+      ${leg(-1, PAL.tomatoLt)}${leg(1, PAL.tomatoDk)}
+      <rect x="${-bhw}" y="${by - bhh}" width="${2 * bhw}" height="${2 * bhh}" fill="${PAL.iron}"/>
+      <rect x="${-bhw}" y="${by - bhh}" width="${2 * bhw}" height="1.6" fill="${PAL.ironLt}"/>
+      <circle cx="${-m(S.legFoot.x)}" cy="${by}" r="1.7" fill="${PAL.ink}"/>
+      <circle cx="${m(S.legFoot.x)}" cy="${by}" r="1.7" fill="${PAL.ink}"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/** The beam, origin = the pivot. Painted ends so kids can see which end is which. */
+export function seesawBeamArt(lenM: number, pivotM: number): Art {
+  const prims = seesawBeamShape(lenM, pivotM);
+  const box = bounds(prims);
+  const cx = m(lenM / 2 - pivotM);
+  const hw = m(lenM / 2) - 4, hh = m(SEESAW.beamHh) - 4;
+  const end = (x: number) => `<rect x="${x}" y="${-hh}" width="12" height="${2 * hh}" fill="${PAL.mustard}"/><rect x="${x}" y="${-hh}" width="12" height="3" fill="${PAL.mustardLt}"/>`;
+  const lips = prims.slice(1).map(px).map((p) => p.k === 'rbox'
+    ? `<rect x="${p.x - p.hw + 3}" y="${p.y - p.hh + 3}" width="${2 * p.hw - 6}" height="3" fill="${PAL.tomatoLt}"/>` : '').join('');
+  return doc(box, `
+    ${base(prims.slice(1), PAL.tomato)}${lips}
+    <g transform="translate(${cx} 0)">
+      ${plankBody(lenM)}
+      <g clip-path="url(#c)">${end(-hw)}${end(hw - 12)}
+        <path d="M ${-hw + 12} ${-hh} V ${hh} M ${hw - 12} ${-hh} V ${hh}" stroke="${PAL.ink}" stroke-width="2"/></g>
+    </g>
+    <rect x="-13" y="${-hh + 1}" width="26" height="${2 * hh - 2}" rx="3" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2"/>
+    <circle r="5.2" fill="${PAL.steelDk}" stroke="${PAL.ink}" stroke-width="1.8"/>
+    <circle r="1.8" fill="${PAL.ink}"/>`, 'c', clipOf(plankShape(lenM)));
+}
+
+// ---------- dominoes ----------
+
+/** One domino, origin = bottom centre. pips 0..5 picks the spots (just for looks). */
+export function dominoArt(pips: number): Art {
+  const prims = dominoShape();
+  const box = bounds(prims);
+  const hw = m(DOMINO.hw) - 3, top = -m(2 * DOMINO.hh) + 3, mid = -m(DOMINO.hh);
+  const spots: Record<number, [number, number][]> = {
+    0: [[0, 0]], 1: [[-1, -1], [1, 1]], 2: [[-1, -1], [0, 0], [1, 1]],
+    3: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 4: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+    5: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
+  };
+  const half = (cy: number, k: number) => spots[k].map(([u, v]) => `<circle cx="${u * 3.6}" cy="${cy + v * 7}" r="2.1" fill="${PAL.navy}"/>`).join('');
+  return doc(box, `
+    ${base(prims, PAL.cream, 3)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${top}" width="2.6" height="${-top}" fill="#fff"/>
+      <rect x="${hw - 2.6}" y="${top}" width="2.6" height="${-top}" fill="${PAL.paper}"/>
+      <rect x="${-hw}" y="${-5.5}" width="${2 * hw}" height="3" fill="${PAL.paper}"/>
+      ${half((top + mid) / 2, pips)}${half((mid - 3) / 2 + mid / 2 + 1, (pips + 2) % 6)}
+      <path d="M ${-hw + 1} ${mid} H ${hw - 1}" stroke="${PAL.ink}" stroke-width="1.8" stroke-linecap="round"/>
+    </g>`, 'c', clipOf(prims, 3));
+}
+
+// ---------- balloon & pin ----------
+
+export const BALLOON_COLOURS = [
+  [PAL.tomato, PAL.tomatoDk, PAL.tomatoLt],
+  [PAL.sky, PAL.skyDk, PAL.skyLt],
+  [PAL.mustard, PAL.mustardDk, PAL.mustardLt],
+  [PAL.teal, PAL.tealDk, PAL.tealLt],
+] as const;
+
+export function balloonArt(colour = 0): Art {
+  const prims = balloonShape();
+  const box = bounds(prims);
+  const [c, dk, lt] = BALLOON_COLOURS[colour % BALLOON_COLOURS.length];
+  const R = m(BALLOON.r) - 4;
+  return doc(box, `
+    ${base(prims, c)}
+    <g clip-path="url(#c)">
+      <circle cx="${R * 0.28}" cy="${R * 0.3}" r="${R}" fill="${dk}" opacity="0.45" transform="translate(${R * 0.25} ${R * 0.25})"/>
+      <path d="M ${-R * 0.62} ${-R * 0.1} Q ${-R * 0.6} ${-R * 0.62} ${-R * 0.08} ${-R * 0.72}" fill="none" stroke="${lt}" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="${-R * 0.34}" cy="${-R * 0.5}" rx="${R * 0.16}" ry="${R * 0.09}" fill="#fff" opacity="0.85" transform="rotate(-35 ${-R * 0.34} ${-R * 0.5})"/>
+    </g>
+    <circle cx="0" cy="${-m(BALLOON.knot.y)}" r="${m(BALLOON.knot.r) - 3}" fill="${dk}"/>
+    <path d="M -4 ${R + 2} Q 0 ${R + 5} 4 ${R + 2}" fill="none" stroke="${lt}" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>`, 'c', clipOf(prims.slice(0, 1)));
+}
+
+/** The burst left behind for a moment when a balloon pops (decoration). */
+export function popArt(colour = 0): Art {
+  const [c] = BALLOON_COLOURS[colour % BALLOON_COLOURS.length];
+  const box = { x: -40, y: -40, w: 80, h: 80 };
+  let rays = '';
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2 + 0.2;
+    const r0 = 14, r1 = k % 2 ? 30 : 36;
+    rays += `<path d="M ${(Math.cos(a) * r0).toFixed(1)} ${(Math.sin(a) * r0).toFixed(1)} L ${(Math.cos(a) * r1).toFixed(1)} ${(Math.sin(a) * r1).toFixed(1)}" stroke="${PAL.ink}" stroke-width="5" stroke-linecap="round"/><path d="M ${(Math.cos(a) * r0).toFixed(1)} ${(Math.sin(a) * r0).toFixed(1)} L ${(Math.cos(a) * r1).toFixed(1)} ${(Math.sin(a) * r1).toFixed(1)}" stroke="${PAL.mustardLt}" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  const scrap = (x: number, y: number, r: number) => `<path d="M ${x} ${y} q 6 -7 11 -1 q -3 7 -11 1 Z" fill="${c}" stroke="${PAL.ink}" stroke-width="2" stroke-linejoin="round" transform="rotate(${r} ${x} ${y})"/>`;
+  return doc(box, `${rays}${scrap(-12, -6, 20)}${scrap(4, 8, 140)}${scrap(6, -12, -60)}`);
+}
+
+export function pinArt(): Art {
+  const prims = pinShape();
+  const box = bounds([...prims, { k: 'circle', x: 0, y: PIN.tip - 0.01, r: 0.012 }]);
+  const H = PIN.head;
+  const hy = -m(H.y), hhw = m(H.hw) - 3, hhh = m(H.hh) - 3;
+  const sy1 = -m(PIN.shaft.y1), sy2 = -m(PIN.shaft.y2), sr = m(PIN.shaft.r);
+  return doc(box, `
+    <path d="M ${-sr} ${sy2 + 1} L 0 ${-m(PIN.tip)} L ${sr} ${sy2 + 1} Z" fill="${PAL.ink}"/>
+    ${base(prims, PAL.steel, 2.2)}
+    <path d="M ${-sr + 1.5} ${sy2 + 1} L 0 ${-m(PIN.tip) + 3} L ${sr - 1.5} ${sy2 + 1} Z" fill="${PAL.steelLt}"/>
+    <line x1="-1" y1="${sy1}" x2="-1" y2="${sy2}" stroke="${PAL.steelLt}" stroke-width="1.2"/>
+    <rect x="${-hhw}" y="${hy - hhh}" width="${2 * hhw}" height="${2 * hhh}" rx="2" fill="${PAL.tomato}"/>
+    <rect x="${-hhw}" y="${hy - hhh}" width="${2 * hhw}" height="2.2" rx="1" fill="${PAL.tomatoLt}"/>`);
+}
+
+// ---------- fan: body + spinning blades ----------
+
+export function fanBodyArt(): Art {
+  const prims = fanShape();
+  const box = bounds(prims);
+  const F = FAN;
+  const hy = -m(F.head.y), R = m(F.head.r) - 4;
+  const by = -m(F.base.y), bhw = m(F.base.hw) - 3, bhh = m(F.base.hh) - 3;
+  let grille = '';
+  for (let k = 1; k <= 3; k++) grille += `<circle cx="0" cy="${hy}" r="${(R * k) / 3.4}" fill="none" stroke="${PAL.steelDk}" stroke-width="1.6"/>`;
+  return doc(box, `
+    ${base(prims.slice(0, 2), PAL.iron, 3)}
+    ${base([prims[2]], PAL.teal)}
+    <circle cx="0" cy="${hy}" r="${R - 5}" fill="${PAL.skyLt}"/>
+    ${grille}
+    <circle cx="0" cy="${hy}" r="${R - 5}" fill="none" stroke="${PAL.ink}" stroke-width="2"/>
+    <path d="M ${-R * 0.72} ${hy - R * 0.4} A ${R * 0.85} ${R * 0.85} 0 0 1 ${-R * 0.1} ${hy - R * 0.84}" fill="none" stroke="${PAL.tealLt}" stroke-width="3" stroke-linecap="round"/>
+    <rect x="${-bhw}" y="${by - bhh}" width="${2 * bhw}" height="1.8" fill="${PAL.ironLt}"/>
+    <path d="M -6 ${by - 2} l 5 2 l -5 2 M 2 ${by - 2} l 5 2 l -5 2" fill="none" stroke="${PAL.mustard}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`);
+}
+
+/** The blades, drawn over the fan's head (decoration inside the head circle). origin = hub. */
+export function fanBladesArt(): Art {
+  const R = m(FAN.head.r) - 11;
+  const e = Math.ceil(R + 2);
+  const box = { x: -e, y: -e, w: 2 * e, h: 2 * e };
+  let blades = '';
+  for (let k = 0; k < 3; k++) {
+    blades += `<path d="M 0 0 C ${R * 0.25} ${-R * 0.35}, ${R * 0.75} ${-R * 0.55}, ${R * 0.95} ${-R * 0.15} C ${R * 0.8} ${R * 0.15}, ${R * 0.35} ${R * 0.15}, 0 0 Z" fill="${PAL.tomato}" stroke="${PAL.ink}" stroke-width="2" stroke-linejoin="round" transform="rotate(${k * 120})"/>`;
+  }
+  return doc(box, `${blades}<circle r="6" fill="${PAL.mustard}" stroke="${PAL.ink}" stroke-width="2"/><circle r="2" fill="${PAL.ink}"/>`);
+}
+
+// ---------- composite icons (parts box) ----------
+
+/** Several drawings in one picture (for the parts box). Each gets its own clip ids. */
+export function composite(items: { art: Art; dx?: number; dy?: number; rot?: number }[]): Art {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const { art, dx = 0, dy = 0, rot = 0 } of items) {
+    const c = Math.cos((rot * Math.PI) / 180), sn = Math.sin((rot * Math.PI) / 180);
+    const b = art.box;
+    for (const [u, v] of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]]) {
+      const x = dx + c * u - sn * v, y = dy + sn * u + c * v;
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+  }
+  const box = { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0) + 1, h: Math.ceil(y1 - y0) + 1 };
+  const body = items.map(({ art, dx = 0, dy = 0, rot = 0 }, i) => {
+    const inner = art.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '').replace(/id="(\w+)"/g, `id="$1${i}"`).replace(/url\(#(\w+)\)/g, `url(#$1${i})`);
+    return `<g transform="translate(${dx} ${dy}) rotate(${rot})">${inner}</g>`;
+  }).join('');
+  return doc(box, body);
+}
+
+export function seesawIconArt(len: number, pivot: number, cell: number): Art {
+  const tilt = 2 * pivot < len ? 15 : 2 * pivot > len ? -15 : 0;
+  return composite([{ art: seesawFrameArt() }, { art: seesawBeamArt(len * cell, pivot * cell), rot: tilt }]);
+}
+
+export function dominoesIconArt(n: number, cell: number): Art {
+  return composite(Array.from({ length: Math.min(n, 5) }, (_, i) => ({ art: dominoArt(i % 6), dx: i * m(cell) })));
+}
+
+export function fanIconArt(): Art {
+  return composite([{ art: fanBodyArt() }, { art: fanBladesArt(), dy: -m(FAN.head.y) }]);
+}
+
 // ---------- decorations (no collider) ----------
 
 export function scissorsArt(closed: boolean): Art {
@@ -552,5 +742,16 @@ export function catalogue(): CatalogueEntry[] {
     { id: 'scissors-open', name: 'Scissors', note: 'Snip a rope when a button is pressed.', art: scissorsArt(false), shape: null },
     { id: 'scissors-closed', name: 'Scissors (snipped)', note: '', art: scissorsArt(true), shape: null },
     { id: 'goal-star', name: 'Goal star', note: '', art: goalStarArt(), shape: null },
+    { id: 'seesaw-frame', name: 'Seesaw stand', note: 'The pivot: a lever turns around it.', art: seesawFrameArt(), shape: seesawFrameShape() },
+    { id: 'seesaw-beam', name: 'Seesaw beam (3 m, pivot 1 m from the left)', note: 'The long side rests down; drop something heavy on the short side.', art: seesawBeamArt(3, 1), shape: seesawBeamShape(3, 1) },
+    { id: 'seesaw-icon', name: 'Seesaw (parts box)', note: '', art: seesawIconArt(12, 4, 0.25), shape: null },
+    ...[0, 1, 2, 3, 4, 5].map((k) => ({ id: `domino-${k}`, name: `Domino ${k + 1}`, note: k ? '' : 'Tall and thin: tips over easily and knocks the next one.', art: dominoArt(k), shape: dominoShape() })),
+    { id: 'dominoes-icon', name: 'Domino row (parts box)', note: '', art: dominoesIconArt(5, 0.25), shape: null },
+    ...[0, 1, 2, 3].map((k) => ({ id: `balloon-${k}`, name: `Balloon ${k + 1}`, note: k ? '' : 'Floats up. Pops on a pin.', art: balloonArt(k), shape: balloonShape() })),
+    { id: 'pop', name: 'Pop!', note: 'Shown for a moment when a balloon bursts.', art: popArt(0), shape: null },
+    { id: 'pin', name: 'Pin', note: 'Sharp! Pops balloons.', art: pinArt(), shape: pinShape() },
+    { id: 'fan-body', name: 'Fan', note: 'Blows light things away; heavy things hardly move.', art: fanBodyArt(), shape: fanShape() },
+    { id: 'fan-blades', name: 'Fan blades', note: 'Spin when the fan is on.', art: fanBladesArt(), shape: null, within: [{ k: 'circle', x: 0, y: 0, r: FAN.head.r }] },
+    { id: 'fan-icon', name: 'Fan (parts box)', note: '', art: fanIconArt(), shape: null },
   ];
 }

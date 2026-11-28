@@ -2,14 +2,17 @@
 // Usage: node --experimental-strip-types --no-warnings tools/determinism-node.mjs
 import Box2DFactory from 'box2d3-wasm/compat';
 import { Sim } from '../src/sim/sim.ts';
-import { TEST_BENCH } from '../src/sim/level.ts';
+import { TEST_BENCH, PARTS_BENCH } from '../src/sim/level.ts';
 
 const results = [];
 for (let i = 0; i < 3; i++) {
   const b2 = await Box2DFactory();
-  const sim = new Sim(b2, JSON.parse(JSON.stringify(TEST_BENCH)));
-  for (let t = 0; t < 12 * 60; t++) sim.step();
-  results.push(`${sim.stateHash()}@${sim.successTick}`);
+  const one = (lv) => {
+    const sim = new Sim(b2, JSON.parse(JSON.stringify(lv)));
+    for (let t = 0; t < 12 * 60; t++) sim.step();
+    return `${sim.stateHash()}@${sim.successTick}`;
+  };
+  results.push(`${one(TEST_BENCH)} ${one(PARTS_BENCH)}`);
 }
 console.log('node:', results.join(' '));
 console.log(new Set(results).size === 1 ? 'DETERMINISTIC ✓' : 'MISMATCH ✗');

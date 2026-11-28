@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-47 6 94 69" width="94" height="69"><defs><clipPath id="c"><line x1="-6.72" y1="13.44" x2="-34.56" y2="66.24" stroke="#000" stroke-width="1.5999999999999996" stroke-linecap="round" /><line x1="6.72" y1="13.44" x2="34.56" y2="66.24" stroke="#000" stroke-width="1.5999999999999996" stroke-linecap="round" /></clipPath></defs>
+    <line x1="-6.72" y1="13.44" x2="-34.56" y2="66.24" stroke="#2B2420" stroke-width="9.6" stroke-linecap="round" /><line x1="6.72" y1="13.44" x2="34.56" y2="66.24" stroke="#2B2420" stroke-width="9.6" stroke-linecap="round" /><rect x="-44.16" y="66.24000000000001" width="88.32" height="5.76" rx="1.92" fill="#2B2420" /><line x1="-6.72" y1="13.44" x2="-34.56" y2="66.24" stroke="#E8553D" stroke-width="1.5999999999999996" stroke-linecap="round" /><line x1="6.72" y1="13.44" x2="34.56" y2="66.24" stroke="#E8553D" stroke-width="1.5999999999999996" stroke-linecap="round" />
+    <g clip-path="url(#c)">
+      <line x1="-6.72" y1="13.44" x2="-34.56" y2="66.24" stroke="#FF8A6E" stroke-width="2.6" stroke-linecap="round" transform="translate(-1.6 0)"/><line x1="6.72" y1="13.44" x2="34.56" y2="66.24" stroke="#B83A28" stroke-width="2.6" stroke-linecap="round" transform="translate(1.6 0)"/>
+      <rect x="-41.16" y="69.24000000000001" width="82.32" height="-0.2400000000000002" fill="#55606E"/>
+      <rect x="-41.16" y="69.24000000000001" width="82.32" height="1.6" fill="#7E8A99"/>
+      <circle cx="-34.56" cy="69.12" r="1.7" fill="#2B2420"/>
+      <circle cx="34.56" cy="69.12" r="1.7" fill="#2B2420"/>
+    </g></svg>

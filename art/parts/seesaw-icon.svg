@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-99 -51 295 127" width="295" height="127"><g transform="translate(0 0) rotate(0)"><defs><clipPath id="c0"><line x1="-6.72" y1="13.44" x2="-34.56" y2="66.24" stroke="#000" stroke-width="1.5999999999999996" stroke-linecap="round" /><line x1="6.72" y1="13.44" x2="34.56" y2="66.24" stroke="#000" stroke-width="1.5999999999999996" stroke-linecap="round" /></clipPath></defs>
+    <line x1="-6.72" y1="13.44" x2="-34.56" y2="66.24" stroke="#2B2420" stroke-width="9.6" stroke-linecap="round" /><line x1="6.72" y1="13.44" x2="34.56" y2="66.24" stroke="#2B2420" stroke-width="9.6" stroke-linecap="round" /><rect x="-44.16" y="66.24000000000001" width="88.32" height="5.76" rx="1.92" fill="#2B2420" /><line x1="-6.72" y1="13.44" x2="-34.56" y2="66.24" stroke="#E8553D" stroke-width="1.5999999999999996" stroke-linecap="round" /><line x1="6.72" y1="13.44" x2="34.56" y2="66.24" stroke="#E8553D" stroke-width="1.5999999999999996" stroke-linecap="round" />
+    <g clip-path="url(#c0)">
+      <line x1="-6.72" y1="13.44" x2="-34.56" y2="66.24" stroke="#FF8A6E" stroke-width="2.6" stroke-linecap="round" transform="translate(-1.6 0)"/><line x1="6.72" y1="13.44" x2="34.56" y2="66.24" stroke="#B83A28" stroke-width="2.6" stroke-linecap="round" transform="translate(1.6 0)"/>
+      <rect x="-41.16" y="69.24000000000001" width="82.32" height="-0.2400000000000002" fill="#55606E"/>
+      <rect x="-41.16" y="69.24000000000001" width="82.32" height="1.6" fill="#7E8A99"/>
+      <circle cx="-34.56" cy="69.12" r="1.7" fill="#2B2420"/>
+      <circle cx="34.56" cy="69.12" r="1.7" fill="#2B2420"/>
+    </g></g><g transform="translate(0 0) rotate(15)"><defs><clipPath id="c1"><rect x="-140" y="-5.6" width="280" height="11.2" rx="0" fill="#000" /></clipPath></defs>
+    <rect x="182.39999999999998" y="-24" width="9.6" height="17.28" rx="1.92" fill="#2B2420" /><rect x="186.39999999999998" y="-20" width="1.5999999999999996" height="9.280000000000001" rx="0" fill="#E8553D" /><rect x="185.39999999999998" y="-21" width="3.5999999999999996" height="3" fill="#FF8A6E"/>
+    <g transform="translate(48 0)">
+      
+    <rect x="-144" y="-9.6" width="288" height="19.2" rx="3.84" fill="#2B2420" /><rect x="-140" y="-5.6" width="280" height="11.2" rx="0" fill="#D9A25B" />
+    <g clip-path="url(#c1)">
+      <rect x="-140" y="-5.6" width="280" height="3" fill="#EBC283"/>
+      <rect x="-140" y="2.0999999999999996" width="280" height="3.5" fill="#A8743A"/>
+      <path d="M -130 -4 q 6 2 12 0" fill="none" stroke="#A8743A" stroke-width="1.4" stroke-linecap="round"/><path d="M -107 1 q 9.5 -2 19 0" fill="none" stroke="#A8743A" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="-82" cy="-0.6" rx="3" ry="1.8" fill="none" stroke="#A8743A" stroke-width="1.3"/><path d="M -77 -3 q 7.5 2 15 0" fill="none" stroke="#A8743A" stroke-width="1.4" stroke-linecap="round"/><path d="M -40 2 q 11 -2 22 0" fill="none" stroke="#A8743A" stroke-width="1.4" stroke-linecap="round"/><path d="M -17 -2 q 9 2 18 0" fill="none" stroke="#A8743A" stroke-width="1.4" stroke-linecap="round"/><path d="M 13 3 q 7 -2 14 0" fill="none" stroke="#A8743A" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="33" cy="-1.7999999999999998" rx="3" ry="1.8" fill="none" stroke="#A8743A" stroke-width="1.3"/><path d="M 50 -1 q 10.5 2 21 0" fill="none" stroke="#A8743A" stroke-width="1.4" stroke-linecap="round"/><path d="M 73 4 q 8.5 -2 17 0" fill="none" stroke="#A8743A" stroke-width="1.4" stroke-linecap="round"/><path d="M 103 0 q 6.5 2 13 0" fill="none" stroke="#A8743A" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="-133" cy="0" r="2.2" fill="#2B2420"/>
+      <circle cx="133" cy="0" r="2.2" fill="#2B2420"/>
+    </g>
+      <g clip-path="url(#c1)"><rect x="-140" y="-5.6" width="12" height="11.2" fill="#F2B33D"/><rect x="-140" y="-5.6" width="12" height="3" fill="#FFD77A"/><rect x="128" y="-5.6" width="12" height="11.2" fill="#F2B33D"/><rect x="128" y="-5.6" width="12" height="3" fill="#FFD77A"/>
+        <path d="M -128 -5.6 V 5.6 M 128 -5.6 V 5.6" stroke="#2B2420" stroke-width="2"/></g>
+    </g>
+    <rect x="-13" y="-4.6" width="26" height="9.2" rx="3" fill="#9AA0A8" stroke="#2B2420" stroke-width="2"/>
+    <circle r="5.2" fill="#6B7077" stroke="#2B2420" stroke-width="1.8"/>
+    <circle r="1.8" fill="#2B2420"/></g></svg>

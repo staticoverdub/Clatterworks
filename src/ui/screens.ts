@@ -2,16 +2,12 @@
 
 import { HAMSTER } from '../sim/geometry.ts';
 import { hamsterArt, hamsterStandArt, hamsterWheelArt, type Art } from '../art/parts.ts';
-import { LEVELS } from '../game/levels.ts';
+import { LEVELS, SETS } from '../game/levels.ts';
 import * as progress from '../game/progress.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 
-export const SET_NAMES: Record<string, string> = {
-  workshop: 'The Workshop',
-  hamster: 'Hamster House',
-  pulleys: 'Up and Away',
-};
+export const SET_NAMES: Record<string, string> = Object.fromEntries(SETS.map((s) => [s.id, s.name]));
 
 export function svgUrl(art: Art): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(art.svg)}`;
@@ -98,18 +94,23 @@ export function renderLevels(onPlay: (id: string) => void) {
   who.style.setProperty('--c', p?.colour ?? '#5B8C85');
   const host = $('level-sets');
   host.replaceChildren();
-  const ids = LEVELS.map((l) => l.id);
   let current: HTMLElement | null = null;
   LEVELS.forEach((lv, i) => {
     if (!current || current.dataset.set !== lv.set) {
       const sec = document.createElement('section');
       sec.className = 'level-set';
       sec.dataset.set = lv.set;
-      sec.innerHTML = `<h2>${escape(SET_NAMES[lv.set] ?? lv.set)}</h2><div class="level-grid"></div>`;
+      const mine = LEVELS.filter((l) => l.set === lv.set);
+      const got = mine.filter((l) => p?.solved[l.id]).length;
+      const si = SETS.findIndex((st) => st.id === lv.set);
+      const prev = si > 0 ? LEVELS.filter((l) => l.set === SETS[si - 1].id) : [];
+      const need = Math.ceil(prev.length / 2) - prev.filter((l) => p?.solved[l.id]).length;
+      const lockNote = si > 0 && need > 0 ? `<span class="set-lock">🔒 Solve ${need} more in ${escape(SET_NAMES[SETS[si - 1].id])} to open</span>` : '';
+      sec.innerHTML = `<h2>${escape(SET_NAMES[lv.set] ?? lv.set)} <span class="set-count">⭐ ${got}/${mine.length}</span>${lockNote}</h2><div class="level-grid"></div>`;
       host.append(sec);
       current = sec;
     }
-    const open = progress.unlocked(ids, i);
+    const open = progress.unlocked(LEVELS, i);
     const done = !!p?.solved[lv.id];
     const b = document.createElement('button');
     b.className = `level-card${done ? ' done' : ''}${open ? '' : ' locked'}`;

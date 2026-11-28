@@ -58,6 +58,36 @@ export const BUTTON = {
   preload: 0.2, // spring target above the top stop, in metres
 };
 
+// Seesaw (lever). origin = pivot pin. The frame is an A-frame 0.75 m tall; the beam is a plank.
+export const SEESAW = {
+  height: 0.75,
+  beamHh: 0.1, beamR: 0.04,
+  legTop: { x: 0.07, y: -0.14 }, legFoot: { x: 0.36, y: -0.69 }, legR: 0.05,
+  base: { y: -0.72, hw: 0.46, hh: 0.03, r: 0.02 }, // bottom at exactly -0.75 m: pivot 3 cells above the floor
+  limitSteps: 1, // the beam tips at most 15° either way
+  lip: { hw: 0.05, hh: 0.09, r: 0.02 },
+};
+
+// One domino, standing. origin = bottom centre.
+export const DOMINO = { hw: 0.06, hh: 0.25, r: 0.025, density: 1.2, friction: 0.45 };
+
+// A balloon floats: gravity pulls it up (gravityScale -1) and air drag keeps it slow.
+export const BALLOON = { r: 0.3, density: 0.4, damping: 4, gravityScale: -1, popReach: 0.03, knot: { y: -0.315, r: 0.04 } };
+
+// A thumbtack. origin = the bottom of its head; point up at rot 0.
+export const PIN = { head: { y: 0.045, hw: 0.15, hh: 0.045, r: 0.025 }, shaft: { y1: 0.09, y2: 0.3, r: 0.022 }, tip: 0.33 };
+
+// A desk fan. origin = bottom centre of the base. Air blows from the head along dir.
+export const FAN = {
+  base: { y: 0.04, hw: 0.26, hh: 0.04, r: 0.02 },
+  post: { y1: 0.08, y2: 0.3, r: 0.045 },
+  head: { y: 0.52, r: 0.3 }, // low and squat, so it blows on balls sitting beside it
+  reach: 4, // metres of air in front
+  halfH: 0.7, // half-height of the air stream (reaches a ball beside a fan standing on the same shelf)
+  push: 1.8, // newtons per metre of an object's width, right at the fan
+  spinUp: 30, // ticks to full speed
+};
+
 // ---------- primitives per part ----------
 
 export function crateShape(): Prim[] {
@@ -137,6 +167,57 @@ export function buttonCapShape(): Prim[] {
   return [{ k: 'rbox', x: 0, y: 0, hw: BUTTON.cap.hw, hh: BUTTON.cap.hh, r: BUTTON.cap.r }];
 }
 
+export function seesawFrameShape(): Prim[] {
+  const S = SEESAW;
+  return [
+    { k: 'capsule', x1: -S.legTop.x, y1: S.legTop.y, x2: -S.legFoot.x, y2: S.legFoot.y, r: S.legR },
+    { k: 'capsule', x1: S.legTop.x, y1: S.legTop.y, x2: S.legFoot.x, y2: S.legFoot.y, r: S.legR },
+    { k: 'rbox', x: 0, ...S.base },
+  ];
+}
+
+/** The beam in its own frame (origin = pivot, beam level). lenM long, pivotM from its left end. */
+export function seesawBeamShape(lenM: number, pivotM: number): Prim[] {
+  const L = SEESAW.lip;
+  const beam: Prim = { k: 'rbox', x: lenM / 2 - pivotM, y: 0, hw: lenM / 2, hh: SEESAW.beamHh, r: SEESAW.beamR };
+  // A lip at the end of each long arm, so a ball resting there waits to be launched.
+  const lip = (x: number): Prim => ({ k: 'rbox', x, y: SEESAW.beamHh + L.hh - 0.03, hw: L.hw, hh: L.hh, r: L.r });
+  const left = -pivotM + L.hw, right = lenM - pivotM - L.hw;
+  const long = 2 * pivotM < lenM ? [lip(right)] : 2 * pivotM > lenM ? [lip(left)] : [lip(left), lip(right)];
+  return [beam, ...long];
+}
+
+/** Which way an off-centre seesaw starts tipped, in 15° steps: the long side rests down. */
+export function seesawTilt(len: number, pivot: number): number {
+  return 2 * pivot < len ? -SEESAW.limitSteps : 2 * pivot > len ? SEESAW.limitSteps : 0;
+}
+
+export function dominoShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: DOMINO.hh, hw: DOMINO.hw, hh: DOMINO.hh, r: DOMINO.r }];
+}
+
+/** The balloon and its little tied knot underneath (it floats knot-down: rotation is locked). */
+export function balloonShape(): Prim[] {
+  return [{ k: 'circle', x: 0, y: 0, r: BALLOON.r }, { k: 'circle', x: 0, y: BALLOON.knot.y, r: BALLOON.knot.r }];
+}
+
+export function pinShape(): Prim[] {
+  const P = PIN;
+  return [
+    { k: 'rbox', x: 0, ...P.head },
+    { k: 'capsule', x1: 0, y1: P.shaft.y1, x2: 0, y2: P.shaft.y2, r: P.shaft.r },
+  ];
+}
+
+export function fanShape(): Prim[] {
+  const F = FAN;
+  return [
+    { k: 'rbox', x: 0, ...F.base },
+    { k: 'capsule', x1: 0, y1: F.post.y1, x2: 0, y2: F.post.y2, r: F.post.r },
+    { k: 'circle', x: 0, y: F.head.y, r: F.head.r },
+  ];
+}
+
 // cos/sin of k·36°, from exact radicals (sqrt is correctly rounded everywhere).
 const S5 = Math.sqrt(5);
 const C36 = (1 + S5) / 4;
@@ -154,6 +235,7 @@ export function ropePoint(type: string): [number, number] {
     case 'hook': return [0, HOOK.eye.y];
     case 'weight': return [WEIGHT.eye.x, WEIGHT.eye.y];
     case 'crate': return [0, CRATE.hw];
+    case 'balloon': return [0, BALLOON.knot.y - BALLOON.knot.r + 0.01];
     default: return [0, 0];
   }
 }

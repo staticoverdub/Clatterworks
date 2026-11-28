@@ -73,9 +73,23 @@ export function markSolved(levelId: string, parts: number) {
   write();
 }
 
-/** Level i is open once the level before it is solved (the first few are always open). */
-export function unlocked(levelIds: string[], i: number): boolean {
+/**
+ * Is puzzle i open? Kids shouldn't get stuck behind one hard puzzle, so:
+ * a set opens once half of the set before it is solved, and inside a set the first two
+ * puzzles are open and the rest open with at most two unsolved puzzles before them.
+ */
+export function unlocked(levels: { id: string; set: string }[], i: number): boolean {
   const p = current();
-  if (i < 2) return true;
-  return !!p && levelIds.slice(0, i).filter((id) => !p.solved[id]).length <= 1;
+  const solved = (id: string) => !!p?.solved[id];
+  const set = levels[i].set;
+  const order = [...new Set(levels.map((l) => l.set))];
+  const si = order.indexOf(set);
+  if (si > 0) {
+    const prev = levels.filter((l) => l.set === order[si - 1]);
+    if (prev.filter((l) => solved(l.id)).length * 2 < prev.length) return false;
+  }
+  const mine = levels.filter((l) => l.set === set);
+  const k = mine.findIndex((l) => l.id === levels[i].id);
+  if (k < 2) return true;
+  return mine.slice(0, k).filter((l) => !solved(l.id)).length <= 2;
 }

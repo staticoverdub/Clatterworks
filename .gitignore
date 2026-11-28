@@ -8,3 +8,8 @@ playwright-report/
 audio/music/*.mp3
 audio/music/*.wav
 audio/seams/
+
+# Narrator voice takes (samples and raw lines; the chosen, processed lines go in public/audio/voice)
+audio/voice-raw/
+# touch-check screenshot
+touch.png

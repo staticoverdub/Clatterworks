@@ -9,7 +9,7 @@ for (const [name, type, opts] of [['chrome', chromium, { channel: 'chrome' }], [
   page.on('pageerror', e => console.log(name, 'error:', e.message));
   await page.goto(url);
   await page.waitForFunction(() => window.__result, null, { timeout: 30000 });
-  out[name] = await page.evaluate(() => `${window.__result.hash}@${window.__result.successTick}`);
+  out[name] = await page.evaluate(() => window.__result.hash);
   await browser.close();
 }
 console.log(out);

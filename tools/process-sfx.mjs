@@ -26,8 +26,13 @@ const CUTS = {
   go: [0, 1.04],
   tap: [0, 0.14],
   rotate: [0, 0.2],
+  pop: [0, 0.35],
+  domino: [0, 0.12],
+  seesaw: [0.05, 0.6],
+  whoosh: [0, 0.38],
   'wheel-loop': null, // loops: keep whole (generated as seamless loops)
   'conveyor-loop': null,
+  'fan-loop': null,
 };
 
 const RAW = 'audio/sfx-raw', OUT = 'public/audio/sfx';

@@ -20,7 +20,19 @@ export type PartDef =
   | { id: string; type: 'hook'; x: number; y: number }
   | { id: string; type: 'pulley'; x: number; y: number }
   | { id: string; type: 'button'; x: number; y: number } // origin: bottom centre
-  | { id: string; type: 'goal'; x: number; y: number; w: number; h: number; target: string };
+  | { id: string; type: 'goal'; x: number; y: number; w: number; h: number; target: string }
+  // A lever: a plank on a pivot. origin = the pivot pin; `pivot` = cells from the plank's left end.
+  // An off-centre plank starts tipped 15° onto its heavier (longer) side, where its stop is.
+  | { id: string; type: 'seesaw'; x: number; y: number; len: number; pivot: number; movable?: boolean }
+  // A row of n dominoes, one cell apart. origin = bottom centre of the leftmost domino.
+  | { id: string; type: 'dominoes'; x: number; y: number; n: number; movable?: boolean }
+  // Floats up. Pops on a pin. origin = centre.
+  | { id: string; type: 'balloon'; x: number; y: number; colour?: number; movable?: boolean }
+  // A sharp pin; rot in 15° steps (0 = point up). origin = the base of the pin.
+  | { id: string; type: 'pin'; x: number; y: number; rot: number; movable?: boolean }
+  // Blows air: dir 1 = to the right, -1 = left. Runs from the start, or once button `startBy` is pressed.
+  // origin = bottom centre of its base.
+  | { id: string; type: 'fan'; x: number; y: number; dir: 1 | -1; startBy?: string; movable?: boolean };
 
 export type LinkDef =
   | { id: string; type: 'rope'; a: string; b: string; cutBy?: string }
@@ -65,6 +77,32 @@ export const TEST_BENCH: Level = {
     { id: 'tether', type: 'rope', a: 'hookT', b: 'weight', cutBy: 'button' },
     { id: 'lift', type: 'pulleyRope', pulley: 'pulley', a: 'weight', b: 'star' },
   ],
+};
+
+// The second test bench: every newer part (seesaw, dominoes, balloons, pins, fan) in one room.
+export const PARTS_BENCH: Level = {
+  name: 'Parts bench',
+  parts: [
+    // a crate drops on the button, which switches the fan on; the fan blows the rubber ball along
+    { id: 'button', type: 'button', x: 6, y: 0 },
+    { id: 'crate', type: 'crate', x: 6, y: 6 },
+    { id: 'fan', type: 'fan', x: 10, y: 0, dir: 1, startBy: 'button' },
+    { id: 'rubber', type: 'ball', x: 14, y: 2, kind: 'rubber' },
+    // the rubber ball knocks the dominoes
+    { id: 'row', type: 'dominoes', x: 20, y: 0, n: 6 },
+    // a bowling ball drops on a seesaw and tosses a crate
+    { id: 'saw', type: 'seesaw', x: 40, y: 3, len: 12, pivot: 3 },
+    { id: 'toss', type: 'crate', x: 47, y: 3 },
+    { id: 'bowling', type: 'ball', x: 38, y: 20, kind: 'bowling' },
+    // a balloon floats up to a pin and pops; another lifts a crate on a rope
+    { id: 'b1', type: 'balloon', x: 58, y: 6 },
+    { id: 'pin', type: 'pin', x: 58, y: 36, rot: 12 },
+    { id: 'b2', type: 'balloon', x: 28, y: 14, colour: 1 },
+    { id: 'b3', type: 'balloon', x: 32, y: 14, colour: 2 },
+    { id: 'lifted', type: 'crate', x: 30, y: 8 },
+    { id: 'goal', type: 'goal', x: 26, y: 24, w: 8, h: 12, target: 'lifted' },
+  ],
+  links: [{ id: 'tie', type: 'rope', a: 'lifted', b: 'b2' }, { id: 'tie2', type: 'rope', a: 'lifted', b: 'b3' }],
 };
 
 export function cloneLevel(l: Level): Level {

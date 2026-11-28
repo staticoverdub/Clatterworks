@@ -27,6 +27,11 @@ export const SFX = {
   rotate: 0.45,
   'wheel-loop': 0.35,
   'conveyor-loop': 0.22,
+  pop: 0.7,
+  domino: 0.4,
+  seesaw: 0.55,
+  whoosh: 0.4,
+  'fan-loop': 0.3,
 } as const;
 export type Sfx = keyof typeof SFX;
 
@@ -73,7 +78,7 @@ class Sound {
       this.master.connect(comp).connect(this.ctx.destination);
       this.applyMode();
       this.loading = this.loadSfx();
-      void this.loadManifest().then(() => this.setTrack(this.wantTrack));
+      void this.loadManifest().then(() => this.setTrack(this.wantTrack, this.wantBorrow));
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
   }
@@ -178,12 +183,17 @@ class Sound {
 
   // ---------- music ----------
 
+  private wantBorrow: string | undefined;
+
   /** Switch the background music (crossfade). Keeps playing if it's already this track. */
-  setTrack(key: string | null) {
+  setTrack(key: string | null, borrow?: string) {
     this.wantTrack = key;
+    this.wantBorrow = borrow;
     if (!this.ctx || !this.tracks) return;
-    // Fall back to the first workshop tune for sets that don't have their own yet.
-    const resolved = key && (this.tracks[key] ? key : key.startsWith('set:') && this.tracks['set:workshop'] ? 'set:workshop' : null);
+    // A set without its own tune yet borrows one (or the workshop tune).
+    const resolved = key && (this.tracks[key] ? key
+      : borrow && this.tracks[borrow] ? borrow
+        : key.startsWith('set:') && this.tracks['set:workshop'] ? 'set:workshop' : null);
     if (this.music?.key === resolved) return;
     this.fadeOutMusic();
     if (!resolved) return;
@@ -221,7 +231,7 @@ class Sound {
       src.onended = () => {
         if (this.music?.src !== src) return;
         this.music = null;
-        this.setTrack(this.wantTrack);
+        this.setTrack(this.wantTrack, this.wantBorrow);
       };
       src.start();
       this.music = { key, src, gain };
@@ -253,6 +263,60 @@ class Sound {
       if (keys.length > 2) this.musicCache.delete(keys[0]);
     }
     return this.musicCache.get(key)!;
+  }
+
+  // ---------- narrator ----------
+
+  private voices: Set<string> | null = null;
+  private voiceNow: { src: AudioBufferSourceNode; done: () => void } | null = null;
+
+  /** Is there a recorded lesson for this key? (public/audio/voice/voice.json lists them) */
+  async hasVoice(key: string): Promise<boolean> {
+    if (!this.voices) {
+      try {
+        const res = await fetch(`${BASE}audio/voice/voice.json`);
+        this.voices = new Set(res.ok ? await res.json() : []);
+      } catch {
+        this.voices = new Set();
+      }
+    }
+    return this.voices.has(key);
+  }
+
+  /** Read a lesson aloud (music dips while the narrator talks). Calls onEnd when finished or stopped. */
+  async speak(key: string, onEnd: () => void = () => {}) {
+    this.stopSpeaking();
+    const ctx = this.ctx;
+    if (!ctx || this.mode === 'off' || !(await this.hasVoice(key))) return onEnd();
+    try {
+      const res = await fetch(`${BASE}audio/voice/${key}.mp3`);
+      const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = 1;
+      src.connect(g).connect(this.sfxBus);
+      this.musicBus.gain.setTargetAtTime(this.mode === 'all' ? 0.16 : 0, ctx.currentTime, 0.15);
+      const done = () => {
+        if (this.voiceNow?.src !== src) return;
+        this.voiceNow = null;
+        this.applyMode();
+        onEnd();
+      };
+      src.onended = done;
+      src.start();
+      this.voiceNow = { src, done };
+      this.log.push(`voice:${key}`);
+    } catch {
+      onEnd();
+    }
+  }
+
+  stopSpeaking() {
+    const v = this.voiceNow;
+    if (!v) return;
+    try { v.src.stop(); } catch { /* already stopped */ }
+    v.done();
   }
 
   get ready() {

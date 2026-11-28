@@ -18,7 +18,9 @@
     "test": "node --experimental-strip-types --no-warnings tools/physics-tests.mjs",
     "art": "node --experimental-strip-types --no-warnings tools/gen-art.mjs",
     "check:art": "node tools/art-check.mjs",
-    "perf": "node --experimental-strip-types --no-warnings tools/perf.mjs"
+    "perf": "node --experimental-strip-types --no-warnings tools/perf.mjs",
+    "gen:levels": "node --experimental-strip-types --no-warnings tools/gen-levels.mjs",
+    "lessons": "node --experimental-strip-types --no-warnings tools/voice-script.mjs"
   },
   "dependencies": {
     "box2d3-wasm": "6.0.0",
