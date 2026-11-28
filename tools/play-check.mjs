@@ -115,6 +115,8 @@ await page.waitForSelector('#win:not([hidden])', { timeout: 15000 }).catch(() =>
 const heard3 = await page.evaluate(() => window.__cw.sound.log.slice());
 for (const s of ['bowl', 'squeak', 'crate', 'win', 'music:set:hamster', 'music:finale']) check(heard3.includes(s), `level 3: heard "${s}"`);
 check(await page.isVisible('#win'), 'level 3 solved');
+await page.waitForFunction(() => window.__cw.sound.log.some((s) => s.startsWith('voice:')), null, { timeout: 6000 }).catch(() => {});
+check((await page.evaluate(() => window.__cw.sound.log.some((s) => s.startsWith('voice:lesson-')))), 'narrator reads the lesson');
 check(!(await page.isHidden('#lesson')) && (await page.textContent('#lesson-word')) === 'Trigger', 'win card shows the lesson');
 
 check(errors.length === 0, `no page errors ${errors.join(' | ')}`);
