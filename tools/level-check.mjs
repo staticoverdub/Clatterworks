@@ -48,6 +48,11 @@ for (const level of LEVELS) {
   const watch = trace ? [...new Set(level.parts.filter((p) => ['ball', 'crate', 'weight'].includes(p.type)).map((p) => p.id))] : null;
   const empty = run(level, []);
   if (empty.success) problems.push('solves itself with nothing placed');
+  for (const w of level.wrong ?? []) {
+    const used = new Map();
+    const pl = w.map((p) => { const n = used.get(p.slot) ?? 0; used.set(p.slot, n + 1); return { ...p, n }; });
+    if (run(level, pl).success) problems.push(`a wrong answer works: ${JSON.stringify(w)}`);
+  }
   if (trace) console.log(`  ${level.id} with solution:`);
   const solved = run(level, sol, watch);
   if (!solved.success) problems.push('solution does not solve it');

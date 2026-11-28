@@ -10,6 +10,7 @@ const $ = (id: string) => document.getElementById(id)!;
 export const SET_NAMES: Record<string, string> = {
   workshop: 'The Workshop',
   hamster: 'Hamster House',
+  pulleys: 'Up and Away',
 };
 
 export function svgUrl(art: Art): string {

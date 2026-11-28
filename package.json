@@ -13,6 +13,7 @@
     "check:browsers": "node tools/determinism-browsers.mjs",
     "check:touch": "node tools/touch-check.mjs",
     "check:play": "node tools/play-check.mjs",
+    "shots:levels": "node tools/level-shots.mjs",
     "check:levels": "node --experimental-strip-types --no-warnings tools/level-check.mjs",
     "test": "node --experimental-strip-types --no-warnings tools/physics-tests.mjs",
     "art": "node --experimental-strip-types --no-warnings tools/gen-art.mjs",

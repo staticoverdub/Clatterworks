@@ -90,8 +90,16 @@ await page.waitForSelector('#screen-levels:not([hidden])');
 check((await page.locator('.level-card.done').count()) === 1, 'level 1 marked solved');
 await page.screenshot({ path: `${out}/5-progress.png` });
 
-// Level 3 renders with the hamster and the bowl in the box.
+// The hamster level. Pretend the other Hamster House puzzles are done, so solving this one
+// finishes the set and the finale should play.
+await page.evaluate(() => {
+  const save = JSON.parse(localStorage.getItem('clatterworks.save.v1'));
+  const p = save.players.find((q) => q.id === save.current);
+  for (const id of ['snack-slide', 'hamster-express']) p.solved[id] = { parts: 1, at: 0 };
+  localStorage.setItem('clatterworks.save.v1', JSON.stringify(save));
+});
 await page.goto('http://localhost:5173/#/play/wake-up');
+await page.reload();
 await page.waitForSelector('#screen-play:not([hidden])');
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${out}/6-hamster-level.png` });

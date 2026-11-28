@@ -13,7 +13,7 @@ export type Prim =
   | { k: 'capsule'; x1: number; y1: number; x2: number; y2: number; r: number };
 
 export const BALLS = {
-  rubber: { r: 0.3, density: 0.6, restitution: 0.55, friction: 0.7, rolling: 0.02 },
+  rubber: { r: 0.3, density: 0.6, restitution: 0.75, friction: 0.7, rolling: 0.02 },
   bowling: { r: 0.35, density: 5, restitution: 0.05, friction: 0.4, rolling: 0.01 },
   marble: { r: 0.1, density: 3, restitution: 0.4, friction: 0.3, rolling: 0.01 },
 } as const;

@@ -5,7 +5,8 @@
 //   3. Bakes a short crossfade into the file just before the loop end, so the jump back is
 //      continuous by construction, then writes the track and its loop points to tracks.json.
 // Needs ffmpeg. Usage:
-//   node tools/process-music.mjs <input.mp3> <key> [--gain 0.9]
+//   node tools/process-music.mjs <input.mp3> <key> [--gain 0.9] [--slack 1.3]
+//   (lower --slack, e.g. 1.0, if a loop seam hiccups: shorter loop, closer match)
 //   keys: title, levels, set:workshop, set:hamster, set:pulleys, sandbox, finale
 //   e.g.  node tools/process-music.mjs audio/music/set1-workshop.mp3 set:workshop
 import { execFileSync } from 'node:child_process';
@@ -14,6 +15,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const [input, key] = process.argv.slice(2);
 const gainArg = process.argv.indexOf('--gain');
 const gain = gainArg > 0 ? Number(process.argv[gainArg + 1]) : 1;
+// How much worse than the best match a longer loop may be (1 = always the closest match).
+const slackArg = process.argv.indexOf('--slack');
+const slack = slackArg > 0 ? Number(process.argv[slackArg + 1]) : 1.3;
 const once = key === 'finale'; // plays once, no loop
 if (!input || !key) throw new Error('usage: process-music.mjs <input> <key>');
 
@@ -72,7 +76,7 @@ if (!once) {
   // as much of the song as possible before it repeats.
   let best = Infinity;
   for (let j = endLo; j < endHi; j++) for (let i = startLo; i < j - minLoop; i++) best = Math.min(best, dist(i, j, best));
-  const cap = best * 1.3;
+  const cap = best * slack;
   let bi = 0, bj = 0, bd = Infinity;
   for (let j = endHi - 1; j >= endLo; j--) {
     for (let i = startLo; i < j - minLoop; i++) {
