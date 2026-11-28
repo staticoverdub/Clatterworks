@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Clatterworks · determinism check</title></head>
+<body style="font:16px system-ui;padding:24px">
+<h1>Determinism check</h1><pre id="out">running…</pre>
+<script type="module">
+  import Box2DFactory from 'box2d3-wasm/compat';
+  import { runDeterminismScene } from './src/sim/determinism-scene.ts';
+  const b2 = await Box2DFactory();
+  const r = runDeterminismScene(b2);
+  window.__result = r;
+  document.getElementById('out').textContent = `hash ${r.hash}\n` + r.samples.map(n => n.toFixed(4)).join(' ');
+</script></body></html>

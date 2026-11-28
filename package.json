@@ -1,0 +1,25 @@
+{
+  "name": "clatterworks",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test:e2e": "playwright test",
+    "bench": "node --experimental-strip-types --no-warnings tools/run-level.mjs",
+    "check:determinism": "node --experimental-strip-types --no-warnings tools/determinism-node.mjs",
+    "check:browsers": "node tools/determinism-browsers.mjs",
+    "check:touch": "node tools/touch-check.mjs"
+  },
+  "dependencies": {
+    "box2d3-wasm": "6.0.0",
+    "pixi.js": "8.23.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}

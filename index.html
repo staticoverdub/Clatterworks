@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#F3E3C3">
+  <link rel="icon" href="data:,">
+  <title>Clatterworks · test bench</title>
+</head>
+<body>
+  <header class="bar">
+    <h1>Clatterworks <span>test bench</span></h1>
+    <div class="hint">Drag the outlined parts. Tap one to tilt it. Then press <b>Go</b>.</div>
+    <div class="controls">
+      <button id="speed" class="pill" title="Speed">1×</button>
+      <button id="reset" class="pill" title="Put everything back">↺ Reset</button>
+      <button id="go" class="go">▶ Go</button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="tools" class="tools" hidden>
+      <button id="rotL" class="tool" aria-label="Tilt left">⟲</button>
+      <button id="rotR" class="tool" aria-label="Tilt right">⟳</button>
+      <button id="done" class="tool done" aria-label="Done">✓</button>
+    </div>
+    <div id="banner" class="banner" hidden>⭐ It worked! ⭐</div>
+    <ul id="feed" class="feed" aria-live="polite"></ul>
+    <div id="hash" class="hashline"></div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
