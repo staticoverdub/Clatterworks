@@ -32,7 +32,19 @@ export type PartDef =
   | { id: string; type: 'pin'; x: number; y: number; rot: number; movable?: boolean }
   // Blows air: dir 1 = to the right, -1 = left. Runs from the start, or once button `startBy` is pressed.
   // origin = bottom centre of its base.
-  | { id: string; type: 'fan'; x: number; y: number; dir: 1 | -1; startBy?: string; movable?: boolean };
+  | { id: string; type: 'fan'; x: number; y: number; dir: 1 | -1; startBy?: string; movable?: boolean }
+  // ---- Splash Lab ----
+  // A body of water (no walls of its own). origin = bottom-left corner; w × h cells.
+  | { id: string; type: 'water'; x: number; y: number; w: number; h: number }
+  // A floating wooden raft, len cells long. origin = centre.
+  | { id: string; type: 'raft'; x: number; y: number; len: number; movable?: boolean }
+  // A rubber duck: floats high, the star of many water puzzles. origin = centre of its body.
+  | { id: string; type: 'duck'; x: number; y: number; movable?: boolean }
+  // A tap that pours water straight down. Runs from the start, or once button `startBy` is pressed.
+  // origin = the nozzle's mouth.
+  | { id: string; type: 'spout'; x: number; y: number; startBy?: string; movable?: boolean }
+  // A paddle wheel turned by pouring water; belt it to a conveyor. origin = axle.
+  | { id: string; type: 'waterwheel'; x: number; y: number; movable?: boolean };
 
 export type LinkDef =
   | { id: string; type: 'rope'; a: string; b: string; cutBy?: string }

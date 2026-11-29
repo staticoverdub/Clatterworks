@@ -17,6 +17,8 @@ export interface Candidate extends Omit<LevelDef, 'solution'> {
   maxRandom?: number;
   /** Share of one-cell nudges that must still work (dominoes need exact spacing, so they allow less). */
   minNudge?: number;
+  /** Multi-piece puzzles: random whole layouts to try before the piece-by-piece search. */
+  sample?: number;
 }
 
 export interface Verdict {
@@ -87,6 +89,7 @@ export function judge(b2: any, c: Candidate): Verdict {
   delete (level as any).search;
   delete (level as any).maxRandom;
   delete (level as any).minNudge;
+  delete (level as any).sample;
   const tryRun = (pl: Placement[], s = MAX_SECONDS) => { runs++; return run(b2, level, pl, s); };
 
   // Fixed parts must not overlap each other or leave the room.
@@ -99,6 +102,17 @@ export function judge(b2: any, c: Candidate): Verdict {
 
   // Search: each piece over its space (coarse grid), the others held at their current guess.
   const pieces = c.search.map((s) => ({ slot: s.slot, x: s.hint?.x ?? Math.round((s.space.x[0] + s.space.x[1]) / 2), y: s.hint?.y ?? Math.round((s.space.y[0] + s.space.y[1]) / 2), rot: s.hint?.rot ?? s.space.rots[0] }));
+  // Multi-piece puzzles: sample whole layouts at random until one works, and search from there
+  // (searching one piece at a time from a guess fails when no piece works alone).
+  if (c.sample && pieces.length > 1) {
+    const S = rng(c.id.length * 104729 + c.id.charCodeAt(c.id.length - 1));
+    for (let t = 0; t < c.sample; t++) {
+      const trial = c.search.map((s, i) => ({ slot: pieces[i].slot, x: S.int(s.space.x[0], s.space.x[1]), y: S.int(s.space.y[0], s.space.y[1]), rot: S.pick(s.space.rots) }));
+      const pl = withN(trial);
+      if (!fits(level, pl)) continue;
+      if (tryRun(pl).success) { trial.forEach((p, i) => { pieces[i] = p; }); break; }
+    }
+  }
   let solvedMap: Map<string, boolean> | null = null;
   const rounds = pieces.length === 1 ? 1 : 2;
   for (let round = 0; round < rounds; round++) {

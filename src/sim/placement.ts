@@ -2,7 +2,7 @@
 // Used by edit mode (no dropping a part inside another) and the debug overlay.
 // Not part of the simulation, so ordinary Math.sin/cos is fine here.
 
-import { BALLS, BUTTON, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
+import { BALLS, BUTTON, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape, type Prim } from './geometry.ts';
 import { CELL, type Level, type PartDef } from './level.ts';
 import { rotCos, rotSin } from './rot.ts';
@@ -36,6 +36,11 @@ export function partPrims(d: PartDef): Prim[] {
     case 'balloon': local = balloonShape(); break;
     case 'pin': local = pinShape(); rot = d.rot; break;
     case 'fan': local = fanShape(); break;
+    case 'raft': local = raftShape(d.len * CELL); break;
+    case 'duck': local = duckShape(); break;
+    case 'spout': local = spoutShape(); break;
+    case 'waterwheel': local = [...waterwheelStandShape(), ...waterwheelShape()]; break;
+    case 'water': return [];
     case 'goal': return [];
   }
   const c = rotCos(rot), s = rotSin(rot);

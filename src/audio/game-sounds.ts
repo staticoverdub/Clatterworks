@@ -4,7 +4,7 @@ import type { PartDef } from '../sim/level.ts';
 import type { Sim } from '../sim/sim.ts';
 import { sound, type LoopHandle, type Sfx } from './sound.ts';
 
-const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin']);
+const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout']);
 
 /** The sound a loose thing makes when it hits something. */
 function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
@@ -19,6 +19,10 @@ function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
       return { sfx: 'domino', heavy: 0.2 };
     case 'balloon':
       return { sfx: 'boing', heavy: 0 };
+    case 'duck':
+      return { sfx: 'quack', heavy: 0 };
+    case 'raft':
+      return { sfx: 'crate', heavy: 0.3 };
     default:
       return null;
   }
@@ -31,7 +35,7 @@ export class GameSounds {
   private belts = new Map<string, LoopHandle>();
   private pulleyLen = new Map<string, number>();
   private pulleyQuiet = new Map<string, number>();
-  private fans = new Map<string, LoopHandle>();
+  private fans = new Map<string, LoopHandle>(); // fans and taps
   private beam = new Map<string, { a: number; w: number }>();
 
   /** Impacts → clunks, boings and clicks, louder for faster hits. */
@@ -73,6 +77,7 @@ export class GameSounds {
     } else if (text.startsWith('Button pressed')) sound.play('button');
     else if (text.startsWith('Snip')) sound.play('snip');
     else if (text.startsWith('Goal reached')) sound.play('win');
+    else if (text.startsWith('Splash')) sound.play('splash', 1, { rate: 0.9 + Math.random() * 0.2 });
     else if (text.startsWith('Pop!')) sound.play('pop', 1, { rate: 0.95 + Math.random() * 0.1 });
   }
 
@@ -86,6 +91,13 @@ export class GameSounds {
       } else if (d.type === 'fan' && rt.on) {
         if (!this.fans.has(d.id)) this.fans.set(d.id, sound.loop('fan-loop'));
         this.fans.get(d.id)?.setVolume(Math.min(1, (sim.tick - (rt.onTick ?? 0)) / 30));
+      } else if (d.type === 'spout' && rt.on) {
+        if (!this.fans.has(d.id)) this.fans.set(d.id, sound.loop('pour-loop'));
+        this.fans.get(d.id)?.setVolume(Math.min(1, (sim.tick - (rt.onTick ?? 0)) / 20));
+      } else if (d.type === 'waterwheel') {
+        const w = Math.abs(sim.omega(d.id));
+        if (w > 0.5 && !this.wheels.has(d.id)) this.wheels.set(d.id, sound.loop('wheel-loop'));
+        this.wheels.get(d.id)?.setVolume(Math.min(1, w / 8));
       } else if (d.type === 'seesaw') {
         // The beam swinging round: a whoosh if it's fast, a thunk when it hits its stop.
         const p = sim.poseOf(rt.beam);

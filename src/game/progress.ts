@@ -78,14 +78,15 @@ export function markSolved(levelId: string, parts: number) {
  * a set opens once half of the set before it is solved, and inside a set the first two
  * puzzles are open and the rest open with at most two unsolved puzzles before them.
  */
-export function unlocked(levels: { id: string; set: string }[], i: number): boolean {
+export function unlocked(levels: { id: string; set: string }[], i: number, prereq?: (set: string) => string | undefined): boolean {
   const p = current();
   const solved = (id: string) => !!p?.solved[id];
   const set = levels[i].set;
   const order = [...new Set(levels.map((l) => l.set))];
   const si = order.indexOf(set);
-  if (si > 0) {
-    const prev = levels.filter((l) => l.set === order[si - 1]);
+  const before = prereq ? prereq(set) : si > 0 ? order[si - 1] : undefined;
+  if (before) {
+    const prev = levels.filter((l) => l.set === before);
     if (prev.filter((l) => solved(l.id)).length * 2 < prev.length) return false;
   }
   const mine = levels.filter((l) => l.set === set);

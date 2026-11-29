@@ -88,6 +88,39 @@ export const FAN = {
   spinUp: 30, // ticks to full speed
 };
 
+// ---- Splash Lab ----
+// Water pushes up on whatever is in it with the weight of the water it pushes aside
+// (Archimedes), and drags on anything moving through it. Density in kg per m² (2D).
+export const WATER = { density: 1, drag: 4, drag2: 6, spin: 0.6, right: 30, splashSpeed: 1.2 };
+
+// A raft of lashed logs: light, so it floats with plenty to spare.
+export const RAFT = { hh: 0.12, r: 0.06, density: 0.3, friction: 0.9 };
+
+// A rubber duck. origin = centre of its body. It floats upright (rotation locked).
+export const DUCK = { body: { r: 0.2 }, head: { x: 0.1, y: 0.2, r: 0.12 }, density: 0.3, friction: 0.3, restitution: 0.3 };
+
+// A tap. origin = the mouth of the nozzle; the pipe runs up then off to the left.
+export const SPOUT = {
+  nozzle: { y1: 0.05, y2: 0.3, r: 0.07 },
+  pipe: { x2: -0.4, y: 0.3, r: 0.07 },
+  speed: 3, // m/s of the falling water
+  push: 1.2, // N per m/s of water speed over an object's own speed
+  wheelPush: 2.5, // the same for a paddle wheel's paddles
+  spinUp: 20,
+};
+
+// A paddle wheel on a stand, like the hamster wheel's. origin = axle; base 1 m below.
+export const WATERWHEEL = {
+  hubR: 0.22,
+  r: 0.62, // to the paddle tips
+  paddle: { hw: 0.2, hh: 0.045, r: 0.02 },
+  paddles: 8,
+  density: 0.5,
+  friction: 0.15, // N·m of axle friction
+  legTop: 0.3, legFoot: { x: 0.5, y: -0.94 }, legR: 0.05,
+  base: { y: -0.96, hw: 0.62, hh: 0.04, r: 0.02 }, // bottom at exactly -1 m
+};
+
 // ---------- primitives per part ----------
 
 export function crateShape(): Prim[] {
@@ -215,6 +248,44 @@ export function fanShape(): Prim[] {
     { k: 'rbox', x: 0, ...F.base },
     { k: 'capsule', x1: 0, y1: F.post.y1, x2: 0, y2: F.post.y2, r: F.post.r },
     { k: 'circle', x: 0, y: F.head.y, r: F.head.r },
+  ];
+}
+
+export function raftShape(lenM: number): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, hw: lenM / 2, hh: RAFT.hh, r: RAFT.r }];
+}
+
+export function duckShape(): Prim[] {
+  const D = DUCK;
+  return [{ k: 'circle', x: 0, y: 0, r: D.body.r }, { k: 'circle', x: D.head.x, y: D.head.y, r: D.head.r }];
+}
+
+export function spoutShape(): Prim[] {
+  const S = SPOUT;
+  return [
+    { k: 'capsule', x1: 0, y1: S.nozzle.y1, x2: 0, y2: S.nozzle.y2, r: S.nozzle.r },
+    { k: 'capsule', x1: 0, y1: S.pipe.y, x2: S.pipe.x2, y2: S.pipe.y, r: S.pipe.r },
+  ];
+}
+
+// 45° steps from sqrt (correctly rounded everywhere).
+const H = Math.sqrt(0.5);
+const COS_SIN_45: [number, number][] = [[1, 0], [H, H], [0, 1], [-H, H], [-1, 0], [-H, -H], [0, -1], [H, -H]];
+
+export function waterwheelShape(): Prim[] {
+  const W = WATERWHEEL;
+  const out: Prim[] = [{ k: 'circle', x: 0, y: 0, r: W.hubR }];
+  const mid = W.r - W.paddle.hw;
+  for (const [c, s] of COS_SIN_45) out.push({ k: 'rbox', x: c * mid, y: s * mid, hw: W.paddle.hw, hh: W.paddle.hh, r: W.paddle.r, q: [c, s] });
+  return out;
+}
+
+export function waterwheelStandShape(): Prim[] {
+  const W = WATERWHEEL;
+  return [
+    { k: 'capsule', x1: -0.08, y1: -W.legTop, x2: -W.legFoot.x, y2: W.legFoot.y, r: W.legR },
+    { k: 'capsule', x1: 0.08, y1: -W.legTop, x2: W.legFoot.x, y2: W.legFoot.y, r: W.legR },
+    { k: 'rbox', x: 0, ...W.base },
   ];
 }
 

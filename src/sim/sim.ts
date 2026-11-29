@@ -9,6 +9,7 @@ import { ROT_STEP_RAD, rotCos, rotSin } from './rot.ts';
 import { hashFloats } from './determinism-scene.ts';
 import {
   BALLS, BALLOON, BOWL, BUTTON, CRATE, DOMINO, FAN, PIN, SEESAW, WEIGHT, CONVEYOR, GEAR, HAMSTER, PULLEY,
+  WATER, RAFT, DUCK, SPOUT, WATERWHEEL, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, ropePoint, weightShape,
   type Prim,
@@ -49,11 +50,13 @@ export interface PartRuntime {
   popped?: boolean; // balloon
   popTick?: number;
   lastPose?: BodyPose; // balloon: where it was when it popped
-  on?: boolean; // fan
+  on?: boolean; // fan, spout
   onTick?: number;
+  streamEnd?: number; // spout: where its water lands (world y, metres)
+  wet?: boolean; // loose things: in the water right now
 }
 
-interface Loose { id: string; body: Id; reach: number; width: number }
+interface Loose { id: string; body: Id; reach: number; width: number; area: number; round: boolean; floats: boolean }
 
 export interface RopeView {
   id: string;
@@ -84,7 +87,20 @@ function lowReach(d: PartDef): number {
   if (d.type === 'crate') return CRATE.hw;
   if (d.type === 'weight') return -(WEIGHT.block.y - WEIGHT.block.hh);
   if (d.type === 'balloon') return BALLOON.r;
+  if (d.type === 'duck') return DUCK.body.r;
+  if (d.type === 'raft') return RAFT.hh;
   return 0;
+}
+
+/** Solid area (m²) of a loose thing, for buoyancy, and whether it is roundish. */
+function areaOf(d: PartDef): { area: number; round: boolean } {
+  if (d.type === 'ball') return { area: Math.PI * BALLS[d.kind].r * BALLS[d.kind].r, round: true };
+  if (d.type === 'crate') return { area: 4 * CRATE.hw * CRATE.hw, round: false };
+  if (d.type === 'weight') return { area: 4 * WEIGHT.block.hw * WEIGHT.block.hh, round: false };
+  if (d.type === 'dominoes') return { area: 4 * DOMINO.hw * DOMINO.hh, round: false };
+  if (d.type === 'duck') return { area: Math.PI * (DUCK.body.r * DUCK.body.r + DUCK.head.r * DUCK.head.r), round: true };
+  if (d.type === 'raft') return { area: 2 * d.len * CELL * RAFT.hh, round: false };
+  return { area: 0, round: true };
 }
 
 /** How wide a loose object is to the wind (air pushes on its width). */
@@ -94,6 +110,8 @@ function windWidth(d: PartDef): number {
   if (d.type === 'weight') return 2 * WEIGHT.block.hh;
   if (d.type === 'balloon') return 2 * BALLOON.r;
   if (d.type === 'dominoes') return 2 * DOMINO.hh;
+  if (d.type === 'duck') return 2 * DUCK.body.r;
+  if (d.type === 'raft') return 2 * RAFT.hh;
   return 0;
 }
 
@@ -157,7 +175,7 @@ export class Sim {
       this.groups.set(l.to, g);
     }
     for (const p of [...this.level.parts].sort((a, b) => (a.id < b.id ? -1 : 1))) {
-      if (p.type === 'hamster' && !this.groups.has(p.id)) this.groups.set(p.id, -next++);
+      if ((p.type === 'hamster' || p.type === 'waterwheel') && !this.groups.has(p.id)) this.groups.set(p.id, -next++);
     }
   }
 
@@ -395,7 +413,7 @@ export class Sim {
           const b = this.makeBody('dynamic', x + i * CELL, y, 0, true);
           rt.shapes.push(...this.addPrims(b, dominoShape(), { density: DOMINO.density, friction: DOMINO.friction, restitution: 0 }));
           rt.bodies.push(b);
-          this.loose.push({ id: p.id, body: b, reach: 0, width: windWidth(p) });
+          this.addLoose(p, b);
         }
         rt.body = rt.bodies[0];
         break;
@@ -415,13 +433,41 @@ export class Sim {
         rt.on = !p.startBy;
         rt.onTick = 0;
         break;
+      case 'water':
+        break;
+      case 'raft':
+        rt.body = this.makeBody('dynamic', x, y, 0, true);
+        rt.shapes = this.addPrims(rt.body, raftShape(p.len * CELL), { density: RAFT.density, friction: RAFT.friction });
+        this.addLoose(p, rt.body);
+        break;
+      case 'duck':
+        rt.body = this.makeBody('dynamic', x, y, 0, true, { lockRotation: true });
+        rt.shapes = this.addPrims(rt.body, duckShape(), { density: DUCK.density, friction: DUCK.friction, restitution: DUCK.restitution });
+        this.addLoose(p, rt.body);
+        break;
+      case 'spout':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, spoutShape(), { friction: 0.5 });
+        rt.on = !p.startBy;
+        rt.onTick = 0;
+        rt.streamEnd = y;
+        break;
+      case 'waterwheel': {
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, waterwheelStandShape(), { group });
+        rt.rotor = this.makeBody('dynamic', x, y);
+        this.addPrims(rt.rotor, waterwheelShape(), { density: WATERWHEEL.density, friction: 0.6, group });
+        rt.joint = this.axle(rt.body, rt.rotor, WATERWHEEL.friction);
+        break;
+      }
       case 'goal':
         break;
     }
   }
 
   private addLoose(d: PartDef, body: Id) {
-    this.loose.push({ id: d.id, body, reach: lowReach(d), width: windWidth(d) });
+    const a = areaOf(d);
+    this.loose.push({ id: d.id, body, reach: lowReach(d), width: windWidth(d), area: a.area, round: a.round, floats: d.type !== 'balloon' && d.type !== 'dominoes' });
   }
 
   private buildLink(l: LinkDef) {
@@ -507,6 +553,7 @@ export class Sim {
     if (d.type === 'hamster') return HAMSTER.hubR;
     if (d.type === 'conveyor') return CONVEYOR.r;
     if (d.type === 'gear') return GEAR.pitch;
+    if (d.type === 'waterwheel') return WATERWHEEL.hubR;
     return 0.25;
   }
 
@@ -533,6 +580,8 @@ export class Sim {
       // Pulley tension goes in before each step so the contact solver sees it too.
       this.solvePulleys(h);
       this.blow();
+      this.float();
+      this.pour();
       this.b2.b2World_Step(this.world, h, SUBSTEPS);
       this.collectHits();
     }
@@ -576,6 +625,7 @@ export class Sim {
     const links = [...this.level.links].sort((a, b) => (a.id < b.id ? -1 : 1));
     for (const l of links) {
       if (l.type !== 'belt' && l.type !== 'mesh') continue;
+      if (!this.parts.has(l.from) || !this.parts.has(l.to)) continue; // a wheel still in the parts box
       const surface = this.omega(l.from) * this.driveRadius(l.from);
       const sign = l.type === 'belt' ? 1 : -1;
       b2.b2RevoluteJoint_SetTargetMotorSpeed(this.parts.get(l.to)!.joint, (sign * surface) / this.driveRadius(l.to));
@@ -654,6 +704,90 @@ export class Sim {
     return blocked;
   }
 
+  /**
+   * Water pushes up on anything in it with the weight of the water it pushes aside, so light
+   * things float and heavy things sink. It also drags on things moving through it.
+   */
+  private float() {
+    const b2 = this.b2;
+    for (const w of this.level.parts) {
+      if (w.type !== 'water') continue;
+      const x0 = w.x * CELL, x1 = (w.x + w.w) * CELL, y0 = w.y * CELL, top = (w.y + w.h) * CELL;
+      for (const l of this.loose) {
+        if (!l.floats || this.parts.get(l.id)!.popped) continue;
+        const [px, py] = this.pos(l.body);
+        if (px < x0 || px > x1) continue;
+        // How far the thing reaches up and down from its centre, as it is turned now.
+        let e = l.reach;
+        let tilt = 0; // sin of how far a flat thing leans off level (for righting it)
+        if (!l.round) {
+          const q = b2.b2Body_GetRotation(l.body);
+          const c = Math.abs(q.c), s = Math.abs(q.s);
+          tilt = q.c * q.s >= 0 ? s : -s; // nearest flat side down, either way up
+          if (s > c) tilt = q.c * q.s >= 0 ? -c : c;
+          q.delete();
+          const hw = l.area / (4 * l.reach);
+          e = c * l.reach + s * hw;
+        }
+        if (py + e < y0) continue;
+        const t = Math.max(0, Math.min(1, (top - (py - e)) / (2 * e)));
+        if (t <= 0) continue;
+        const f = l.round ? t * t * (3 - 2 * t) : t; // share of it under water
+        const v = b2.b2Body_GetLinearVelocity(l.body);
+        const k = (WATER.drag + WATER.drag2 * Math.sqrt(v.x * v.x + v.y * v.y)) * l.area * f; // slow things gently, fast things hard
+        const F = new b2.b2Vec2(-k * v.x, WATER.density * 10 * l.area * f - k * v.y);
+        v.delete();
+        b2.b2Body_ApplyForceToCenter(l.body, F, true);
+        F.delete();
+        // A floating flat thing (a raft, a crate) rights itself: the water pushes up harder
+        // under its lower side. Long things are pushed hardest.
+        const om = b2.b2Body_GetAngularVelocity(l.body);
+        const right = l.round ? 0 : -WATER.right * l.area * (l.area / (4 * l.reach)) * f * tilt;
+        if (om || right) b2.b2Body_ApplyTorque(l.body, right - WATER.spin * l.area * f * om, true);
+      }
+    }
+  }
+
+  /** Taps pour water straight down. It pushes whatever it lands on, and turns paddle wheels. */
+  private pour() {
+    const b2 = this.b2;
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'spout' || !rt.on) continue;
+      const ramp = Math.min(1, (this.tick - rt.onTick! + 1) / SPOUT.spinUp);
+      const x = d.x * CELL, y = d.y * CELL - 0.01;
+      const o = new b2.b2Vec2(x, y);
+      const t = new b2.b2Vec2(0, -(y + 1));
+      const f = b2.b2DefaultQueryFilter();
+      const r = b2.b2World_CastRayClosest(this.world, o, t, f);
+      rt.streamEnd = 0;
+      if (r.hit) {
+        rt.streamEnd = r.point.y;
+        const body = b2.b2Shape_GetBody(r.shapeId);
+        const owner = this.ownerOf(body);
+        const target = this.parts.get(owner);
+        const vw = SPOUT.speed * ramp;
+        if (target?.def.type === 'waterwheel' && target.rotor && body.index1 === target.rotor.index1) {
+          const [ax] = this.pos(target.rotor);
+          const lever = r.point.x - ax;
+          const om = b2.b2Body_GetAngularVelocity(target.rotor);
+          const F = SPOUT.wheelPush * Math.max(0, vw + om * lever);
+          b2.b2Body_ApplyTorque(target.rotor, -F * lever, true);
+        } else if (this.loose.some((l) => l.body.index1 === body.index1)) {
+          const v = b2.b2Body_GetLinearVelocity(body);
+          const F = new b2.b2Vec2(0, -SPOUT.push * Math.max(0, vw + v.y));
+          v.delete();
+          b2.b2Body_ApplyForceToCenter(body, F, true);
+          F.delete();
+        }
+      }
+      r.delete?.();
+      f.delete?.();
+      o.delete();
+      t.delete();
+    }
+  }
+
   /** Two bodies hanging either side of a pulley: lenA + lenB ≤ total. The rope only pulls. */
   private solvePulleys(h: number) {
     for (const p of this.pulleys) {
@@ -714,6 +848,7 @@ export class Sim {
 
   private postStep() {
     const b2 = this.b2;
+    this.splashes();
     for (const rt of this.parts.values()) {
       const d = rt.def;
       if (d.type === 'bowl') {
@@ -748,6 +883,12 @@ export class Sim {
           rt.onTick = this.tick;
           this.log('Fan switched on');
         }
+      } else if (d.type === 'spout' && !rt.on && d.startBy) {
+        if (this.parts.get(d.startBy)?.pressed) {
+          rt.on = true;
+          rt.onTick = this.tick;
+          this.log('Tap turned on');
+        }
       } else if (d.type === 'balloon' && !rt.popped) {
         this.checkPop(rt);
       } else if (d.type === 'goal' && !this.success) {
@@ -764,6 +905,24 @@ export class Sim {
           this.log('Goal reached!');
         }
       }
+    }
+  }
+
+  /** Something hit the water: note it (for the splash sound and ripples). */
+  private splashes() {
+    const pools = this.level.parts.filter((p) => p.type === 'water');
+    if (!pools.length) return;
+    for (const l of this.loose) {
+      const rt = this.parts.get(l.id)!;
+      if (!l.floats || rt.popped) continue;
+      const [px, py] = this.pos(l.body);
+      const wet = pools.some((w) => w.type === 'water' && px >= w.x * CELL && px <= (w.x + w.w) * CELL && py - l.reach <= (w.y + w.h) * CELL && py + l.reach >= w.y * CELL);
+      if (wet && !rt.wet) {
+        const v = this.b2.b2Body_GetLinearVelocity(l.body);
+        if (v.x * v.x + v.y * v.y > WATER.splashSpeed * WATER.splashSpeed) this.log('Splash!');
+        v.delete();
+      }
+      rt.wet = wet;
     }
   }
 

@@ -13,6 +13,7 @@ import {
   BALLS, BALLOON, BOWL, BUTTON, CONVEYOR, CRATE, DOMINO, FAN, GEAR, HAMSTER, HOOK, PIN, PLANK, PULLEY, SEESAW, WEIGHT,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape,
+  DUCK, RAFT, SPOUT, WATERWHEEL, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
   type BallKind, type Prim,
 } from '../sim/geometry.ts';
 
@@ -646,6 +647,95 @@ export function fanBladesArt(): Art {
   return doc(box, `${blades}<circle r="6" fill="${PAL.mustard}" stroke="${PAL.ink}" stroke-width="2"/><circle r="2" fill="${PAL.ink}"/>`);
 }
 
+// ---------- Splash Lab: raft, duck, tap, paddle wheel ----------
+
+/** Logs lashed together with rope. origin = centre. */
+export function raftArt(lenM: number): Art {
+  const prims = raftShape(lenM);
+  const box = bounds(prims);
+  const hw = m(lenM / 2) - 4, hh = m(RAFT.hh) - 4;
+  let lash = '';
+  const n = Math.max(2, Math.round(lenM / 0.6));
+  for (let i = 0; i < n; i++) {
+    const x = -hw + ((i + 0.5) * 2 * hw) / n;
+    lash += `<rect x="${x - 4}" y="${-hh}" width="8" height="${2 * hh}" fill="${PAL.mustardLt}"/><path d="M ${x - 4} ${-hh} l 8 ${hh * 0.7} M ${x - 4} ${-hh * 0.2} l 8 ${hh * 0.7} M ${x - 4} ${hh * 0.6} l 8 ${hh * 0.5}" stroke="${PAL.mustardDk}" stroke-width="1.4"/>`;
+  }
+  return doc(box, `
+    ${base(prims, PAL.wood)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${hh * 0.55}" fill="${PAL.woodLt}"/>
+      <rect x="${-hw}" y="${hh * 0.35}" width="${2 * hw}" height="${hh}" fill="${PAL.woodDk}"/>
+      <path d="M ${-hw} 0 H ${hw}" stroke="${PAL.ink}" stroke-width="2"/>
+      <path d="M ${-hw + 14} ${-hh * 0.5} q 18 -3 36 0 M ${hw - 60} ${hh * 0.55} q 16 2 30 0" fill="none" stroke="${PAL.woodDk}" stroke-width="1.4" stroke-linecap="round"/>
+      ${lash}
+      <ellipse cx="${-hw + 3}" cy="${-hh * 0.45}" rx="4" ry="${hh * 0.45}" fill="${PAL.woodLt}" stroke="${PAL.woodDk}" stroke-width="1.2"/>
+      <ellipse cx="${-hw + 3}" cy="${hh * 0.5}" rx="4" ry="${hh * 0.45}" fill="${PAL.woodLt}" stroke="${PAL.woodDk}" stroke-width="1.2"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/** A yellow rubber duck facing right. origin = centre of its body. */
+export function duckArt(): Art {
+  const prims = duckShape();
+  const box = bounds(prims);
+  const D = DUCK;
+  const R = m(D.body.r) - 4, hx = m(D.head.x), hy = -m(D.head.y), hr = m(D.head.r) - 4;
+  return doc(box, `
+    ${base(prims, PAL.mustard)}
+    <g clip-path="url(#c)">
+      <circle cx="${R * 0.25}" cy="${R * 0.35}" r="${R}" fill="${PAL.mustardDk}" opacity="0.5"/>
+      <circle cx="${hx}" cy="${hy}" r="${hr}" fill="${PAL.mustard}"/>
+      <path d="M ${-R * 0.55} ${-R * 0.05} q ${R * 0.45} ${R * 0.55} ${R * 0.95} ${R * 0.05} q ${-R * 0.35} ${-R * 0.25} ${-R * 0.95} ${-R * 0.05} Z" fill="${PAL.mustardDk}" stroke="${PAL.ink}" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="${-R * 0.35}" cy="${-R * 0.55}" rx="${R * 0.28}" ry="${R * 0.12}" fill="${PAL.mustardLt}" transform="rotate(-20 ${-R * 0.35} ${-R * 0.55})"/>
+      <ellipse cx="${hx - hr * 0.35}" cy="${hy - hr * 0.5}" rx="${hr * 0.35}" ry="${hr * 0.18}" fill="#fff" opacity="0.8"/>
+    </g>
+    <path d="M ${hx + hr * 0.35} ${hy + hr * 0.05} q ${hr * 0.5} ${-hr * 0.1} ${hr * 0.62} ${hr * 0.2} q ${-hr * 0.2} ${hr * 0.35} ${-hr * 0.62} ${hr * 0.25} Z" fill="${PAL.tomato}" stroke="${PAL.ink}" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="${hx + hr * 0.12}" cy="${hy - hr * 0.22}" r="2.6" fill="${PAL.ink}"/>
+    <circle cx="${hx + hr * 0.2}" cy="${hy - hr * 0.32}" r="0.9" fill="#fff"/>`, 'c', clipOf(prims));
+}
+
+/** A garden tap: a pipe from the left that turns down into a nozzle. origin = the nozzle's mouth. */
+export function spoutArt(): Art {
+  const prims = spoutShape();
+  const box = bounds(prims);
+  const S = SPOUT;
+  const py = -m(S.pipe.y);
+  return doc(box, `
+    ${base(prims, PAL.steel, 3)}
+    <path d="M ${m(S.pipe.x2)} ${py - 3} H -2 M -3 ${py - 2} V ${-m(S.nozzle.y1) - 2}" stroke="${PAL.steelLt}" stroke-width="2" stroke-linecap="round"/>
+    <rect x="${m(S.pipe.x2) * 0.55 - 5}" y="${py - m(S.pipe.r) + 3}" width="10" height="${2 * m(S.pipe.r) - 6}" rx="2" fill="${PAL.tomato}"/>
+    <rect x="${m(S.pipe.x2) * 0.55 - 5}" y="${py - m(S.pipe.r) + 3}" width="10" height="2" fill="${PAL.tomatoLt}"/>
+    <rect x="${-m(S.nozzle.r) + 3}" y="${-m(S.nozzle.y1) - 6}" width="${2 * m(S.nozzle.r) - 6}" height="3" fill="${PAL.steelDk}"/>`);
+}
+
+export function waterwheelStandArt(): Art {
+  const prims = waterwheelStandShape();
+  const box = bounds([...prims, ...waterwheelShape()]);
+  const W = WATERWHEEL;
+  const by = -m(W.base.y), bhw = m(W.base.hw) - 3, bhh = m(W.base.hh) - 3;
+  return doc(box, `
+    ${base(prims, PAL.navyLt, 3.5)}
+    <g clip-path="url(#c)">
+      <rect x="${-bhw}" y="${by - bhh}" width="${2 * bhw}" height="${2 * bhh}" fill="${PAL.navy}"/>
+      <circle cx="${-m(W.legFoot.x)}" cy="${by}" r="1.8" fill="${PAL.ink}"/><circle cx="${m(W.legFoot.x)}" cy="${by}" r="1.8" fill="${PAL.ink}"/>
+    </g>`, 'c', clipOf(prims, 3.5));
+}
+
+/** Wooden hub with eight paddles. origin = axle. */
+export function waterwheelArt(): Art {
+  const prims = waterwheelShape();
+  const box = bounds(prims);
+  const hub = m(WATERWHEEL.hubR) - 4;
+  const paddles = prims.slice(1).map(px).map((p) => p.k === 'rbox'
+    ? `<rect x="${p.x - p.hw + 3}" y="${p.y - 1}" width="${2 * p.hw - 6}" height="2" fill="${PAL.woodLt}" transform="rotate(${p.deg.toFixed(3)} ${p.x} ${p.y})"/>` : '').join('');
+  return doc(box, `
+    ${base(prims, PAL.wood, 3.2)}
+    ${paddles}
+    <circle r="${hub - 4}" fill="${PAL.woodDk}"/>
+    <circle r="${hub - 9}" fill="${PAL.wood}"/>
+    <circle r="7" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2.5"/>
+    <circle r="2" fill="${PAL.ink}"/>`);
+}
+
 // ---------- composite icons (parts box) ----------
 
 /** Several drawings in one picture (for the parts box). Each gets its own clip ids. */
@@ -753,5 +843,10 @@ export function catalogue(): CatalogueEntry[] {
     { id: 'fan-body', name: 'Fan', note: 'Blows light things away; heavy things hardly move.', art: fanBodyArt(), shape: fanShape() },
     { id: 'fan-blades', name: 'Fan blades', note: 'Spin when the fan is on.', art: fanBladesArt(), shape: null, within: [{ k: 'circle', x: 0, y: 0, r: FAN.head.r }] },
     { id: 'fan-icon', name: 'Fan (parts box)', note: '', art: fanIconArt(), shape: null },
+    { id: 'raft', name: 'Raft (2 m)', note: 'Floats, and carries things across the water.', art: raftArt(2), shape: raftShape(2) },
+    { id: 'duck', name: 'Rubber duck', note: 'Floats high. Get it to the star!', art: duckArt(), shape: duckShape() },
+    { id: 'spout', name: 'Tap', note: 'Pours water straight down.', art: spoutArt(), shape: spoutShape() },
+    { id: 'waterwheel-stand', name: 'Paddle wheel stand', note: '', art: waterwheelStandArt(), shape: waterwheelStandShape() },
+    { id: 'waterwheel', name: 'Paddle wheel', note: 'Pouring water turns it; belt it to a conveyor.', art: waterwheelArt(), shape: waterwheelShape() },
   ];
 }

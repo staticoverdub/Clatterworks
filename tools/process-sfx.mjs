@@ -30,9 +30,12 @@ const CUTS = {
   domino: [0, 0.12],
   seesaw: [0.05, 0.6],
   whoosh: [0, 0.38],
+  splash: [0, 0.55],
+  quack: [0, 0.17],
   'wheel-loop': null, // loops: keep whole (generated as seamless loops)
   'conveyor-loop': null,
   'fan-loop': null,
+  'pour-loop': null,
 };
 
 const RAW = 'audio/sfx-raw', OUT = 'public/audio/sfx';

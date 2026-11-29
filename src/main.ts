@@ -9,7 +9,7 @@ import { DT, Sim } from './sim/sim.ts';
 import { normRot } from './sim/rot.ts';
 import { PPM, STAGE_H, STAGE_W, View, artForPart, loadLevelArt, partBoundsPx, sy } from './render/view.ts';
 import { overlapping } from './sim/placement.ts';
-import { BENCH_LEVEL, LEVELS, SETS, assemble, lessonKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
+import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, lessonKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
 import * as progress from './game/progress.ts';
 import { SET_NAMES, buildTitleHamster, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
 import { plankArt } from './art/parts.ts';
@@ -270,7 +270,7 @@ function showWin() {
   const i = LEVELS.findIndex((l) => l.id === def.id);
   const n = placedMeta.size;
   // Next only if it's open (a new set opens once half of this one is solved).
-  const next = LEVELS[i + 1] && progress.unlocked(LEVELS, i + 1) ? LEVELS[i + 1] : undefined;
+  const next = LEVELS[i + 1] && progress.unlocked(LEVELS, i + 1, prereqOf) ? LEVELS[i + 1] : undefined;
   $('win-note').textContent = finishedSet
     ? `You finished every puzzle in ${SET_NAMES[def.set] ?? 'this set'}! 🎉`
     : next
@@ -646,6 +646,8 @@ const EMOJI: Record<string, string> = {
   'Goal reached!': '⭐',
   'Pop! A balloon burst': '🎈',
   'Fan switched on': '🌀',
+  'Splash!': '💦',
+  'Tap turned on': '🚰',
 };
 
 app.ticker.add((t) => {

@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 if (!isMainThread) {
   const Box2DFactory = (await import('box2d3-wasm/compat')).default;
   const { judge } = await import('./gen/judge.ts');
-  const { FAMILIES } = await import('./gen/families.ts');
+  const { FAMILIES } = await import('./gen/all.ts');
   const b2 = await Box2DFactory();
   parentPort.on('message', ({ fam, seed }) => {
     const F = FAMILIES.find((f) => f.id === fam);
@@ -24,7 +24,7 @@ if (!isMainThread) {
   });
   parentPort.postMessage({ ready: true });
 } else {
-  const { FAMILIES } = await import('./gen/families.ts');
+  const { FAMILIES } = await import('./gen/all.ts');
   const args = process.argv.slice(2);
   const ti = args.indexOf('--tries');
   const triesMul = ti >= 0 ? +args[ti + 1] : 3;

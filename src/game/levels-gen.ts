@@ -7587,5 +7587,2404 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     "text": "The falling ball's energy went into the dominoes, the snack, the hamster and the belt. Energy is never lost, it just moves along."
    }
   }
+ ],
+ "bank-shot": [
+  {
+   "id": "bank-shot-1",
+   "set": "advanced",
+   "title": "Bank Shot",
+   "goal": "Two walls! Use both planks to bounce the rubber ball over one wall, then the other.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 31,
+     "kind": "rubber"
+    },
+    {
+     "id": "wall1",
+     "type": "plank",
+     "x": 17,
+     "y": 3.5,
+     "len": 7,
+     "rot": 6
+    },
+    {
+     "id": "wall2",
+     "type": "plank",
+     "x": 34,
+     "y": 4,
+     "len": 8,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 36,
+     "y": 0,
+     "w": 28,
+     "h": 10,
+     "target": "ball"
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 25.5,
+     "y": 19,
+     "len": 13,
+     "rot": 0
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 8
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 3,
+     "rot": 23
+    },
+    {
+     "slot": 0,
+     "x": 24,
+     "y": 9,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Angles",
+    "text": "Two bounces! Each plank turned the ball a new way. Pool players call this a bank shot: they plan the angles before they hit."
+   }
+  },
+  {
+   "id": "bank-shot-2",
+   "set": "advanced",
+   "title": "Double Boing",
+   "goal": "Two walls! Use both planks to bounce the rubber ball over one wall, then the other.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 58,
+     "y": 32,
+     "kind": "rubber"
+    },
+    {
+     "id": "wall1",
+     "type": "plank",
+     "x": 46,
+     "y": 3.5,
+     "len": 7,
+     "rot": 18
+    },
+    {
+     "id": "wall2",
+     "type": "plank",
+     "x": 30,
+     "y": 4.5,
+     "len": 9,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 28,
+     "h": 10,
+     "target": "ball"
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 38,
+     "y": 21,
+     "len": 12,
+     "rot": 0
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 8
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 57,
+     "y": 8,
+     "rot": 2
+    },
+    {
+     "slot": 0,
+     "x": 36,
+     "y": 7,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "A bouncing ball never goes quite as high as where it started. A little of its energy turns into sound and heat each bounce."
+   }
+  },
+  {
+   "id": "bank-shot-3",
+   "set": "advanced",
+   "title": "Two Walls",
+   "goal": "Two walls! Use both planks to bounce the rubber ball over one wall, then the other.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 59,
+     "y": 34,
+     "kind": "rubber"
+    },
+    {
+     "id": "wall1",
+     "type": "plank",
+     "x": 49,
+     "y": 3,
+     "len": 6,
+     "rot": 18
+    },
+    {
+     "id": "wall2",
+     "type": "plank",
+     "x": 33,
+     "y": 4.5,
+     "len": 9,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 31,
+     "h": 10,
+     "target": "ball"
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 41,
+     "y": 20,
+     "len": 12,
+     "rot": 0
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 6
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 58,
+     "y": 10,
+     "rot": 2
+    },
+    {
+     "slot": 0,
+     "x": 36,
+     "y": 10,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Angles",
+    "text": "Two bounces! Each plank turned the ball a new way. Pool players call this a bank shot: they plan the angles before they hit."
+   }
+  },
+  {
+   "id": "bank-shot-4",
+   "set": "advanced",
+   "title": "Trick Shot",
+   "goal": "Two walls! Use both planks to bounce the rubber ball over one wall, then the other.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 60,
+     "y": 30,
+     "kind": "rubber"
+    },
+    {
+     "id": "wall1",
+     "type": "plank",
+     "x": 49,
+     "y": 3.5,
+     "len": 7,
+     "rot": 18
+    },
+    {
+     "id": "wall2",
+     "type": "plank",
+     "x": 28,
+     "y": 4,
+     "len": 8,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 26,
+     "h": 10,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 6
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 59,
+     "y": 13,
+     "rot": 1
+    },
+    {
+     "slot": 0,
+     "x": 42,
+     "y": 5,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "A bouncing ball never goes quite as high as where it started. A little of its energy turns into sound and heat each bounce."
+   }
+  },
+  {
+   "id": "bank-shot-5",
+   "set": "advanced",
+   "title": "Ricochet",
+   "goal": "Two walls! Use both planks to bounce the rubber ball over one wall, then the other.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 34,
+     "kind": "rubber"
+    },
+    {
+     "id": "wall1",
+     "type": "plank",
+     "x": 17,
+     "y": 3,
+     "len": 6,
+     "rot": 6
+    },
+    {
+     "id": "wall2",
+     "type": "plank",
+     "x": 35,
+     "y": 3.5,
+     "len": 7,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 0,
+     "w": 27,
+     "h": 10,
+     "target": "ball"
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 26,
+     "y": 17,
+     "len": 14,
+     "rot": 0
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 8
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 22,
+     "rot": 21
+    },
+    {
+     "slot": 0,
+     "x": 20,
+     "y": 7,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Angles",
+    "text": "Two bounces! Each plank turned the ball a new way. Pool players call this a bank shot: they plan the angles before they hit."
+   }
+  }
+ ],
+ "snip-toss": [
+  {
+   "id": "snip-toss-1",
+   "set": "advanced",
+   "title": "Drop and Toss",
+   "goal": "Press the button to drop the heavy ball on the seesaw, and toss the star crate up onto the shelf!",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 30,
+     "y": 3,
+     "len": 10,
+     "pivot": 3
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 35,
+     "y": 4,
+     "star": true
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 9,
+     "y": 16,
+     "len": 18,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 17,
+     "y": 18.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 17,
+     "w": 16,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 28,
+     "y": 34
+    },
+    {
+     "id": "heavy",
+     "type": "ball",
+     "x": 28,
+     "y": 20,
+     "kind": "bowling"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 46,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 55,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 59,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "heavy",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 42,
+     "y": 6,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Ball, button, scissors, bowling ball, seesaw, crate! Each part passed its push to the next. That's a chain reaction."
+   }
+  },
+  {
+   "id": "snip-toss-2",
+   "set": "advanced",
+   "title": "Snip, Thud, Whee!",
+   "goal": "Press the button to drop the heavy ball on the seesaw, and toss the star crate up onto the shelf!",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 30,
+     "y": 3,
+     "len": 11,
+     "pivot": 3
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 36,
+     "y": 4,
+     "star": true
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 9,
+     "y": 12,
+     "len": 18,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 17,
+     "y": 14.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 13,
+     "w": 16,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 28,
+     "y": 34
+    },
+    {
+     "id": "heavy",
+     "type": "ball",
+     "x": 28,
+     "y": 19,
+     "kind": "bowling"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 44,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 54,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 58,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "heavy",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 40,
+     "y": 11,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Lever",
+    "text": "A seesaw is a lever. Push the short side down a little, and the long side swings up a lot, and fast!"
+   }
+  },
+  {
+   "id": "snip-toss-3",
+   "set": "advanced",
+   "title": "Domino Effect",
+   "goal": "Press the button to drop the heavy ball on the seesaw, and toss the star crate up onto the shelf!",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 28,
+     "y": 3,
+     "len": 11,
+     "pivot": 3
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 34,
+     "y": 4,
+     "star": true
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 8.5,
+     "y": 18,
+     "len": 17,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 16,
+     "y": 20.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 19,
+     "w": 15,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 26,
+     "y": 34
+    },
+    {
+     "id": "heavy",
+     "type": "ball",
+     "x": 26,
+     "y": 20,
+     "kind": "bowling"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 46,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 55,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 59,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "heavy",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 42,
+     "y": 7,
+     "rot": 22
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Ball, button, scissors, bowling ball, seesaw, crate! Each part passed its push to the next. That's a chain reaction."
+   }
+  },
+  {
+   "id": "snip-toss-4",
+   "set": "advanced",
+   "title": "Long Story",
+   "goal": "Press the button to drop the heavy ball on the seesaw, and toss the star crate up onto the shelf!",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 31,
+     "y": 3,
+     "len": 10,
+     "pivot": 3
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 36,
+     "y": 4,
+     "star": true
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 8,
+     "y": 12,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 15,
+     "y": 14.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 13,
+     "w": 14,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 29,
+     "y": 34
+    },
+    {
+     "id": "heavy",
+     "type": "ball",
+     "x": 29,
+     "y": 17,
+     "kind": "bowling"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 41,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 52,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 56,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "heavy",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 37,
+     "y": 20,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Lever",
+    "text": "A seesaw is a lever. Push the short side down a little, and the long side swings up a lot, and fast!"
+   }
+  },
+  {
+   "id": "snip-toss-5",
+   "set": "advanced",
+   "title": "The Relay",
+   "goal": "Press the button to drop the heavy ball on the seesaw, and toss the star crate up onto the shelf!",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 28,
+     "y": 3,
+     "len": 11,
+     "pivot": 3
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 34,
+     "y": 4,
+     "star": true
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 8,
+     "y": 17,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 15,
+     "y": 19.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 18,
+     "w": 14,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 26,
+     "y": 34
+    },
+    {
+     "id": "heavy",
+     "type": "ball",
+     "x": 26,
+     "y": 21,
+     "kind": "bowling"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 48,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 53,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 57,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "heavy",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 43,
+     "y": 5,
+     "rot": 22
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Ball, button, scissors, bowling ball, seesaw, crate! Each part passed its push to the next. That's a chain reaction."
+   }
+  }
+ ],
+ "predict": [
+  {
+   "id": "predict-1",
+   "set": "advanced",
+   "title": "Guess Where",
+   "goal": "Send the ball over the wall, and put the snack bowl right where it lands to wake the hamster.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 15,
+     "y": 3,
+     "len": 6,
+     "rot": 6
+    },
+    {
+     "id": "hamster",
+     "type": "hamster",
+     "x": 36,
+     "y": 4,
+     "wakeBy": "bowl"
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 42,
+     "y": 11,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 46,
+     "y": 13,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 58,
+     "y": 0,
+     "w": 6,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "hamster",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "bowl"
+     },
+     "count": 1,
+     "ids": [
+      "bowl"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 17,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 22,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Prediction",
+    "text": "You had to guess where the ball would land before you put the bowl down. Scientists call a careful guess a prediction."
+   }
+  },
+  {
+   "id": "predict-2",
+   "set": "advanced",
+   "title": "Landing Zone",
+   "goal": "Send the ball over the wall, and put the snack bowl right where it lands to wake the hamster.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 18,
+     "y": 3,
+     "len": 6,
+     "rot": 6
+    },
+    {
+     "id": "hamster",
+     "type": "hamster",
+     "x": 36,
+     "y": 4,
+     "wakeBy": "bowl"
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 42,
+     "y": 11,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 46,
+     "y": 13,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 58,
+     "y": 0,
+     "w": 6,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "hamster",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "bowl"
+     },
+     "count": 1,
+     "ids": [
+      "bowl"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 23,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 24,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Trigger",
+    "text": "The ball landing in the bowl woke the hamster, and the hamster ran the whole machine. A tiny trigger can start something big!"
+   }
+  }
+ ],
+ "domino-relay": [
+  {
+   "id": "domino-relay-1",
+   "set": "advanced",
+   "title": "Broken Chain",
+   "goal": "Two jobs: fill the gap in the dominoes, then start the chain with the ball!",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 35.25,
+     "y": 8,
+     "len": 19.5,
+     "rot": 0
+    },
+    {
+     "id": "row1",
+     "type": "dominoes",
+     "x": 36,
+     "y": 9,
+     "n": 4
+    },
+    {
+     "id": "row2",
+     "type": "dominoes",
+     "x": 28,
+     "y": 9,
+     "n": 4
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 26,
+     "y": 10,
+     "kind": "rubber"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 52,
+     "y": 30,
+     "kind": "marble"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 17,
+     "y": 0,
+     "w": 10,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "dominoes",
+      "n": 4
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 50,
+     "y": 13,
+     "rot": 3
+    },
+    {
+     "slot": 1,
+     "x": 32,
+     "y": 9,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "A chain reaction only works if every link is there. Your dominoes filled the gaps, so the push could keep going."
+   }
+  },
+  {
+   "id": "domino-relay-2",
+   "set": "advanced",
+   "title": "Start and Fix",
+   "goal": "Two jobs: fill the gap in the dominoes, then start the chain with the ball!",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 37.25,
+     "y": 12,
+     "len": 19.5,
+     "rot": 0
+    },
+    {
+     "id": "row1",
+     "type": "dominoes",
+     "x": 38,
+     "y": 13,
+     "n": 4
+    },
+    {
+     "id": "row2",
+     "type": "dominoes",
+     "x": 30,
+     "y": 13,
+     "n": 4
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 28,
+     "y": 14,
+     "kind": "rubber"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 60,
+     "y": 30,
+     "kind": "marble"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 19,
+     "y": 0,
+     "w": 10,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "dominoes",
+      "n": 4
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 56,
+     "y": 21,
+     "rot": 2
+    },
+    {
+     "slot": 1,
+     "x": 34,
+     "y": 13,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Machines",
+    "text": "Every part of a machine has to work, or the whole thing stops. You fixed the start and the middle!"
+   }
+  }
+ ],
+ "zigzag": [
+  {
+   "id": "zigzag-1",
+   "set": "advanced",
+   "title": "Zig Zag Sky",
+   "goal": "The balloon is stuck under the roof, and the ceiling is full of pins! Use two planks to steer it to the star.",
+   "parts": [
+    {
+     "id": "star",
+     "type": "balloon",
+     "x": 39,
+     "y": 4,
+     "colour": 2
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 39,
+     "y": 15,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "pin0",
+     "type": "pin",
+     "x": 1,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin1",
+     "type": "pin",
+     "x": 4,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin2",
+     "type": "pin",
+     "x": 7,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin3",
+     "type": "pin",
+     "x": 10,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin4",
+     "type": "pin",
+     "x": 13,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin5",
+     "type": "pin",
+     "x": 16,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin6",
+     "type": "pin",
+     "x": 19,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin7",
+     "type": "pin",
+     "x": 22,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin8",
+     "type": "pin",
+     "x": 25,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin9",
+     "type": "pin",
+     "x": 28,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin10",
+     "type": "pin",
+     "x": 31,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin11",
+     "type": "pin",
+     "x": 34,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin12",
+     "type": "pin",
+     "x": 37,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin13",
+     "type": "pin",
+     "x": 40,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin14",
+     "type": "pin",
+     "x": 43,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin15",
+     "type": "pin",
+     "x": 46,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin16",
+     "type": "pin",
+     "x": 49,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin17",
+     "type": "pin",
+     "x": 52,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 55,
+     "y": 26,
+     "w": 9,
+     "h": 10,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 41,
+     "y": 9,
+     "rot": 2
+    },
+    {
+     "slot": 0,
+     "x": 50,
+     "y": 20,
+     "rot": 2
+    }
+   ],
+   "lesson": {
+    "word": "Buoyancy",
+    "text": "The balloon always wants to go up. Your planks didn't fight that push, they just pointed it the right way."
+   }
+  }
+ ],
+ "switch-gust": [
+  {
+   "id": "switch-gust-1",
+   "set": "advanced",
+   "title": "Remote Breeze",
+   "goal": "The button switches the fan on. Roll the ball onto the button, and put the fan where it will blow the balloon free!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 7,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 20,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 24,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "star",
+     "type": "balloon",
+     "x": 46,
+     "y": 5,
+     "colour": 2
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 46,
+     "y": 13,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "pin0",
+     "type": "pin",
+     "x": 1,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin1",
+     "type": "pin",
+     "x": 4,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin2",
+     "type": "pin",
+     "x": 7,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin3",
+     "type": "pin",
+     "x": 10,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin4",
+     "type": "pin",
+     "x": 13,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin5",
+     "type": "pin",
+     "x": 16,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin6",
+     "type": "pin",
+     "x": 19,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin7",
+     "type": "pin",
+     "x": 22,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin8",
+     "type": "pin",
+     "x": 25,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin9",
+     "type": "pin",
+     "x": 28,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin10",
+     "type": "pin",
+     "x": 31,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin11",
+     "type": "pin",
+     "x": 34,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin12",
+     "type": "pin",
+     "x": 37,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 53,
+     "y": 26,
+     "w": 11,
+     "h": 10,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1,
+      "startBy": "button"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 40,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Switch",
+    "text": "The button was a switch: when the ball pressed it, the fan turned on. Switches let one thing start another, far away."
+   }
+  },
+  {
+   "id": "switch-gust-2",
+   "set": "advanced",
+   "title": "Switch and Float",
+   "goal": "The button switches the fan on. Roll the ball onto the button, and put the fan where it will blow the balloon free!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 29,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 20,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 24,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "star",
+     "type": "balloon",
+     "x": 44,
+     "y": 5,
+     "colour": 0
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 44,
+     "y": 13,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "pin0",
+     "type": "pin",
+     "x": 1,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin1",
+     "type": "pin",
+     "x": 4,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin2",
+     "type": "pin",
+     "x": 7,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin3",
+     "type": "pin",
+     "x": 10,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin4",
+     "type": "pin",
+     "x": 13,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin5",
+     "type": "pin",
+     "x": 16,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin6",
+     "type": "pin",
+     "x": 19,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin7",
+     "type": "pin",
+     "x": 22,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin8",
+     "type": "pin",
+     "x": 25,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin9",
+     "type": "pin",
+     "x": 28,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin10",
+     "type": "pin",
+     "x": 31,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin11",
+     "type": "pin",
+     "x": 34,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 52,
+     "y": 26,
+     "w": 12,
+     "h": 10,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1,
+      "startBy": "button"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 39,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Two pushes",
+    "text": "The air pushed the balloon up, and the fan pushed it sideways. Two pushes at once sent it out from under the roof."
+   }
+  },
+  {
+   "id": "switch-gust-3",
+   "set": "advanced",
+   "title": "Air Lift",
+   "goal": "The button switches the fan on. Roll the ball onto the button, and put the fan where it will blow the balloon free!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 21,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 25,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "star",
+     "type": "balloon",
+     "x": 46,
+     "y": 3,
+     "colour": 2
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 46,
+     "y": 11,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "pin0",
+     "type": "pin",
+     "x": 1,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin1",
+     "type": "pin",
+     "x": 4,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin2",
+     "type": "pin",
+     "x": 7,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin3",
+     "type": "pin",
+     "x": 10,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin4",
+     "type": "pin",
+     "x": 13,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin5",
+     "type": "pin",
+     "x": 16,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin6",
+     "type": "pin",
+     "x": 19,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin7",
+     "type": "pin",
+     "x": 22,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin8",
+     "type": "pin",
+     "x": 25,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin9",
+     "type": "pin",
+     "x": 28,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin10",
+     "type": "pin",
+     "x": 31,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin11",
+     "type": "pin",
+     "x": 34,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin12",
+     "type": "pin",
+     "x": 37,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 53,
+     "y": 26,
+     "w": 11,
+     "h": 10,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1,
+      "startBy": "button"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 40,
+     "y": 6,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Switch",
+    "text": "The button was a switch: when the ball pressed it, the fan turned on. Switches let one thing start another, far away."
+   }
+  },
+  {
+   "id": "switch-gust-4",
+   "set": "advanced",
+   "title": "Push Button Sky",
+   "goal": "The button switches the fan on. Roll the ball onto the button, and put the fan where it will blow the balloon free!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 6,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 19,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 23,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "star",
+     "type": "balloon",
+     "x": 40,
+     "y": 3,
+     "colour": 1
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 40,
+     "y": 11,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "pin0",
+     "type": "pin",
+     "x": 1,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin1",
+     "type": "pin",
+     "x": 4,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin2",
+     "type": "pin",
+     "x": 7,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin3",
+     "type": "pin",
+     "x": 10,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin4",
+     "type": "pin",
+     "x": 13,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin5",
+     "type": "pin",
+     "x": 16,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin6",
+     "type": "pin",
+     "x": 19,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin7",
+     "type": "pin",
+     "x": 22,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin8",
+     "type": "pin",
+     "x": 25,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin9",
+     "type": "pin",
+     "x": 28,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin10",
+     "type": "pin",
+     "x": 31,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 47,
+     "y": 26,
+     "w": 17,
+     "h": 10,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1,
+      "startBy": "button"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 34,
+     "y": 6,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Two pushes",
+    "text": "The air pushed the balloon up, and the fan pushed it sideways. Two pushes at once sent it out from under the roof."
+   }
+  },
+  {
+   "id": "switch-gust-5",
+   "set": "advanced",
+   "title": "The Long Way Up",
+   "goal": "The button switches the fan on. Roll the ball onto the button, and put the fan where it will blow the balloon free!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 6,
+     "y": 29,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 17,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 21,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "star",
+     "type": "balloon",
+     "x": 46,
+     "y": 4,
+     "colour": 1
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 46,
+     "y": 10,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "pin0",
+     "type": "pin",
+     "x": 1,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin1",
+     "type": "pin",
+     "x": 4,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin2",
+     "type": "pin",
+     "x": 7,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin3",
+     "type": "pin",
+     "x": 10,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin4",
+     "type": "pin",
+     "x": 13,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin5",
+     "type": "pin",
+     "x": 16,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin6",
+     "type": "pin",
+     "x": 19,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin7",
+     "type": "pin",
+     "x": 22,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin8",
+     "type": "pin",
+     "x": 25,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin9",
+     "type": "pin",
+     "x": 28,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin10",
+     "type": "pin",
+     "x": 31,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin11",
+     "type": "pin",
+     "x": 34,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin12",
+     "type": "pin",
+     "x": 37,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 53,
+     "y": 26,
+     "w": 11,
+     "h": 10,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1,
+      "startBy": "button"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 40,
+     "y": 5,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Switch",
+    "text": "The button was a switch: when the ball pressed it, the fan turned on. Switches let one thing start another, far away."
+   }
+  }
  ]
 }/*END*/ as unknown as Record<string, LevelDef[]>;

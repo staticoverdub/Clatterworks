@@ -6,12 +6,13 @@ const lv = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const secs = +(process.argv[3] ?? 6);
 const b2 = await Box2DFactory();
 const sim = new Sim(b2, lv);
-const watch = lv.parts.filter((p) => ['ball', 'crate', 'weight', 'balloon', 'dominoes', 'seesaw'].includes(p.type));
+const watch = lv.parts.filter((p) => ['ball', 'crate', 'weight', 'balloon', 'dominoes', 'seesaw', 'raft', 'duck', 'waterwheel'].includes(p.type));
 for (let i = 0; i < secs * 60; i++) {
   sim.step();
   if (i % 30 === 29) {
     console.log(`t=${((i + 1) / 60).toFixed(1)} ` + watch.map((p) => {
       const rt = sim.parts.get(p.id);
+      if (p.type === 'waterwheel') return `${p.id}ω${sim.omega(p.id).toFixed(1)}`;
       if (p.type === 'seesaw') return `${p.id}∠${(sim.poseOf(rt.beam).a * 57.3).toFixed(0)}°`;
       if (p.type === 'dominoes') return `${p.id}[${rt.bodies.map((b) => (sim.poseOf(b).a * 57.3).toFixed(0)).join(',')}]`;
       const q = sim.pose(p.id); return q ? `${p.id}(${q.x.toFixed(2)},${q.y.toFixed(2)})` : `${p.id}(gone)`;

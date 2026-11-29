@@ -8,7 +8,7 @@ import { GENERATED } from './levels-gen.ts';
 
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 /** Parts a player can place from the bin: loose things and planks. */
-export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' }>;
+export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' }>;
 export type PartTemplate = DistOmit<Placeable, 'id' | 'x' | 'y' | 'movable'>;
 
 export interface BinSlot {
@@ -333,7 +333,7 @@ const HANDMADE_LESSONS: Record<string, Lesson> = {
 };
 
 /** The level sets, in order. Each plays `set:<id>` music, or borrows `borrow` until it has its own track. */
-export const SETS: { id: string; name: string; borrow?: string }[] = [
+export const SETS: { id: string; name: string; borrow?: string; after?: string }[] = [
   { id: 'workshop', name: 'The Workshop' },
   { id: 'hamster', name: 'Hamster House' },
   { id: 'pulleys', name: 'Up and Away' },
@@ -343,9 +343,18 @@ export const SETS: { id: string; name: string; borrow?: string }[] = [
   { id: 'balloons', name: 'Balloon Sky', borrow: 'set:pulleys' },
   { id: 'fans', name: 'Breezy Workshop', borrow: 'set:hamster' },
   { id: 'grand', name: 'Grand Machines', borrow: 'sandbox' },
+  { id: 'advanced', name: 'Brain Busters', borrow: 'sandbox' },
+  // Themed packs: each opens once Grand Machines is half done, so they can be played in any order.
+  { id: 'water', name: 'Splash Lab', borrow: 'set:workshop', after: 'grand' },
 ];
 
 /** Every puzzle in play order: each set's hand-made puzzles, then its generated ones. */
+/** The set that must be half solved before this one opens (by default the one before it). */
+export function prereqOf(set: string): string | undefined {
+  const i = SETS.findIndex((s) => s.id === set);
+  return i <= 0 ? undefined : SETS[i].after ?? SETS[i - 1].id;
+}
+
 export const LEVELS: LevelDef[] = SETS.flatMap((set) => [
   ...HANDMADE.filter((l) => l.set === set.id).map((l) => ({ ...l, lesson: l.lesson ?? HANDMADE_LESSONS[l.id] })),
   ...Object.values(GENERATED).flat().filter((l) => l.set === set.id),
