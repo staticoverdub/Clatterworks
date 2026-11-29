@@ -13781,7 +13781,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
   {
    "id": "ding-8",
    "set": "music",
-   "title": "Ding! 8",
+   "title": "Clang!",
    "goal": "Ring the bell! Put the plank where it will send the ball into the bell.",
    "parts": [
     {
@@ -14225,7 +14225,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
   {
    "id": "boom-ding-7",
    "set": "music",
-   "title": "Boom, Ding! 7",
+   "title": "Rat-a-Tat",
    "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
    "parts": [
     {
@@ -14288,7 +14288,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
   {
    "id": "boom-ding-8",
    "set": "music",
-   "title": "Boom, Ding! 8",
+   "title": "Drum Roll",
    "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
    "parts": [
     {
@@ -15285,6 +15285,4046 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "lesson": {
     "word": "Lever",
     "text": "The seesaw flung the ball up high enough to ring the bell. A lever can turn a big push into a fast launch!"
+   }
+  }
+ ],
+ "light-it": [
+  {
+   "id": "light-it-1",
+   "set": "electric",
+   "title": "Light It Up",
+   "goal": "The bulb needs a complete circuit. Roll the steel ball into the socket to close the gap!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 60,
+     "y": 32,
+     "kind": "steel"
+    },
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 33,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 9,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 22,
+     "y": 0,
+     "need": true
+    },
+    {
+     "id": "backstop",
+     "type": "plank",
+     "x": 31,
+     "y": 1.5,
+     "len": 3,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 56,
+     "y": 24,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Circuit",
+    "text": "Electricity only flows round a complete loop, called a circuit. The steel ball closed the gap, so the bulb lit up!"
+   }
+  },
+  {
+   "id": "light-it-2",
+   "set": "electric",
+   "title": "Close the Gap",
+   "goal": "The bulb needs a complete circuit. Roll the steel ball into the socket to close the gap!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 32,
+     "kind": "steel"
+    },
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 29,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 58,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 41,
+     "y": 0,
+     "need": true
+    },
+    {
+     "id": "backstop",
+     "type": "plank",
+     "x": 31,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 21,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Electricity",
+    "text": "Electricity flows out of the battery, along the wires, through the bulb, and back again. Any gap stops it."
+   }
+  },
+  {
+   "id": "light-it-3",
+   "set": "electric",
+   "title": "Let There Be Light",
+   "goal": "The bulb needs a complete circuit. Roll the steel ball into the socket to close the gap!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 7,
+     "y": 30,
+     "kind": "steel"
+    },
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 31,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 54,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 37,
+     "y": 0,
+     "need": true
+    },
+    {
+     "id": "backstop",
+     "type": "plank",
+     "x": 33,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 9,
+     "y": 22,
+     "rot": 22
+    }
+   ],
+   "lesson": {
+    "word": "Circuit",
+    "text": "Electricity only flows round a complete loop, called a circuit. The steel ball closed the gap, so the bulb lit up!"
+   }
+  },
+  {
+   "id": "light-it-4",
+   "set": "electric",
+   "title": "Spark!",
+   "goal": "The bulb needs a complete circuit. Roll the steel ball into the socket to close the gap!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 32,
+     "kind": "steel"
+    },
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 25,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 55,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 33,
+     "y": 0,
+     "need": true
+    },
+    {
+     "id": "backstop",
+     "type": "plank",
+     "x": 27,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 24,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Electricity",
+    "text": "Electricity flows out of the battery, along the wires, through the bulb, and back again. Any gap stops it."
+   }
+  },
+  {
+   "id": "light-it-5",
+   "set": "electric",
+   "title": "Bright Idea",
+   "goal": "The bulb needs a complete circuit. Roll the steel ball into the socket to close the gap!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 61,
+     "y": 31,
+     "kind": "steel"
+    },
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 36,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 12,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 26,
+     "y": 0,
+     "need": true
+    },
+    {
+     "id": "backstop",
+     "type": "plank",
+     "x": 34,
+     "y": 1.5,
+     "len": 3,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 58,
+     "y": 20,
+     "rot": 2
+    }
+   ],
+   "lesson": {
+    "word": "Circuit",
+    "text": "Electricity only flows round a complete loop, called a circuit. The steel ball closed the gap, so the bulb lit up!"
+   }
+  },
+  {
+   "id": "light-it-6",
+   "set": "electric",
+   "title": "Switch On",
+   "goal": "The bulb needs a complete circuit. Roll the steel ball into the socket to close the gap!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 61,
+     "y": 30,
+     "kind": "steel"
+    },
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 35,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 8,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 23,
+     "y": 0,
+     "need": true
+    },
+    {
+     "id": "backstop",
+     "type": "plank",
+     "x": 33,
+     "y": 1.5,
+     "len": 3,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 57,
+     "y": 21,
+     "rot": 3
+    }
+   ],
+   "lesson": {
+    "word": "Electricity",
+    "text": "Electricity flows out of the battery, along the wires, through the bulb, and back again. Any gap stops it."
+   }
+  }
+ ],
+ "conductor": [
+  {
+   "id": "conductor-1",
+   "set": "electric",
+   "title": "Metal Detector",
+   "goal": "Only one of these balls will let electricity through. Drop it on the socket to light the bulb!",
+   "parts": [
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 23,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 56,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 47,
+     "y": 0,
+     "need": true
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "steel"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 23,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 23,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "lesson": {
+    "word": "Conductors",
+    "text": "Metals like steel let electricity flow through them. They're called conductors. Glass and rubber don't, so they're called insulators."
+   }
+  },
+  {
+   "id": "conductor-2",
+   "set": "electric",
+   "title": "Which One Conducts?",
+   "goal": "Only one of these balls will let electricity through. Drop it on the socket to light the bulb!",
+   "parts": [
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 27,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 7,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 18,
+     "y": 0,
+     "need": true
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "steel"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 27,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 27,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Insulators",
+    "text": "Wires are metal inside and wrapped in plastic outside, so the electricity stays in the wire where it belongs."
+   }
+  },
+  {
+   "id": "conductor-3",
+   "set": "electric",
+   "title": "Steel Deal",
+   "goal": "Only one of these balls will let electricity through. Drop it on the socket to light the bulb!",
+   "parts": [
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 33,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 9,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 16,
+     "y": 0,
+     "need": true
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "steel"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 33,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 33,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Conductors",
+    "text": "Metals like steel let electricity flow through them. They're called conductors. Glass and rubber don't, so they're called insulators."
+   }
+  },
+  {
+   "id": "conductor-4",
+   "set": "electric",
+   "title": "Conductor",
+   "goal": "Only one of these balls will let electricity through. Drop it on the socket to light the bulb!",
+   "parts": [
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 48,
+     "y": 7.4
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 8,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 15,
+     "y": 0,
+     "need": true
+    },
+    {
+     "id": "stand",
+     "type": "plank",
+     "x": 48,
+     "y": 7,
+     "len": 6,
+     "rot": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "steel"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 48,
+      "y": 11,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 48,
+     "y": 11,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Insulators",
+    "text": "Wires are metal inside and wrapped in plastic outside, so the electricity stays in the wire where it belongs."
+   }
+  },
+  {
+   "id": "conductor-5",
+   "set": "electric",
+   "title": "Make the Connection",
+   "goal": "Only one of these balls will let electricity through. Drop it on the socket to light the bulb!",
+   "parts": [
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 28,
+     "y": 9.4
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 58,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 47,
+     "y": 0,
+     "need": true
+    },
+    {
+     "id": "stand",
+     "type": "plank",
+     "x": 28,
+     "y": 9,
+     "len": 6,
+     "rot": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "steel"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 28,
+     "y": 13,
+     "rot": 0
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 28,
+      "y": 13,
+      "rot": 0
+     }
+    ]
+   ],
+   "lesson": {
+    "word": "Conductors",
+    "text": "Metals like steel let electricity flow through them. They're called conductors. Glass and rubber don't, so they're called insulators."
+   }
+  },
+  {
+   "id": "conductor-6",
+   "set": "electric",
+   "title": "Bulb Test",
+   "goal": "Only one of these balls will let electricity through. Drop it on the socket to light the bulb!",
+   "parts": [
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 47,
+     "y": 12.4
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 10,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 15,
+     "y": 0,
+     "need": true
+    },
+    {
+     "id": "stand",
+     "type": "plank",
+     "x": 47,
+     "y": 12,
+     "len": 6,
+     "rot": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "steel"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 47,
+      "y": 16,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 47,
+     "y": 16,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Insulators",
+    "text": "Wires are metal inside and wrapped in plastic outside, so the electricity stays in the wire where it belongs."
+   }
+  }
+ ],
+ "motor-run": [
+  {
+   "id": "motor-run-1",
+   "set": "electric",
+   "title": "Motor Mouth",
+   "goal": "The button switches on the motor. Roll the ball onto the button to run the conveyor!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 7,
+     "y": 29,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 20,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 24,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 30,
+     "y": 0
+    },
+    {
+     "id": "motor",
+     "type": "motor",
+     "x": 36,
+     "y": 1.2
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 43,
+     "y": 11,
+     "len": 14
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 46,
+     "y": 13,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 57,
+     "y": 0,
+     "w": 7,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "motor",
+     "to": "conveyor"
+    },
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "motor",
+     "via": [
+      "button"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 6,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Motor",
+    "text": "A motor turns electricity into spinning. Close the circuit, and round it goes!"
+   }
+  },
+  {
+   "id": "motor-run-2",
+   "set": "electric",
+   "title": "Power Up",
+   "goal": "The button switches on the motor. Roll the ball onto the button to run the conveyor!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 7,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 17,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 21,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 25,
+     "y": 0
+    },
+    {
+     "id": "motor",
+     "type": "motor",
+     "x": 32,
+     "y": 1.2
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 39,
+     "y": 11,
+     "len": 18
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 42,
+     "y": 13,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 57,
+     "y": 0,
+     "w": 7,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "motor",
+     "to": "conveyor"
+    },
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "motor",
+     "via": [
+      "button"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 6,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Switch",
+    "text": "The button was a switch. Pressing it closed the circuit, so electricity could reach the motor."
+   }
+  },
+  {
+   "id": "motor-run-3",
+   "set": "electric",
+   "title": "Vroom",
+   "goal": "The button switches on the motor. Roll the ball onto the button to run the conveyor!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 6,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 19,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 23,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 26,
+     "y": 0
+    },
+    {
+     "id": "motor",
+     "type": "motor",
+     "x": 35,
+     "y": 1.2
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 39,
+     "y": 9,
+     "len": 18
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 42,
+     "y": 11,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 57,
+     "y": 0,
+     "w": 7,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "motor",
+     "to": "conveyor"
+    },
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "motor",
+     "via": [
+      "button"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Motor",
+    "text": "A motor turns electricity into spinning. Close the circuit, and round it goes!"
+   }
+  },
+  {
+   "id": "motor-run-4",
+   "set": "electric",
+   "title": "Spin Up",
+   "goal": "The button switches on the motor. Roll the ball onto the button to run the conveyor!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 7,
+     "y": 33,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 17,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 21,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 26,
+     "y": 0
+    },
+    {
+     "id": "motor",
+     "type": "motor",
+     "x": 33,
+     "y": 1.2
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 37,
+     "y": 8,
+     "len": 16
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 40,
+     "y": 10,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 53,
+     "y": 0,
+     "w": 11,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "motor",
+     "to": "conveyor"
+    },
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "motor",
+     "via": [
+      "button"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Switch",
+    "text": "The button was a switch. Pressing it closed the circuit, so electricity could reach the motor."
+   }
+  },
+  {
+   "id": "motor-run-5",
+   "set": "electric",
+   "title": "Electric Belt",
+   "goal": "The button switches on the motor. Roll the ball onto the button to run the conveyor!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 16,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 20,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 23,
+     "y": 0
+    },
+    {
+     "id": "motor",
+     "type": "motor",
+     "x": 34,
+     "y": 1.2
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 38,
+     "y": 9,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 41,
+     "y": 11,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 55,
+     "y": 0,
+     "w": 9,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "motor",
+     "to": "conveyor"
+    },
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "motor",
+     "via": [
+      "button"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 3,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Motor",
+    "text": "A motor turns electricity into spinning. Close the circuit, and round it goes!"
+   }
+  }
+ ],
+ "magnet-grab": [
+  {
+   "id": "magnet-grab-1",
+   "set": "electric",
+   "title": "Magnetic!",
+   "goal": "The steel ball will fall short! Put the electromagnet where it will pull the ball into the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 6,
+     "y": 24,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 2,
+     "y": 25,
+     "kind": "steel",
+     "vx": 1.5
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 21.5,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 22,
+     "y": 0,
+     "w": 8,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 34,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "magnet",
+     "via": []
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "magnet"
+     },
+     "count": 1,
+     "ids": [
+      "magnet"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 19,
+     "y": 18,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Electromagnet",
+    "text": "When electricity flows through the coil of wire, the iron inside turns into a magnet. That's an electromagnet!"
+   }
+  },
+  {
+   "id": "magnet-grab-2",
+   "set": "electric",
+   "title": "Pull It In",
+   "goal": "The steel ball will fall short! Put the electromagnet where it will pull the ball into the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 60,
+     "y": 26,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 62,
+     "y": 27,
+     "kind": "steel",
+     "vx": -2
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 45.5,
+     "y": 2,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 0,
+     "w": 8,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 15,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "magnet",
+     "via": []
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "magnet"
+     },
+     "count": 1,
+     "ids": [
+      "magnet"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 49,
+     "y": 18,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Magnetism",
+    "text": "Magnets pull on iron and steel, even through the air. They don't pull on wood, rubber or glass."
+   }
+  },
+  {
+   "id": "magnet-grab-3",
+   "set": "electric",
+   "title": "Iron Grip",
+   "goal": "The steel ball will fall short! Put the electromagnet where it will pull the ball into the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 60,
+     "y": 23,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 62,
+     "y": 24,
+     "kind": "steel",
+     "vx": -1.5
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 45.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 39,
+     "y": 0,
+     "w": 6,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 21,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "magnet",
+     "via": []
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "magnet"
+     },
+     "count": 1,
+     "ids": [
+      "magnet"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 49,
+     "y": 17,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Electromagnet",
+    "text": "When electricity flows through the coil of wire, the iron inside turns into a magnet. That's an electromagnet!"
+   }
+  },
+  {
+   "id": "magnet-grab-4",
+   "set": "electric",
+   "title": "Attraction",
+   "goal": "The steel ball will fall short! Put the electromagnet where it will pull the ball into the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 57,
+     "y": 19,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 62,
+     "y": 20,
+     "kind": "steel",
+     "vx": -1.5
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 40.5,
+     "y": 2,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 33,
+     "y": 0,
+     "w": 7,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 19,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "magnet",
+     "via": []
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "magnet"
+     },
+     "count": 1,
+     "ids": [
+      "magnet"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 43,
+     "y": 19,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Magnetism",
+    "text": "Magnets pull on iron and steel, even through the air. They don't pull on wood, rubber or glass."
+   }
+  },
+  {
+   "id": "magnet-grab-5",
+   "set": "electric",
+   "title": "Steel Catcher",
+   "goal": "The steel ball will fall short! Put the electromagnet where it will pull the ball into the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 58,
+     "y": 26,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 62,
+     "y": 27,
+     "kind": "steel",
+     "vx": -2
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 40.5,
+     "y": 2,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 34,
+     "y": 0,
+     "w": 6,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 32,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "magnet",
+     "via": []
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "magnet"
+     },
+     "count": 1,
+     "ids": [
+      "magnet"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 45,
+     "y": 20,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Electromagnet",
+    "text": "When electricity flows through the coil of wire, the iron inside turns into a magnet. That's an electromagnet!"
+   }
+  },
+  {
+   "id": "magnet-grab-6",
+   "set": "electric",
+   "title": "The Pull",
+   "goal": "The steel ball will fall short! Put the electromagnet where it will pull the ball into the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 4.5,
+     "y": 17,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 2,
+     "y": 18,
+     "kind": "steel",
+     "vx": 1.5
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 24.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 25,
+     "y": 0,
+     "w": 9,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 42,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "magnet",
+     "via": []
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "magnet"
+     },
+     "count": 1,
+     "ids": [
+      "magnet"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 15,
+     "y": 19,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Magnetism",
+    "text": "Magnets pull on iron and steel, even through the air. They don't pull on wood, rubber or glass."
+   }
+  }
+ ],
+ "grand-spark": [
+  {
+   "id": "grand-spark-1",
+   "set": "electric",
+   "title": "Spark Plug",
+   "goal": "The steel ball will roll off the shelf. Put the socket right where it lands, to run the motor!",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 4,
+     "y": 17,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 2,
+     "y": 18,
+     "kind": "steel",
+     "vx": 2
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 22,
+     "y": 0
+    },
+    {
+     "id": "motor",
+     "type": "motor",
+     "x": 33,
+     "y": 1.2
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 41,
+     "y": 13,
+     "len": 16
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 44,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 57,
+     "y": 0,
+     "w": 7,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "motor",
+     "to": "conveyor"
+    },
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "motor",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "socket"
+     },
+     "count": 1,
+     "ids": [
+      "socket"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 12,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Ball, socket, circuit, motor, belt, conveyor! Electricity carried the push all the way across the room."
+   }
+  }
+ ],
+ "series": [
+  {
+   "id": "series-1",
+   "set": "electric",
+   "title": "Two Switches",
+   "goal": "This bulb has two sockets in a row. Steer both steel balls into the sockets to light it!",
+   "parts": [
+    {
+     "id": "shelf1",
+     "type": "plank",
+     "x": 4,
+     "y": 27,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "shelf2",
+     "type": "plank",
+     "x": 4,
+     "y": 18,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "ball1",
+     "type": "ball",
+     "x": 2,
+     "y": 28,
+     "kind": "steel",
+     "vx": 1.8
+    },
+    {
+     "id": "ball2",
+     "type": "ball",
+     "x": 2,
+     "y": 19,
+     "kind": "steel",
+     "vx": 1.8
+    },
+    {
+     "id": "socket1",
+     "type": "socket",
+     "x": 19,
+     "y": 0
+    },
+    {
+     "id": "socket2",
+     "type": "socket",
+     "x": 34,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 58,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 51,
+     "y": 0,
+     "need": true
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket1",
+      "socket2"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 11,
+     "y": 22,
+     "rot": 23
+    },
+    {
+     "slot": 0,
+     "x": 8,
+     "y": 8,
+     "rot": 22
+    }
+   ],
+   "lesson": {
+    "word": "Series circuit",
+    "text": "When switches are in a row on one wire, every one must be closed for electricity to flow. That's called a series circuit."
+   }
+  }
+ ],
+ "mushroom-hop": [
+  {
+   "id": "mushroom-hop-1",
+   "set": "garden",
+   "title": "Mushroom Hop",
+   "goal": "A bowling ball hardly bounces at all. Put the mushroom where the ball will land, and bounce it up onto the shelf!",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 60,
+     "y": 25,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 62,
+     "y": 26.8,
+     "kind": "bowling",
+     "vx": -2.5
+    },
+    {
+     "id": "high",
+     "type": "plank",
+     "x": 35,
+     "y": 11,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 29,
+     "y": 13,
+     "len": 3,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 29.5,
+     "y": 11.5,
+     "w": 12.5,
+     "h": 6,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "mushroom"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 49,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Springy",
+    "text": "The mushroom cap is soft and springy. It squashed down, then sprang back up and threw the heavy ball high!"
+   }
+  }
+ ],
+ "leaf-drift": [
+  {
+   "id": "leaf-drift-1",
+   "set": "garden",
+   "title": "Falling Leaf",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 51,
+     "y": 31
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 40,
+     "y": 0,
+     "w": 7,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 53,
+     "y": 1,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Air resistance",
+    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-2",
+   "set": "garden",
+   "title": "Autumn Breeze",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 48,
+     "y": 30
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 36,
+     "y": 0,
+     "w": 8,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 50,
+     "y": 1,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Wind",
+    "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-3",
+   "set": "garden",
+   "title": "Drifting Down",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 19,
+     "y": 33
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 25,
+     "y": 0,
+     "w": 7,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 13,
+     "y": 3,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Air resistance",
+    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-4",
+   "set": "garden",
+   "title": "Leaf Glider",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 47,
+     "y": 31
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 35,
+     "y": 0,
+     "w": 7,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 49,
+     "y": 1,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Wind",
+    "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-5",
+   "set": "garden",
+   "title": "Blow the Leaf",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 52,
+     "y": 33
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 38,
+     "y": 0,
+     "w": 6,
+     "h": 7,
+     "target": "star"
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 44.5,
+     "y": 2.5,
+     "len": 5,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 54,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Air resistance",
+    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-6",
+   "set": "garden",
+   "title": "Gone With the Breeze",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 53,
+     "y": 29
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 38,
+     "y": 0,
+     "w": 7,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 55,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Wind",
+    "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-7",
+   "set": "garden",
+   "title": "Floaty Leaf",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 10,
+     "y": 28
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 18,
+     "y": 0,
+     "w": 8,
+     "h": 7,
+     "target": "star"
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 17.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 6,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Air resistance",
+    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-8",
+   "set": "garden",
+   "title": "Leaf Landing",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 42,
+     "y": 28
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 27,
+     "y": 0,
+     "w": 7,
+     "h": 7,
+     "target": "star"
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 34.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 44,
+     "y": 6,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Wind",
+    "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
+   }
+  }
+ ],
+ "apple-drop": [
+  {
+   "id": "apple-drop-1",
+   "set": "garden",
+   "title": "Apple Drop",
+   "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 56,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 36,
+     "y": 0,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 34,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 29.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 35,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 29,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 54,
+     "y": 8,
+     "rot": 4
+    }
+   ],
+   "lesson": {
+    "word": "Gravity",
+    "text": "Bump! The tree shook, the apple let go, and gravity pulled it straight down. A scientist called Isaac Newton wondered about falling apples, too!"
+   }
+  },
+  {
+   "id": "apple-drop-2",
+   "set": "garden",
+   "title": "Shake the Tree",
+   "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 56,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 27,
+     "y": 0,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 24,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 20.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 26,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 20,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 55,
+     "y": 7,
+     "rot": 4
+    }
+   ],
+   "lesson": {
+    "word": "Gravity",
+    "text": "Things fall because the Earth pulls everything towards it. That pull is called gravity."
+   }
+  },
+  {
+   "id": "apple-drop-3",
+   "set": "garden",
+   "title": "Bonk!",
+   "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 7,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 34,
+     "y": 0,
+     "dir": 1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 37,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 35.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 35,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 41,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Gravity",
+    "text": "Bump! The tree shook, the apple let go, and gravity pulled it straight down. A scientist called Isaac Newton wondered about falling apples, too!"
+   }
+  },
+  {
+   "id": "apple-drop-4",
+   "set": "garden",
+   "title": "Harvest Time",
+   "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 59,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 27,
+     "y": 0,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 24,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 20.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 26,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 20,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 16
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 57,
+     "y": 9,
+     "rot": 4
+    }
+   ],
+   "lesson": {
+    "word": "Gravity",
+    "text": "Things fall because the Earth pulls everything towards it. That pull is called gravity."
+   }
+  },
+  {
+   "id": "apple-drop-5",
+   "set": "garden",
+   "title": "Falling Fruit",
+   "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 29,
+     "kind": "bowling"
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 42,
+     "y": 0,
+     "dir": 1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 45,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 43.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 43,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 49,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 16
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Gravity",
+    "text": "Bump! The tree shook, the apple let go, and gravity pulled it straight down. A scientist called Isaac Newton wondered about falling apples, too!"
+   }
+  },
+  {
+   "id": "apple-drop-6",
+   "set": "garden",
+   "title": "Apple a Day",
+   "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 34,
+     "y": 0,
+     "dir": 1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 37,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 35.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 35,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 41,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 16
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Gravity",
+    "text": "Things fall because the Earth pulls everything towards it. That pull is called gravity."
+   }
+  },
+  {
+   "id": "apple-drop-7",
+   "set": "garden",
+   "title": "Orchard",
+   "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 61,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 22,
+     "y": 0,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 20,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 15.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 21,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 15,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 16
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 57,
+     "y": 7,
+     "rot": 3
+    }
+   ],
+   "lesson": {
+    "word": "Gravity",
+    "text": "Bump! The tree shook, the apple let go, and gravity pulled it straight down. A scientist called Isaac Newton wondered about falling apples, too!"
+   }
+  },
+  {
+   "id": "apple-drop-8",
+   "set": "garden",
+   "title": "Newton's Apple",
+   "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 60,
+     "y": 28,
+     "kind": "bowling"
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 33,
+     "y": 0,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 30,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 26.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 32,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 26,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 58,
+     "y": 6,
+     "rot": 3
+    }
+   ],
+   "lesson": {
+    "word": "Gravity",
+    "text": "Things fall because the Earth pulls everything towards it. That pull is called gravity."
+   }
+  }
+ ],
+ "grow-up": [
+  {
+   "id": "grow-up-1",
+   "set": "garden",
+   "title": "Grow, Sunflower!",
+   "goal": "Put the tap where it will water the sunflower. As it grows, it will lift the apple up to the star!",
+   "parts": [
+    {
+     "id": "pot",
+     "type": "pot",
+     "x": 38,
+     "y": 0,
+     "grow": 10
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 38,
+     "y": 2.88
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 35,
+     "y": 11,
+     "w": 6,
+     "h": 4,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "spout"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 36,
+     "y": 16,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Growing",
+    "text": "Plants need water to grow. The more water the sunflower drank, the taller it grew, all the way up towards the sun!"
+   }
+  },
+  {
+   "id": "grow-up-2",
+   "set": "garden",
+   "title": "Reach for the Sky",
+   "goal": "Put the tap where it will water the sunflower. As it grows, it will lift the apple up to the star!",
+   "parts": [
+    {
+     "id": "pot",
+     "type": "pot",
+     "x": 27,
+     "y": 0,
+     "grow": 15
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 27,
+     "y": 2.88
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 24,
+     "y": 16,
+     "w": 6,
+     "h": 4,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "spout"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 25,
+     "y": 21,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Plant power",
+    "text": "A growing plant is strong! Roots and stems can push soil, rocks, and even an apple up as they grow."
+   }
+  },
+  {
+   "id": "grow-up-3",
+   "set": "garden",
+   "title": "Watering Can",
+   "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
+   "parts": [
+    {
+     "id": "pot",
+     "type": "pot",
+     "x": 31,
+     "y": 0,
+     "grow": 10
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 31,
+     "y": 2.88
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 28,
+     "y": 11,
+     "w": 6,
+     "h": 4,
+     "target": "star"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 17,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 21,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 32,
+     "y": 29,
+     "startBy": "button"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 5,
+     "rot": 22
+    }
+   ],
+   "lesson": {
+    "word": "Growing",
+    "text": "Plants need water to grow. The more water the sunflower drank, the taller it grew, all the way up towards the sun!"
+   }
+  },
+  {
+   "id": "grow-up-4",
+   "set": "garden",
+   "title": "Up, Up, Up",
+   "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
+   "parts": [
+    {
+     "id": "pot",
+     "type": "pot",
+     "x": 33,
+     "y": 0,
+     "grow": 15
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 33,
+     "y": 2.88
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 30,
+     "y": 16,
+     "w": 6,
+     "h": 4,
+     "target": "star"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 15,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 19,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 34,
+     "y": 32,
+     "startBy": "button"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Plant power",
+    "text": "A growing plant is strong! Roots and stems can push soil, rocks, and even an apple up as they grow."
+   }
+  },
+  {
+   "id": "grow-up-5",
+   "set": "garden",
+   "title": "Green Thumb",
+   "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
+   "parts": [
+    {
+     "id": "pot",
+     "type": "pot",
+     "x": 30,
+     "y": 0,
+     "grow": 15
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 30,
+     "y": 2.88
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 27,
+     "y": 16,
+     "w": 6,
+     "h": 4,
+     "target": "star"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 33,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 14,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 18,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 31,
+     "y": 23,
+     "startBy": "button"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Growing",
+    "text": "Plants need water to grow. The more water the sunflower drank, the taller it grew, all the way up towards the sun!"
+   }
+  },
+  {
+   "id": "grow-up-6",
+   "set": "garden",
+   "title": "Beanstalk",
+   "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
+   "parts": [
+    {
+     "id": "pot",
+     "type": "pot",
+     "x": 34,
+     "y": 0,
+     "grow": 17
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 34,
+     "y": 2.88
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 31,
+     "y": 18,
+     "w": 6,
+     "h": 4,
+     "target": "star"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 6,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 12,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 16,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 35,
+     "y": 33,
+     "startBy": "button"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Plant power",
+    "text": "A growing plant is strong! Roots and stems can push soil, rocks, and even an apple up as they grow."
+   }
+  },
+  {
+   "id": "grow-up-7",
+   "set": "garden",
+   "title": "Sprout",
+   "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
+   "parts": [
+    {
+     "id": "pot",
+     "type": "pot",
+     "x": 43,
+     "y": 0,
+     "grow": 14
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 43,
+     "y": 2.88
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 40,
+     "y": 15,
+     "w": 6,
+     "h": 4,
+     "target": "star"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 17,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 21,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 44,
+     "y": 30,
+     "startBy": "button"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Growing",
+    "text": "Plants need water to grow. The more water the sunflower drank, the taller it grew, all the way up towards the sun!"
+   }
+  }
+ ],
+ "bounce-bonk": [
+  {
+   "id": "bounce-bonk-1",
+   "set": "garden",
+   "title": "Bounce and Bonk",
+   "goal": "Bounce the bowling ball off the mushroom and into the tree, so the apple falls into the star!",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 4.5,
+     "y": 27,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 2,
+     "y": 28.8,
+     "kind": "bowling",
+     "vx": 2
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 18,
+     "y": 3,
+     "len": 6,
+     "rot": 6
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 22,
+     "y": 0,
+     "dir": 1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 24,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 23.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 23,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 29,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "mushroom"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 14,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Ball, mushroom, tree, apple! The bounce carried the ball's energy up into the tree, and gravity did the rest."
+   }
+  },
+  {
+   "id": "bounce-bonk-2",
+   "set": "garden",
+   "title": "Up the Tree",
+   "goal": "Bounce the bowling ball off the mushroom and into the tree, so the apple falls into the star!",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 59.5,
+     "y": 27,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 62,
+     "y": 28.8,
+     "kind": "bowling",
+     "vx": -1.5
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 45,
+     "y": 3.5,
+     "len": 7,
+     "rot": 18
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 41,
+     "y": 0,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 39,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 34.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 40,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 34,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "mushroom"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 50,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Springy",
+    "text": "The mushroom cap is soft and springy. It squashed down, then sprang back up and threw the heavy ball high!"
+   }
+  },
+  {
+   "id": "bounce-bonk-3",
+   "set": "garden",
+   "title": "Mushroom Mischief",
+   "goal": "Bounce the bowling ball off the mushroom and into the tree, so the apple falls into the star!",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 59.5,
+     "y": 27,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 62,
+     "y": 28.8,
+     "kind": "bowling",
+     "vx": -1.5
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 45,
+     "y": 3.5,
+     "len": 7,
+     "rot": 18
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 41,
+     "y": 0,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 39,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 34.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 40,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 34,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "mushroom"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 50,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Ball, mushroom, tree, apple! The bounce carried the ball's energy up into the tree, and gravity did the rest."
    }
   }
  ]

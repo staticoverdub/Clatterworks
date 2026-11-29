@@ -31,8 +31,8 @@ const mushroomHop: Family = {
 };
 
 const leafDrift: Family = {
-  id: 'leaf-drift', set: 'garden', count: 6, seed0: 50500,
-  titles: ['Falling Leaf', 'Autumn Breeze', 'Drifting Down', 'Leaf Glider', 'Blow the Leaf', 'Gone With the Breeze'],
+  id: 'leaf-drift', set: 'garden', count: 8, seed0: 50500,
+  titles: ['Falling Leaf', 'Autumn Breeze', 'Drifting Down', 'Leaf Glider', 'Blow the Leaf', 'Gone With the Breeze', 'Floaty Leaf', 'Leaf Landing', 'Swoosh'],
   lessons: [
     { word: 'Air resistance', text: 'A leaf is light and flat, so the air pushes back on it as it falls. That\'s air resistance, and it\'s why leaves float down slowly.' },
     { word: 'Wind', text: 'A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly.' },
@@ -55,8 +55,8 @@ const leafDrift: Family = {
 };
 
 const appleDrop: Family = {
-  id: 'apple-drop', set: 'garden', count: 6, seed0: 51000,
-  titles: ['Apple Drop', 'Shake the Tree', 'Bonk!', 'Harvest Time', 'Falling Fruit', 'Apple a Day', 'Orchard'],
+  id: 'apple-drop', set: 'garden', count: 8, seed0: 51000,
+  titles: ['Apple Drop', 'Shake the Tree', 'Bonk!', 'Harvest Time', 'Falling Fruit', 'Apple a Day', 'Orchard', 'Newton\'s Apple', 'Tree Bump'],
   lessons: [
     { word: 'Gravity', text: 'Bump! The tree shook, the apple let go, and gravity pulled it straight down. A scientist called Isaac Newton wondered about falling apples, too!' },
     { word: 'Gravity', text: 'Things fall because the Earth pulls everything towards it. That pull is called gravity.' },
@@ -81,7 +81,7 @@ const appleDrop: Family = {
 };
 
 const growUp: Family = {
-  id: 'grow-up', set: 'garden', count: 6, seed0: 51500,
+  id: 'grow-up', set: 'garden', count: 7, seed0: 51500,
   titles: ['Grow, Sunflower!', 'Reach for the Sky', 'Watering Can', 'Up, Up, Up', 'Green Thumb', 'Beanstalk', 'Sprout'],
   lessons: [
     { word: 'Growing', text: 'Plants need water to grow. The more water the sunflower drank, the taller it grew, all the way up towards the sun!' },

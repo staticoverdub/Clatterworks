@@ -170,7 +170,7 @@ export const SOCKET = { plate: { y: 0.03, hw: 0.36, hh: 0.03, r: 0.015 }, prong:
 // A big spotty mushroom. origin = bottom centre.
 export const MUSHROOM = { stem: { y: 0.2, hw: 0.11, hh: 0.2, r: 0.05 }, cap: { y: 0.5, hw: 0.42, hh: 0.13, r: 0.12 }, bounce: 0.88 };
 // A leaf. Air drag (damping) is what makes it float down gently.
-export const LEAF = { hw: 0.2, hh: 0.035, r: 0.03, density: 0.3, damping: 6, wind: 0.12 };
+export const LEAF = { hw: 0.3, hh: 0.05, r: 0.045, density: 0.15, damping: 6, wind: 0.12 };
 // An apple tree: trunk, a leafy crown, and one branch the apples hang from. origin = bottom of the trunk.
 export const TREE = {
   trunk: { y: 1.1, hw: 0.13, hh: 1.1, r: 0.06 },

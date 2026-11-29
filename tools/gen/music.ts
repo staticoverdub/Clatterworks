@@ -14,7 +14,7 @@ const tune = (notes: string[], ordered = false): PartDef => ({ id: 'tune', type:
 
 const ding: Family = {
   id: 'ding', set: 'music', count: 8, seed0: 30000,
-  titles: ['Ding!', 'Ring My Bell', 'Ding Dong', 'Bell Ringer', 'Ting!', 'Dinner Bell', 'Wake-Up Bell'],
+  titles: ['Ding!', 'Ring My Bell', 'Ding Dong', 'Bell Ringer', 'Ting!', 'Dinner Bell', 'Wake-Up Bell', 'Clang!'],
   lessons: [
     { word: 'Vibration', text: 'When the ball hit the bell, the bell shook back and forth very fast. That shaking is called vibration, and vibrations make sound.' },
     { word: 'Sound waves', text: 'The bell\'s shaking pushed on the air, and the air carried the sound to your ears, like ripples spreading across a pond.' },
@@ -38,7 +38,7 @@ const ding: Family = {
 
 const boomDing: Family = {
   id: 'boom-ding', set: 'music', count: 8, seed0: 30500,
-  titles: ['Boom, Ding!', 'Drum Jump', 'Bounce Up High', 'Big Boom', 'Trampoline Drum', 'Boom Bap'],
+  titles: ['Boom, Ding!', 'Drum Jump', 'Bounce Up High', 'Big Boom', 'Trampoline Drum', 'Boom Bap', 'Rat-a-Tat', 'Drum Roll'],
   lessons: [
     { word: 'Bounce', text: 'The drum skin is stretched tight like a trampoline. It pushed the ball back up, and its wobble made the boom!' },
     { word: 'Vibration', text: 'A drum\'s skin wobbles when something hits it. The wobble pushes the air, and the air carries the boom to your ears.' },

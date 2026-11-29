@@ -26,10 +26,10 @@ const lightIt: Family = {
       { id: 'battery', type: 'battery', x: batX, y: 0 },
       { id: 'bulb', type: 'bulb', x: bulbX, y: 0, need: true },
     ];
-    if (R.chance(0.6)) parts.push(wall('backstop', sx + 2, 0, 3));
+    parts.push(wall('backstop', sx + 2, 0, 3)); // stops a rolling ball right over the prongs
     const c = cand(`light-it-${seed}`, 'electric', 'The bulb needs a complete circuit. Roll the steel ball into the socket to close the gap!', parts,
       [{ part: { type: 'plank', rot: 0, len: R.pick([10, 12, 14]) }, count: 1 }],
-      [{ slot: 0, space: space(2, sx, 3, by - 3, [20, 21, 22, 23, 1]) }]);
+      [{ slot: 0, space: space(2, sx, 3, by - 3, [20, 21, 22, 23, 1]) }], { minNudge: 0.6 });
     c.links = [wire('w1', 'battery', 'bulb', ['socket'])];
     return R.chance(0.5) ? mirror(c) : c;
   },
@@ -123,7 +123,7 @@ const magnetGrab: Family = {
       goal(gx, 0, gw, 8, 'star'),
       { id: 'battery', type: 'battery', x: R.int(gx + gw + 2, 61), y: 0 },
     ], [{ part: { type: 'magnet' }, count: 1, ids: ['magnet'] }],
-    [{ slot: 0, space: space(sl, 60, 2, 30, [0]) }], { maxRandom: 0.3 });
+    [{ slot: 0, space: space(sl, 60, 2, 30, [0]) }], { maxRandom: 0.3, minNudge: 0.6 });
     c.links = [wire('w1', 'battery', 'magnet')];
     return R.chance(0.5) ? mirror(c) : c;
   },
@@ -134,24 +134,22 @@ const grandSpark: Family = {
   titles: ['Spark Plug', 'Power Station', 'Live Wire', 'The Generator', 'Full Circuit', 'Electric Avenue'],
   lessons: [
     { word: 'Chain reaction', text: 'Ball, socket, circuit, motor, belt, conveyor! Electricity carried the push all the way across the room.' },
-    { word: 'Circuit', text: 'Electricity only flows round a complete loop, called a circuit. The steel ball closed the gap, so the bulb lit up!' },
+    { word: 'Prediction', text: 'You had to work out where the steel ball would land before you put the socket down. Scientists call a careful guess a prediction.' },
   ],
   make(seed) {
     const R = rng(seed);
-    const bx = R.int(3, 7), by = R.int(29, 33);
-    const batX = R.int(20, 26);
-    const mx = R.int(batX + 6, 34);
+    const sh = R.int(16, 26), sl = R.int(6, 10);
+    const batX = R.int(sl + 14, 30);
+    const mx = R.int(batX + 6, 36);
     const ml = motorLine(R, mx);
     if (ml.end > 58) return null;
-    const c = cand(`grand-spark-${seed}`, 'electric', 'Two jobs: put the socket where the steel ball will land, and steer the ball there. Then the motor will run!', [
-      { id: 'ball', type: 'ball', x: bx, y: by, kind: 'steel' },
+    const c = cand(`grand-spark-${seed}`, 'electric', 'The steel ball will roll off the shelf. Put the socket right where it lands, to run the motor!', [
+      plank('shelf', sl / 2, sh, sl, 0),
+      { id: 'ball', type: 'ball', x: 2, y: sh + 1, kind: 'steel', vx: R.pick([1.5, 2, 2.5]) },
       { id: 'battery', type: 'battery', x: batX, y: 0 },
       ...ml.parts,
-    ], [{ part: { type: 'plank', rot: 0, len: 12 }, count: 1 }, { part: { type: 'socket' }, count: 1, ids: ['socket'] }],
-    [
-      { slot: 0, space: space(2, batX - 2, 3, by - 3, [20, 21, 22, 23]), hint: { x: bx + 4, y: by - 8, rot: 22 } },
-      { slot: 1, space: space(4, batX - 3, 0, 0, [0], 1), hint: { x: bx + 10, y: 0, rot: 0 } },
-    ], { maxRandom: 0.1, sample: 2000 });
+    ], [{ part: { type: 'socket' }, count: 1, ids: ['socket'] }],
+    [{ slot: 0, space: space(4, batX - 3, 0, 0, [0], 1) }], { maxRandom: 0.2, minNudge: 0.5 });
     c.links = [...ml.links, wire('w1', 'battery', 'motor', ['socket'])];
     return c;
   },

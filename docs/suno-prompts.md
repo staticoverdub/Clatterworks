@@ -155,3 +155,38 @@ groove, clarinet and muted trumpet trading the melody, glockenspiel, toy piano, 
 upright bass, brushed drums with a confident swing, woodblock clockwork ticking throughout.
 Proud and clever, a little grand, never loud or epic. Major key, 116 BPM, swung. Consistent
 energy, no intro, no outro, no fade out, steady throughout so it loops seamlessly.
+
+## 13. Brain Busters (`set10-advanced.mp3`): the hardest, thinkiest puzzles
+Instrumental curious, thoughtful puzzle music for older kids tackling tricky machines.
+Plucky pizzicato strings and marimba in an interlocking pattern, a clever bassoon melody,
+celesta sparkles, soft upright bass, brushed snare and a ticking woodblock like a mind at
+work. Focused and playful, a little mysterious but never dark. Minor-to-major lift, 100 BPM.
+Consistent energy, no intro, no outro, no fade out, steady throughout so it loops seamlessly.
+
+## 14. Splash Lab (`set11-water.mp3`): water, ducks, taps and paddle wheels
+Instrumental bubbly, splashy music for a children's game about floating, sinking and water
+wheels. Steel drum and marimba melody, plinky "droplet" glockenspiel notes, soft ukulele
+strums, round bubbly bass, light hand percussion and shaker like gentle rain. Sunny and
+paddling-pool happy. Major key, 104 BPM, easy bounce. Consistent energy, no intro, no outro,
+no fade out, steady throughout so it loops seamlessly. Leave room for splash sounds.
+
+## 15. Music Room (`set12-music.mp3`): bells, drums and xylophones
+Instrumental very soft, sparse background groove for a game where the player's machine
+plays the notes (bells, drums, xylophone). Keep it quiet and low: warm upright bass,
+gentle brushed drums, soft Rhodes chords, no melody instruments in the bell or xylophone
+range. A calm pocket the game's own notes can play on top of. Key of C major, 96 BPM.
+Consistent energy, no intro, no outro, no fade out, steady throughout so it loops seamlessly.
+
+## 16. Spark Factory (`set13-electric.mp3`): batteries, bulbs, motors and magnets
+Instrumental buzzy, sparky, cheerful music for a kids' game about electricity. Bouncy
+analog-synth arpeggios (friendly, not harsh), clavinet riff, plucky bass, tight snappy
+drums with handclaps, little zappy bleeps as accents. Like a happy toy factory with
+lightning in bottles. Major key, 118 BPM. Consistent energy, no intro, no outro, no fade
+out, steady throughout so it loops seamlessly.
+
+## 17. Wild Garden (`set14-garden.mp3`): mushrooms, leaves, apple trees and sunflowers
+Instrumental gentle outdoorsy music for a kids' game set in a sunny garden. Acoustic
+guitar fingerpicking, recorder or wooden flute melody, birdsong-like piccolo trills kept
+soft, light pizzicato, upright bass, brushed hand drums. Warm, leafy, afternoon-sun
+feeling. Major key, 92 BPM, gentle lilt. Consistent energy, no intro, no outro, no fade
+out, steady throughout so it loops seamlessly.
