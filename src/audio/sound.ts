@@ -151,6 +151,56 @@ class Sound {
     if (this.log.length > 100) this.log.shift();
   }
 
+  /**
+   * A musical note made on the spot (exactly in tune): a bell (rich, long ring), a xylophone
+   * bar (bright wooden tap) or a drum (a deep boom). freq in Hz, volume 0..1.
+   */
+  tone(kind: 'bell' | 'bar' | 'drum', freq: number, volume = 1, pan = 0) {
+    const ctx = this.ctx;
+    if (!ctx || this.mode === 'off' || volume <= 0.01) return;
+    const t = ctx.currentTime;
+    const out = ctx.createGain();
+    out.gain.value = Math.min(1, volume) * (kind === 'drum' ? 0.9 : 0.35);
+    let node: AudioNode = out;
+    if (pan && ctx.createStereoPanner) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-1, Math.min(1, pan));
+      node = out.connect(p);
+    }
+    node.connect(this.sfxBus);
+    const partial = (f: number, amp: number, decay: number, type: OscillatorType = 'sine', drop = 0) => {
+      const o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(f, t);
+      if (drop) o.frequency.exponentialRampToValueAtTime(f * drop, t + decay * 0.6);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(amp, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + decay + 0.05);
+    };
+    if (kind === 'bell') {
+      // church-bell partials: hum, prime, tierce, quint, nominal
+      partial(freq * 0.5, 0.35, 3.2);
+      partial(freq, 0.6, 2.6);
+      partial(freq * 1.19, 0.25, 1.6);
+      partial(freq * 1.5, 0.2, 1.4);
+      partial(freq * 2, 0.35, 1.2);
+      partial(freq * 2.74, 0.12, 0.7);
+    } else if (kind === 'bar') {
+      partial(freq, 0.8, 0.7);
+      partial(freq * 4, 0.25, 0.12);
+      partial(freq * 9.2, 0.08, 0.05);
+    } else {
+      partial(110, 1, 0.55, 'sine', 0.45);
+      partial(180, 0.35, 0.18, 'triangle', 0.5);
+    }
+    this.log.push(`tone:${kind}`);
+    if (this.log.length > 100) this.log.shift();
+  }
+
   /** A looping effect (hamster wheel, conveyor). Starts silent; set its volume every frame. */
   loop(name: Sfx): LoopHandle {
     const ctx = this.ctx;

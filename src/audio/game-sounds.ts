@@ -3,8 +3,9 @@
 import type { PartDef } from '../sim/level.ts';
 import type { Sim } from '../sim/sim.ts';
 import { sound, type LoopHandle, type Sfx } from './sound.ts';
+import { STRIKE, barFreq, bellFreq } from '../sim/geometry.ts';
 
-const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout']);
+const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout', 'bell']);
 
 /** The sound a loose thing makes when it hits something. */
 function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
@@ -44,6 +45,17 @@ export class GameSounds {
     this.recent = this.recent.filter((t) => now - t < 100);
     for (const h of sim.drainHits()) {
       const A = sim.parts.get(h.a)?.def, B = sim.parts.get(h.b)?.def;
+      // Instruments play their note (as well as the thing that hit them making its own sound).
+      for (const P of [A, B]) {
+        if (!P || h.speed < STRIKE) continue;
+        const k = `note|${P.id}`;
+        if (now - (this.lastPair.get(k) ?? -1e9) < 70) continue;
+        const vol = Math.min(1, 0.35 + h.speed / 5);
+        const pan = (h.x / 16) * 1.2 - 0.6;
+        if (P.type === 'bell') { sound.tone('bell', bellFreq(P.note), vol, pan); this.lastPair.set(k, now); }
+        else if (P.type === 'bar') { sound.tone('bar', barFreq(P.len), vol, pan); this.lastPair.set(k, now); }
+        else if (P.type === 'drum') { sound.tone('drum', 0, vol, pan); this.lastPair.set(k, now); }
+      }
       const va = A && voiceOf(A), vb = B && voiceOf(B);
       const v = va ?? vb;
       if (!v) continue;

@@ -8,7 +8,7 @@ import { GENERATED } from './levels-gen.ts';
 
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 /** Parts a player can place from the bin: loose things and planks. */
-export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' }>;
+export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' }>;
 export type PartTemplate = DistOmit<Placeable, 'id' | 'x' | 'y' | 'movable'>;
 
 export interface BinSlot {
@@ -55,7 +55,7 @@ export function partId(level: LevelDef, slot: number, n: number): string {
 export function placedPart(level: LevelDef, p: Placement): PartDef {
   const t = level.bin[p.slot].part;
   const d = { ...t, id: partId(level, p.slot, p.n), x: p.x, y: p.y, movable: true } as PartDef;
-  if (d.type === 'plank' || d.type === 'pin') d.rot = p.rot;
+  if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar') d.rot = p.rot;
   // Seesaws and fans only flip: rot 12 (half a turn) means the mirror image.
   if (d.type === 'seesaw' && p.rot === 12) d.pivot = d.len - d.pivot;
   if (d.type === 'fan' && p.rot === 12) d.dir = d.dir === 1 ? -1 : 1;
@@ -65,7 +65,7 @@ export function placedPart(level: LevelDef, p: Placement): PartDef {
 /** How a placed part is stored: its rotation, or 12 for a flipped seesaw or fan. */
 export function placementRot(level: LevelDef, slot: number, d: PartDef): number {
   const t = level.bin[slot].part;
-  if (d.type === 'plank' || d.type === 'pin') return d.rot;
+  if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar') return d.rot;
   if (d.type === 'seesaw' && t.type === 'seesaw') return d.pivot !== t.pivot ? 12 : 0;
   if (d.type === 'fan' && t.type === 'fan') return d.dir !== t.dir ? 12 : 0;
   return 0;

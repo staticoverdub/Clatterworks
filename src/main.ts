@@ -527,7 +527,7 @@ function rotateSelected(dir: number) {
   const d = level.parts.find((q) => q.id === selected);
   if (!d || !turnable(d)) return;
   const undo = { ...d };
-  if (d.type === 'plank' || d.type === 'pin') d.rot = normRot(d.rot + dir);
+  if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar') d.rot = normRot(d.rot + dir);
   else if (d.type === 'seesaw') d.pivot = d.len - d.pivot; // flip it end for end
   else if (d.type === 'fan') d.dir = d.dir === 1 ? -1 : 1; // turn it round
   if (overlapping(level, d).length) {
@@ -541,7 +541,7 @@ function rotateSelected(dir: number) {
 
 /** Planks and pins tilt; seesaws and fans flip round. */
 function turnable(d: PartDef): boolean {
-  return ['plank', 'pin', 'seesaw', 'fan'].includes(d.type);
+  return ['plank', 'pin', 'seesaw', 'fan', 'bar'].includes(d.type);
 }
 
 function nudgeSelected(dx: number, dy: number) {
@@ -648,6 +648,9 @@ const EMOJI: Record<string, string> = {
   'Fan switched on': '🌀',
   'Splash!': '💦',
   'Tap turned on': '🚰',
+  'Ding! The bell rang': '🔔',
+  'The tune is played!': '🎵',
+  'Rang it!': '🎵',
 };
 
 app.ticker.add((t) => {

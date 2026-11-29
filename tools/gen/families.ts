@@ -32,7 +32,7 @@ export function mirror(c: Candidate): Candidate {
   const parts = c.parts.map((p): PartDef => {
     switch (p.type) {
       case 'goal': case 'water': return { ...p, x: 64 - p.x - p.w };
-      case 'plank': case 'pin': return { ...p, x: fx(p.x), rot: fr(p.rot) };
+      case 'plank': case 'pin': case 'bar': return { ...p, x: fx(p.x), rot: fr(p.rot) };
       case 'seesaw': return { ...p, x: fx(p.x), pivot: p.len - p.pivot };
       case 'fan': return { ...p, x: fx(p.x), dir: p.dir === 1 ? -1 : 1 };
       case 'dominoes': return { ...p, x: 64 - p.x - (p.n - 1) };
@@ -42,12 +42,12 @@ export function mirror(c: Candidate): Candidate {
   });
   const bin = c.bin.map((s) => {
     const t = s.part;
-    if (t.type === 'plank' || t.type === 'pin') return { ...s, part: { ...t, rot: fr(t.rot) } };
+    if (t.type === 'plank' || t.type === 'pin' || t.type === 'bar') return { ...s, part: { ...t, rot: fr(t.rot) } };
     if (t.type === 'seesaw') return { ...s, part: { ...t, pivot: t.len - t.pivot } };
     if (t.type === 'fan') return { ...s, part: { ...t, dir: (t.dir === 1 ? -1 : 1) as 1 | -1 } };
     return s;
   });
-  const rotOf = (type: string, r: number) => (type === 'plank' || type === 'pin' ? fr(r) : r);
+  const rotOf = (type: string, r: number) => (type === 'plank' || type === 'pin' || type === 'bar' ? fr(r) : r);
   const search = c.search.map((s) => {
     const t = c.bin[s.slot].part;
     const type = t.type;

@@ -9986,5 +9986,3371 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     "text": "The button was a switch: when the ball pressed it, the fan turned on. Switches let one thing start another, far away."
    }
   }
+ ],
+ "sink-or-float": [
+  {
+   "id": "sink-or-float-1",
+   "set": "water",
+   "title": "Sink or Float?",
+   "goal": "The button is at the bottom of the tank. Which ball will sink down and press it?",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 19,
+     "y": 0,
+     "w": 17,
+     "h": 9
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 18.5,
+     "y": 6,
+     "len": 12,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 36.5,
+     "y": 6,
+     "len": 12,
+     "rot": 6
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 32,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 49,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 49,
+     "y": 23,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 44,
+     "y": 0,
+     "w": 10,
+     "h": 7,
+     "target": "star"
+    },
+    {
+     "id": "lid",
+     "type": "plank",
+     "x": 23,
+     "y": 14,
+     "len": 8,
+     "rot": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 31,
+     "y": 12,
+     "rot": 0
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 31,
+      "y": 12,
+      "rot": 0
+     }
+    ]
+   ],
+   "lesson": {
+    "word": "Density",
+    "text": "The bowling ball is heavy for its size, so it sank right to the bottom. The rubber ball is light for its size, so it floats."
+   }
+  },
+  {
+   "id": "sink-or-float-2",
+   "set": "water",
+   "title": "Down to the Bottom",
+   "goal": "The button is at the bottom of the tank. Which ball will sink down and press it?",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 20,
+     "y": 0,
+     "w": 12,
+     "h": 9
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 19.5,
+     "y": 6,
+     "len": 12,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 32.5,
+     "y": 6,
+     "len": 12,
+     "rot": 6
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 27,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 57,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 57,
+     "y": 24,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 52,
+     "y": 0,
+     "w": 10,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 26,
+     "y": 12,
+     "rot": 0
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 26,
+      "y": 12,
+      "rot": 0
+     }
+    ]
+   ],
+   "lesson": {
+    "word": "Buoyancy",
+    "text": "Water pushes up on everything in it. If the push is bigger than the thing's weight, it floats. If not, down it goes!"
+   }
+  },
+  {
+   "id": "sink-or-float-3",
+   "set": "water",
+   "title": "Plop!",
+   "goal": "The button is at the bottom of the tank. Which ball will sink down and press it?",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 18,
+     "y": 0,
+     "w": 13,
+     "h": 8
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 17.5,
+     "y": 5.5,
+     "len": 11,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 31.5,
+     "y": 5.5,
+     "len": 11,
+     "rot": 6
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 26,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 51,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 51,
+     "y": 18,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 46,
+     "y": 0,
+     "w": 10,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 25,
+     "y": 11,
+     "rot": 0
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 25,
+      "y": 11,
+      "rot": 0
+     }
+    ]
+   ],
+   "lesson": {
+    "word": "Density",
+    "text": "The bowling ball is heavy for its size, so it sank right to the bottom. The rubber ball is light for its size, so it floats."
+   }
+  },
+  {
+   "id": "sink-or-float-4",
+   "set": "water",
+   "title": "Deep Dive",
+   "goal": "The button is at the bottom of the tank. Which ball will sink down and press it?",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 35,
+     "y": 0,
+     "w": 14,
+     "h": 12
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 49.5,
+     "y": 7.5,
+     "len": 15,
+     "rot": 18
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 34.5,
+     "y": 7.5,
+     "len": 15,
+     "rot": 18
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 39,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 12,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 12,
+     "y": 26,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 7,
+     "y": 0,
+     "w": 10,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 36,
+      "y": 18,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 36,
+     "y": 18,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Buoyancy",
+    "text": "Water pushes up on everything in it. If the push is bigger than the thing's weight, it floats. If not, down it goes!"
+   }
+  },
+  {
+   "id": "sink-or-float-5",
+   "set": "water",
+   "title": "Heavy Drop",
+   "goal": "The button is at the bottom of the tank. Which ball will sink down and press it?",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 21,
+     "y": 0,
+     "w": 17,
+     "h": 11
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 20.5,
+     "y": 7,
+     "len": 14,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 38.5,
+     "y": 7,
+     "len": 14,
+     "rot": 6
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 35,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 46,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 46,
+     "y": 26,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 41,
+     "y": 0,
+     "w": 10,
+     "h": 7,
+     "target": "star"
+    },
+    {
+     "id": "lid",
+     "type": "plank",
+     "x": 25,
+     "y": 16,
+     "len": 8,
+     "rot": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 34,
+     "y": 14,
+     "rot": 0
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 34,
+      "y": 14,
+      "rot": 0
+     }
+    ]
+   ],
+   "lesson": {
+    "word": "Density",
+    "text": "The bowling ball is heavy for its size, so it sank right to the bottom. The rubber ball is light for its size, so it floats."
+   }
+  },
+  {
+   "id": "sink-or-float-6",
+   "set": "water",
+   "title": "Bottoms Up",
+   "goal": "The button is at the bottom of the tank. Which ball will sink down and press it?",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 25,
+     "y": 0,
+     "w": 18,
+     "h": 12
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 43.5,
+     "y": 7.5,
+     "len": 15,
+     "rot": 18
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 24.5,
+     "y": 7.5,
+     "len": 15,
+     "rot": 18
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 28,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 13,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 13,
+     "y": 22,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 8,
+     "y": 0,
+     "w": 10,
+     "h": 7,
+     "target": "star"
+    },
+    {
+     "id": "lid",
+     "type": "plank",
+     "x": 38.5,
+     "y": 17,
+     "len": 9,
+     "rot": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "rubber"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 26,
+      "y": 18,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 26,
+     "y": 18,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Buoyancy",
+    "text": "Water pushes up on everything in it. If the push is bigger than the thing's weight, it floats. If not, down it goes!"
+   }
+  }
+ ],
+ "float-choice": [
+  {
+   "id": "float-choice-1",
+   "set": "water",
+   "title": "Floaty",
+   "goal": "Two balls are rolling! Catch the one that floats and send it into the tank, so it bobs at the star.",
+   "parts": [
+    {
+     "id": "shelfA",
+     "type": "plank",
+     "x": 6,
+     "y": 30,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "shelfB",
+     "type": "plank",
+     "x": 5.5,
+     "y": 18,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 2,
+     "y": 31.6,
+     "kind": "rubber",
+     "vx": 1.5
+    },
+    {
+     "id": "heavy",
+     "type": "ball",
+     "x": 2,
+     "y": 19.8,
+     "kind": "bowling",
+     "vx": 1.5
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 38,
+     "y": 0,
+     "w": 16,
+     "h": 10
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 37.5,
+     "y": 6,
+     "len": 12,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 54.5,
+     "y": 6,
+     "len": 12,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 38,
+     "y": 8,
+     "w": 16,
+     "h": 5,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 14,
+     "y": 5,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Density",
+    "text": "The bowling ball is heavy for its size, so it sank right to the bottom. The rubber ball is light for its size, so it floats."
+   }
+  },
+  {
+   "id": "float-choice-2",
+   "set": "water",
+   "title": "Stay on Top",
+   "goal": "Two balls are rolling! Catch the one that floats and send it into the tank, so it bobs at the star.",
+   "parts": [
+    {
+     "id": "shelfA",
+     "type": "plank",
+     "x": 5.5,
+     "y": 29,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "shelfB",
+     "type": "plank",
+     "x": 5.5,
+     "y": 19,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 2,
+     "y": 30.6,
+     "kind": "rubber",
+     "vx": 1.5
+    },
+    {
+     "id": "heavy",
+     "type": "ball",
+     "x": 2,
+     "y": 20.8,
+     "kind": "bowling",
+     "vx": 1.5
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 31,
+     "y": 0,
+     "w": 18,
+     "h": 14
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 30.5,
+     "y": 8,
+     "len": 16,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 49.5,
+     "y": 8,
+     "len": 16,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 31,
+     "y": 12,
+     "w": 18,
+     "h": 5,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 14,
+     "y": 10,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Floating",
+    "text": "Rubber is light for its size, so the water held the ball up at the top, right where the star was."
+   }
+  },
+  {
+   "id": "float-choice-3",
+   "set": "water",
+   "title": "Bob Along",
+   "goal": "Two balls are rolling! Catch the one that floats and send it into the tank, so it bobs at the star.",
+   "parts": [
+    {
+     "id": "shelfA",
+     "type": "plank",
+     "x": 5,
+     "y": 30,
+     "len": 10,
+     "rot": 0
+    },
+    {
+     "id": "shelfB",
+     "type": "plank",
+     "x": 4,
+     "y": 16,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 2,
+     "y": 31.6,
+     "kind": "rubber",
+     "vx": 1.5
+    },
+    {
+     "id": "heavy",
+     "type": "ball",
+     "x": 2,
+     "y": 17.8,
+     "kind": "bowling",
+     "vx": 1.5
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 37,
+     "y": 0,
+     "w": 15,
+     "h": 11
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 36.5,
+     "y": 6.5,
+     "len": 13,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 52.5,
+     "y": 6.5,
+     "len": 13,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 9,
+     "w": 15,
+     "h": 5,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 16
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 18,
+     "y": 20,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Density",
+    "text": "The bowling ball is heavy for its size, so it sank right to the bottom. The rubber ball is light for its size, so it floats."
+   }
+  },
+  {
+   "id": "float-choice-4",
+   "set": "water",
+   "title": "Which One Floats?",
+   "goal": "Two balls are rolling! Catch the one that floats and send it into the tank, so it bobs at the star.",
+   "parts": [
+    {
+     "id": "shelfA",
+     "type": "plank",
+     "x": 59,
+     "y": 30,
+     "len": 10,
+     "rot": 0
+    },
+    {
+     "id": "shelfB",
+     "type": "plank",
+     "x": 59.5,
+     "y": 19,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 62,
+     "y": 31.6,
+     "kind": "rubber",
+     "vx": -1.5
+    },
+    {
+     "id": "heavy",
+     "type": "ball",
+     "x": 62,
+     "y": 20.8,
+     "kind": "bowling",
+     "vx": -1.5
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 12,
+     "y": 0,
+     "w": 18,
+     "h": 14
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 30.5,
+     "y": 8,
+     "len": 16,
+     "rot": 18
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 11.5,
+     "y": 8,
+     "len": 16,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 12,
+     "y": 12,
+     "w": 18,
+     "h": 5,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 16
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 45,
+     "y": 20,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Floating",
+    "text": "Rubber is light for its size, so the water held the ball up at the top, right where the star was."
+   }
+  },
+  {
+   "id": "float-choice-5",
+   "set": "water",
+   "title": "Light as a Cork",
+   "goal": "Two balls are rolling! Catch the one that floats and send it into the tank, so it bobs at the star.",
+   "parts": [
+    {
+     "id": "shelfA",
+     "type": "plank",
+     "x": 5.5,
+     "y": 26,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "shelfB",
+     "type": "plank",
+     "x": 4,
+     "y": 16,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 2,
+     "y": 27.6,
+     "kind": "rubber",
+     "vx": 1.5
+    },
+    {
+     "id": "heavy",
+     "type": "ball",
+     "x": 2,
+     "y": 17.8,
+     "kind": "bowling",
+     "vx": 1.5
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 32,
+     "y": 0,
+     "w": 16,
+     "h": 13
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 31.5,
+     "y": 7.5,
+     "len": 15,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 48.5,
+     "y": 7.5,
+     "len": 15,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 32,
+     "y": 11,
+     "w": 16,
+     "h": 5,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 16
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 18,
+     "y": 18,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Density",
+    "text": "The bowling ball is heavy for its size, so it sank right to the bottom. The rubber ball is light for its size, so it floats."
+   }
+  }
+ ],
+ "float-free": [
+  {
+   "id": "float-free-1",
+   "set": "water",
+   "title": "Duck Dive",
+   "goal": "The duck is tied down under the water! Get the ball onto the button to cut it free.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 26,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 30,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 38,
+     "y": 0,
+     "w": 13,
+     "h": 12
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 37.5,
+     "y": 7.5,
+     "len": 15,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 51.5,
+     "y": 7.5,
+     "len": 15,
+     "rot": 6
+    },
+    {
+     "id": "anchor",
+     "type": "weight",
+     "x": 44,
+     "y": 2
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 44,
+     "y": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 38,
+     "y": 10,
+     "w": 13,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "string",
+     "type": "rope",
+     "a": "anchor",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 3,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Buoyancy",
+    "text": "The duck wanted to float up the whole time, but the rope held it down. Cut the rope, and up it pops!"
+   }
+  },
+  {
+   "id": "float-free-2",
+   "set": "water",
+   "title": "Pop Up!",
+   "goal": "The duck is tied down under the water! Get the ball onto the button to cut it free.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 8,
+     "y": 28,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 16,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 20,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 37,
+     "y": 0,
+     "w": 16,
+     "h": 10
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 36.5,
+     "y": 6.5,
+     "len": 13,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 53.5,
+     "y": 6.5,
+     "len": 13,
+     "rot": 6
+    },
+    {
+     "id": "anchor",
+     "type": "weight",
+     "x": 45,
+     "y": 2
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 45,
+     "y": 5
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 8,
+     "w": 16,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "string",
+     "type": "rope",
+     "a": "anchor",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 6,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Floating",
+    "text": "Ducks float because they are light for their size. The water pushed the duck up until it bobbed on top."
+   }
+  },
+  {
+   "id": "float-free-3",
+   "set": "water",
+   "title": "Let It Float",
+   "goal": "The duck is tied down under the water! Get the ball onto the button to cut it free.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 28,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 22,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 26,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 38,
+     "y": 0,
+     "w": 11,
+     "h": 11
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 37.5,
+     "y": 7,
+     "len": 14,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 49.5,
+     "y": 7,
+     "len": 14,
+     "rot": 6
+    },
+    {
+     "id": "anchor",
+     "type": "weight",
+     "x": 43,
+     "y": 2
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 43,
+     "y": 7
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 38,
+     "y": 9,
+     "w": 11,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "string",
+     "type": "rope",
+     "a": "anchor",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 5,
+     "rot": 22
+    }
+   ],
+   "lesson": {
+    "word": "Buoyancy",
+    "text": "The duck wanted to float up the whole time, but the rope held it down. Cut the rope, and up it pops!"
+   }
+  },
+  {
+   "id": "float-free-4",
+   "set": "water",
+   "title": "Bob Up",
+   "goal": "The duck is tied down under the water! Get the ball onto the button to cut it free.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 28,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 19,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 23,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 32,
+     "y": 0,
+     "w": 14,
+     "h": 13
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 31.5,
+     "y": 8,
+     "len": 16,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 46.5,
+     "y": 8,
+     "len": 16,
+     "rot": 6
+    },
+    {
+     "id": "anchor",
+     "type": "weight",
+     "x": 39,
+     "y": 2
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 39,
+     "y": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 32,
+     "y": 11,
+     "w": 14,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "string",
+     "type": "rope",
+     "a": "anchor",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 16
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Floating",
+    "text": "Ducks float because they are light for their size. The water pushed the duck up until it bobbed on top."
+   }
+  },
+  {
+   "id": "float-free-5",
+   "set": "water",
+   "title": "Surface!",
+   "goal": "The duck is tied down under the water! Get the ball onto the button to cut it free.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 28,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 16,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 20,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 38,
+     "y": 0,
+     "w": 16,
+     "h": 11
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 37.5,
+     "y": 7,
+     "len": 14,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 54.5,
+     "y": 7,
+     "len": 14,
+     "rot": 6
+    },
+    {
+     "id": "anchor",
+     "type": "weight",
+     "x": 46,
+     "y": 2
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 46,
+     "y": 5
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 38,
+     "y": 9,
+     "w": 16,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "string",
+     "type": "rope",
+     "a": "anchor",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 16
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Buoyancy",
+    "text": "The duck wanted to float up the whole time, but the rope held it down. Cut the rope, and up it pops!"
+   }
+  }
+ ],
+ "duck-race": [
+  {
+   "id": "duck-race-1",
+   "set": "water",
+   "title": "Duck Race",
+   "goal": "Help the duck reach the star! Put the fan where its breeze will push the duck along the water.",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 4,
+     "y": 0,
+     "w": 57,
+     "h": 9
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 3.5,
+     "y": 5.5,
+     "len": 11,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 61.5,
+     "y": 5.5,
+     "len": 11,
+     "rot": 6
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 13,
+     "y": 10
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 23,
+     "y": 7,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 6,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Drag",
+    "text": "The fan pushed the duck, and the water slowed it down. Water pushes back on anything moving through it. That's called drag."
+   }
+  },
+  {
+   "id": "duck-race-2",
+   "set": "water",
+   "title": "Breezy Bath",
+   "goal": "Help the duck reach the star! Put the fan where its breeze will push the duck along the water.",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 6,
+     "y": 0,
+     "w": 53,
+     "h": 9
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 5.5,
+     "y": 5.5,
+     "len": 11,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 59.5,
+     "y": 5.5,
+     "len": 11,
+     "rot": 6
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 15,
+     "y": 10
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 25,
+     "y": 7,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "bridge",
+     "type": "plank",
+     "x": 21,
+     "y": 17,
+     "len": 8,
+     "rot": 0
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 9,
+     "y": 6,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Force",
+    "text": "The air pushed the duck across the water. Something light that floats is easy to push, so a little breeze goes a long way."
+   }
+  },
+  {
+   "id": "duck-race-3",
+   "set": "water",
+   "title": "Paddle Power",
+   "goal": "Help the duck reach the star! Put the fan where its breeze will push the duck along the water.",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 4,
+     "y": 0,
+     "w": 56,
+     "h": 5
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 60.5,
+     "y": 3.5,
+     "len": 7,
+     "rot": 18
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 3.5,
+     "y": 3.5,
+     "len": 7,
+     "rot": 18
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 52,
+     "y": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 3,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "bridge",
+     "type": "plank",
+     "x": 47,
+     "y": 11,
+     "len": 6,
+     "rot": 0
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 55,
+     "y": 2,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Drag",
+    "text": "The fan pushed the duck, and the water slowed it down. Water pushes back on anything moving through it. That's called drag."
+   }
+  },
+  {
+   "id": "duck-race-4",
+   "set": "water",
+   "title": "Full Steam Ahead",
+   "goal": "Help the duck reach the star! Put the fan where its breeze will push the duck along the water.",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 3,
+     "y": 0,
+     "w": 55,
+     "h": 9
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 58.5,
+     "y": 5.5,
+     "len": 11,
+     "rot": 18
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 2.5,
+     "y": 5.5,
+     "len": 11,
+     "rot": 18
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 50,
+     "y": 10
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 34,
+     "y": 7,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "bridge",
+     "type": "plank",
+     "x": 44,
+     "y": 15,
+     "len": 7,
+     "rot": 0
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 53,
+     "y": 6,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Force",
+    "text": "The air pushed the duck across the water. Something light that floats is easy to push, so a little breeze goes a long way."
+   }
+  },
+  {
+   "id": "duck-race-5",
+   "set": "water",
+   "title": "Quack Attack",
+   "goal": "Help the duck reach the star! Put the fan where its breeze will push the duck along the water.",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
+     "x": 5,
+     "y": 0,
+     "w": 53,
+     "h": 7
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 4.5,
+     "y": 4.5,
+     "len": 9,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 58.5,
+     "y": 4.5,
+     "len": 9,
+     "rot": 6
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 10,
+     "y": 8
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 22,
+     "y": 5,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 8,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Drag",
+    "text": "The fan pushed the duck, and the water slowed it down. Water pushes back on anything moving through it. That's called drag."
+   }
+  }
+ ],
+ "paddle-wheel": [
+  {
+   "id": "paddle-wheel-1",
+   "set": "water",
+   "title": "Water Power",
+   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
+   "parts": [
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 14,
+     "y": 28
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 24,
+     "y": 13,
+     "len": 14
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 27,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 38,
+     "y": 0,
+     "w": 26,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 16,
+      "y": 4,
+      "rot": 0
+     }
+    ],
+    [
+     {
+      "slot": 0,
+      "x": 15,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 12,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
+   }
+  },
+  {
+   "id": "paddle-wheel-2",
+   "set": "water",
+   "title": "Splash and Spin",
+   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
+   "parts": [
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 24,
+     "y": 27
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 31,
+     "y": 13,
+     "len": 16
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 34,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 47,
+     "y": 0,
+     "w": 17,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 26,
+      "y": 4,
+      "rot": 0
+     }
+    ],
+    [
+     {
+      "slot": 0,
+      "x": 25,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 22,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Direction",
+    "text": "Water poured on one side of the wheel pushes that side down, so the wheel turns. Pour on the other side and it turns the other way!"
+   }
+  },
+  {
+   "id": "paddle-wheel-3",
+   "set": "water",
+   "title": "Wheel Deal",
+   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
+   "parts": [
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 15,
+     "y": 27
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 26,
+     "y": 12,
+     "len": 14
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 29,
+     "y": 14,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 40,
+     "y": 0,
+     "w": 24,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 17,
+      "y": 4,
+      "rot": 0
+     }
+    ],
+    [
+     {
+      "slot": 0,
+      "x": 16,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 13,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
+   }
+  },
+  {
+   "id": "paddle-wheel-4",
+   "set": "water",
+   "title": "Mill Pond",
+   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
+   "parts": [
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 16,
+     "y": 27
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 24,
+     "y": 15,
+     "len": 18
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 27,
+     "y": 17,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 42,
+     "y": 0,
+     "w": 22,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 18,
+      "y": 4,
+      "rot": 0
+     }
+    ],
+    [
+     {
+      "slot": 0,
+      "x": 17,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 14,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Direction",
+    "text": "Water poured on one side of the wheel pushes that side down, so the wheel turns. Pour on the other side and it turns the other way!"
+   }
+  },
+  {
+   "id": "paddle-wheel-5",
+   "set": "water",
+   "title": "Round and Round",
+   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
+   "parts": [
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 21,
+     "y": 28
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 30,
+     "y": 14,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 33,
+     "y": 16,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 47,
+     "y": 0,
+     "w": 17,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 23,
+      "y": 4,
+      "rot": 0
+     }
+    ],
+    [
+     {
+      "slot": 0,
+      "x": 22,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 19,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
+   }
+  },
+  {
+   "id": "paddle-wheel-6",
+   "set": "water",
+   "title": "Pour Decision",
+   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
+   "parts": [
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 17,
+     "y": 30
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 29,
+     "y": 14,
+     "len": 18
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 32,
+     "y": 16,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 47,
+     "y": 0,
+     "w": 17,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 19,
+      "y": 4,
+      "rot": 0
+     }
+    ],
+    [
+     {
+      "slot": 0,
+      "x": 18,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 15,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Direction",
+    "text": "Water poured on one side of the wheel pushes that side down, so the wheel turns. Pour on the other side and it turns the other way!"
+   }
+  }
+ ],
+ "tap-switch": [
+  {
+   "id": "tap-switch-1",
+   "set": "water",
+   "title": "Turn on the Tap",
+   "goal": "The button turns on the tap. Roll the ball onto the button and let the water do the work!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 7,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 17,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 21,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 28,
+     "y": 27,
+     "startBy": "button"
+    },
+    {
+     "id": "wheel",
+     "type": "waterwheel",
+     "x": 26,
+     "y": 4
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 36,
+     "y": 14,
+     "len": 14
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 39,
+     "y": 16,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 50,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 6,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "The button turned on the tap, the water turned the wheel, and the wheel ran the conveyor. One push started the whole chain!"
+   }
+  },
+  {
+   "id": "tap-switch-2",
+   "set": "water",
+   "title": "Water Works",
+   "goal": "The button turns on the tap. Roll the ball onto the button and let the water do the work!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 20,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 24,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 30,
+     "y": 28,
+     "startBy": "button"
+    },
+    {
+     "id": "wheel",
+     "type": "waterwheel",
+     "x": 28,
+     "y": 4
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 40,
+     "y": 12,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 43,
+     "y": 14,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 57,
+     "y": 0,
+     "w": 7,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 9,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
+   }
+  },
+  {
+   "id": "tap-switch-3",
+   "set": "water",
+   "title": "Flow Control",
+   "goal": "The button turns on the tap. Roll the ball onto the button and let the water do the work!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 29,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 19,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 23,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 32,
+     "y": 25,
+     "startBy": "button"
+    },
+    {
+     "id": "wheel",
+     "type": "waterwheel",
+     "x": 30,
+     "y": 4
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 39,
+     "y": 16,
+     "len": 15
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 42,
+     "y": 18,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 54,
+     "y": 0,
+     "w": 10,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 10,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "The button turned on the tap, the water turned the wheel, and the wheel ran the conveyor. One push started the whole chain!"
+   }
+  },
+  {
+   "id": "tap-switch-4",
+   "set": "water",
+   "title": "Button Bath",
+   "goal": "The button turns on the tap. Roll the ball onto the button and let the water do the work!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 29,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 16,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 20,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 28,
+     "y": 27,
+     "startBy": "button"
+    },
+    {
+     "id": "wheel",
+     "type": "waterwheel",
+     "x": 26,
+     "y": 4
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 37,
+     "y": 15,
+     "len": 18
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 40,
+     "y": 17,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 55,
+     "y": 0,
+     "w": 9,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
+   }
+  }
+ ],
+ "grand-water": [
+  {
+   "id": "grand-water-1",
+   "set": "water",
+   "title": "Waterworks",
+   "goal": "Two jobs: get the ball onto the button to turn on the tap, and put the paddle wheel where the water will turn it the right way.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 15,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 19,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 27,
+     "y": 29,
+     "startBy": "button"
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 34,
+     "y": 14,
+     "len": 16
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 37,
+     "y": 16,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 50,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 25,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Machines",
+    "text": "Button, tap, water, wheel, belt, conveyor! You built a machine where every part passes the push along to the next."
+   }
+  },
+  {
+   "id": "grand-water-2",
+   "set": "water",
+   "title": "The Mill",
+   "goal": "Two jobs: get the ball onto the button to turn on the tap, and put the paddle wheel where the water will turn it the right way.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 33,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 14,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 18,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 30,
+     "y": 24,
+     "startBy": "button"
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 37,
+     "y": 12,
+     "len": 14
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 40,
+     "y": 14,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 51,
+     "y": 0,
+     "w": 13,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 28,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Direction",
+    "text": "Water poured on one side of the wheel pushes that side down, so the wheel turns. Pour on the other side and it turns the other way!"
+   }
+  },
+  {
+   "id": "grand-water-3",
+   "set": "water",
+   "title": "Splash Machine",
+   "goal": "Two jobs: get the ball onto the button to turn on the tap, and put the paddle wheel where the water will turn it the right way.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 15,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 19,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 25,
+     "y": 25,
+     "startBy": "button"
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 34,
+     "y": 12,
+     "len": 16
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 37,
+     "y": 14,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 50,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 23,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Machines",
+    "text": "Button, tap, water, wheel, belt, conveyor! You built a machine where every part passes the push along to the next."
+   }
+  },
+  {
+   "id": "grand-water-4",
+   "set": "water",
+   "title": "Plumbing Puzzle",
+   "goal": "Two jobs: get the ball onto the button to turn on the tap, and put the paddle wheel where the water will turn it the right way.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 33,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 18,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 22,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 29,
+     "y": 26,
+     "startBy": "button"
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 38,
+     "y": 15,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 41,
+     "y": 17,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 55,
+     "y": 0,
+     "w": 9,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 7,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 27,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Direction",
+    "text": "Water poured on one side of the wheel pushes that side down, so the wheel turns. Pour on the other side and it turns the other way!"
+   }
+  }
  ]
 }/*END*/ as unknown as Record<string, LevelDef[]>;

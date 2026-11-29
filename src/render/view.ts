@@ -12,7 +12,7 @@ import {
   hamsterArt, hamsterStandArt, hamsterWheelArt, hookArt, plankArt, pulleyFrameArt, pulleyWheelArt,
   scissorsArt, weightArt, type Art,
   balloonArt, dominoArt, dominoesIconArt, fanBladesArt, fanBodyArt, fanIconArt, pinArt, popArt, seesawBeamArt, seesawFrameArt, seesawIconArt,
-  raftArt, duckArt, spoutArt, waterwheelArt, waterwheelStandArt, composite,
+  raftArt, duckArt, spoutArt, waterwheelArt, waterwheelStandArt, composite, bellArt, drumArt, barArt, barColour, BAR_COLOURS,
 } from '../art/parts.ts';
 
 export const PPM = 96;
@@ -63,6 +63,9 @@ function artFor(key: string): Art {
     case 'spout': return spoutArt();
     case 'wwstand': return waterwheelStandArt();
     case 'wwheel': return waterwheelArt();
+    case 'bell': return bellArt(Number(a));
+    case 'drum': return drumArt();
+    case 'bar': return barArt(Number(a) * CELL, barColour(Number(a)));
   }
   throw new Error(`no art for ${key}`);
 }
@@ -110,6 +113,10 @@ function keysFor(d: PartDef): string[] {
     case 'duck': return ['duck'];
     case 'spout': return ['spout'];
     case 'waterwheel': return ['wwstand', 'wwheel'];
+    case 'bell': return [`bell:${d.note}`];
+    case 'drum': return ['drum'];
+    case 'bar': return [`bar:${d.len}`];
+    case 'tune': return [];
   }
 }
 
@@ -217,7 +224,7 @@ export class View {
     this.scissors.forEach((s) => s.destroy());
     this.scissors.clear();
     this.pulleyStart.clear();
-    const order: PartDef['type'][] = ['water', 'goal', 'hook', 'pulley', 'spout', 'waterwheel', 'fan', 'plank', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'weight', 'crate', 'ball', 'duck', 'balloon'];
+    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'bell', 'bar', 'drum', 'hook', 'pulley', 'spout', 'waterwheel', 'fan', 'plank', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'weight', 'crate', 'ball', 'duck', 'balloon'];
     const defs = [...sim.level.parts].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
     for (const d of defs) {
       const it = this.makeItem(d);
@@ -289,6 +296,10 @@ export class View {
         break;
       case 'water':
         break;
+      case 'tune':
+        it.zone = new Graphics();
+        node.addChild(it.zone);
+        break;
       case 'waterwheel':
         it.main = add('wwstand');
         it.spin = add('wwheel');
@@ -355,6 +366,29 @@ export class View {
         }
         case 'water':
           break;
+        case 'tune':
+          this.drawTune(it.zone!, d, rt);
+          break;
+        case 'bell': case 'drum': case 'bar': {
+          if (d.type === 'bell' && d.hang && !it.zone) {
+            // the chain up to the ceiling mount (drawn once; it doesn't move)
+            const z = (it.zone = new Graphics());
+            const L = d.hang * CELL * PPM;
+            for (let yy = 4; yy < L; yy += 11) z.roundRect(-3.5, -yy - 9, 7, 12, 3.5).stroke({ width: 2.2, color: hex(PAL.ink) });
+            z.rect(-10, -L - 2, 20, 6).fill(hex(PAL.steel)).stroke({ width: 2, color: hex(PAL.ink) });
+            it.node.addChildAt(z, 0);
+          }
+          // Struck: a quick shiver that dies away.
+          const age = rt.rungTick === undefined ? 99 : sim.tick - rt.rungTick;
+          const k = age < 30 ? (1 - age / 30) : 0;
+          const wob = Math.sin(age * 1.9) * k;
+          it.node.position.set(sx(d.x * CELL) + (d.type === 'drum' ? wob * 2 : 0), sy(d.y * CELL) + (d.type === 'bar' ? wob * 2.5 : 0));
+          it.node.rotation = d.type === 'bar' ? -d.rot * (Math.PI / 12) : 0;
+          if (d.type === 'bell') it.main!.rotation = wob * 0.12; // swings on its mount; the chain stays put
+          if (d.type === 'drum') it.main!.scale.set(1 / RES, (1 - wob * 0.04) / RES);
+          it.main!.tint = k > 0.5 ? 0xffffee : 0xffffff;
+          break;
+        }
         case 'waterwheel': {
           it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
           it.spin!.rotation = -sim.poseOf(rt.rotor).a;
@@ -477,6 +511,28 @@ export class View {
         g.stroke({ width: 3, color: hex(PAL.skyDk), alpha: ramp * 0.55 * (1 - phase), cap: 'round' });
       }
     }
+  }
+
+  /** The tune card: one bubble per note, filled in as each one is played. */
+  private drawTune(g: Graphics, d: Extract<PartDef, { type: 'tune' }>, rt: { played?: string[]; done?: boolean }) {
+    g.clear();
+    const n = d.notes.length, gap = 46;
+    const x0 = STAGE_W / 2 - ((n - 1) * gap) / 2, y = 34;
+    g.roundRect(x0 - 34, y - 26, (n - 1) * gap + 68, 52, 26).fill({ color: hex(PAL.cream), alpha: 0.9 });
+    g.roundRect(x0 - 34, y - 26, (n - 1) * gap + 68, 52, 26).stroke({ width: 3, color: hex(PAL.ink), alpha: 0.6 });
+    d.notes.forEach((id, i) => {
+      const p = this.sim.level.parts.find((q) => q.id === id);
+      const col = p?.type === 'bar' ? BAR_COLOURS[barColour(p.len)][0] : PAL.mustard;
+      const on = rt.played?.includes(id);
+      const x = x0 + i * gap;
+      g.circle(x, y, 16).fill({ color: hex(on ? col : PAL.paper) });
+      g.circle(x, y, 16).stroke({ width: 3, color: hex(col) });
+      if (d.ordered && i < n - 1) g.moveTo(x + 19, y).lineTo(x + gap - 19, y).stroke({ width: 2.5, color: hex(PAL.ink), alpha: 0.35 });
+      // a little note glyph
+      g.circle(x - 3, y + 5, 4.5).fill({ color: hex(on ? PAL.cream : col) });
+      g.rect(x + 0.5, y - 9, 2.5, 14).fill({ color: hex(on ? PAL.cream : col) });
+    });
+    if (rt.done) g.roundRect(x0 - 34, y - 26, (n - 1) * gap + 68, 52, 26).stroke({ width: 4, color: 0x3f8f33 });
   }
 
   /** Pools of water (see-through, with a moving surface) and the streams pouring from taps. */
@@ -713,7 +769,7 @@ function rboxCorners(p: Extract<Prim, { k: 'rbox' }>): [number, number][] {
 /** Solid shapes where the physics has them right now (moving parts follow their bodies). */
 function livePrims(sim: Sim, d: PartDef): Prim[] {
   const rt = sim.parts.get(d.id);
-  if (!rt || d.type === 'goal' || d.type === 'water' || rt.popped) return [];
+  if (!rt || d.type === 'goal' || d.type === 'water' || d.type === 'tune' || rt.popped) return [];
   const at = (body: unknown, local: Prim[]) => {
     const p = sim.poseOf(body);
     const c = Math.cos(p.a), s = Math.sin(p.a);
@@ -729,7 +785,7 @@ function livePrims(sim: Sim, d: PartDef): Prim[] {
   if (d.type === 'seesaw') return [...partPrims(d).slice(0, 3), ...at(rt.beam, seesawBeamShape(d.len * CELL, d.pivot * CELL))];
   if (d.type === 'dominoes') return rt.bodies!.flatMap((b: unknown) => at(b, dominoShape()));
   if (d.type === 'balloon') return at(rt.body, balloonShape());
-  if (d.type === 'pin' || d.type === 'fan' || d.type === 'spout') return partPrims(d);
+  if (d.type === 'pin' || d.type === 'fan' || d.type === 'spout' || d.type === 'bell' || d.type === 'drum' || d.type === 'bar') return partPrims(d);
   if (d.type === 'waterwheel') return [...partPrims(d).slice(0, 3), ...at(rt.rotor, waterwheelShape())];
   const start = partPrims(d);
   const body = d.type === 'gear' ? rt.rotor : rt.body;

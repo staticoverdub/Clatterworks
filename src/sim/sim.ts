@@ -9,7 +9,7 @@ import { ROT_STEP_RAD, rotCos, rotSin } from './rot.ts';
 import { hashFloats } from './determinism-scene.ts';
 import {
   BALLS, BALLOON, BOWL, BUTTON, CRATE, DOMINO, FAN, PIN, SEESAW, WEIGHT, CONVEYOR, GEAR, HAMSTER, PULLEY,
-  WATER, RAFT, DUCK, SPOUT, WATERWHEEL, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
+  WATER, RAFT, DUCK, SPOUT, WATERWHEEL, DRUM, STRIKE, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, ropePoint, weightShape,
   type Prim,
@@ -54,6 +54,11 @@ export interface PartRuntime {
   onTick?: number;
   streamEnd?: number; // spout: where its water lands (world y, metres)
   wet?: boolean; // loose things: in the water right now
+  rungTick?: number; // bell, drum, bar: when it was last struck
+  strikes?: number; // how many times
+  inside?: number; // goal: ticks the target has been inside
+  done?: boolean; // goal or tune: finished
+  played?: string[]; // tune: the notes played so far
 }
 
 interface Loose { id: string; body: Id; reach: number; width: number; area: number; round: boolean; floats: boolean }
@@ -130,7 +135,6 @@ export class Sim {
   worstSeparationPair: [string, string] = ['', ''];
   private worstPair: [string, string] = ['', ''];
   private owners = new Map<number, string>();
-  private goalCount = 0;
   private ropes = new Map<string, { link: LinkDef & { type: 'rope' }; joint: Id; len: number; cut: boolean; cutTick?: number; popped?: boolean }>();
   private pulleys: PulleyRt[] = [];
   private loose: Loose[] = []; // free-moving objects that can trigger things and feel the wind
@@ -434,6 +438,22 @@ export class Sim {
         rt.onTick = 0;
         break;
       case 'water':
+      case 'tune':
+        rt.played = [];
+        break;
+      case 'bell':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, bellShape((p.hang ?? 0) * CELL), { friction: 0.4, restitution: 0.3 });
+        break;
+      case 'drum': {
+        rt.body = this.makeBody('static', x, y);
+        const [shell, skin] = drumShape();
+        rt.shapes = [...this.addPrims(rt.body, [shell], { friction: 0.6, restitution: 0.2 }), ...this.addPrims(rt.body, [skin], { friction: 0.6, restitution: DRUM.bounce })];
+        break;
+      }
+      case 'bar':
+        rt.body = this.makeBody('static', x, y, p.rot);
+        rt.shapes = this.addPrims(rt.body, barShape(p.len * CELL), { friction: 0.5, restitution: 0.35 });
         break;
       case 'raft':
         rt.body = this.makeBody('dynamic', x, y, 0, true);
@@ -598,10 +618,37 @@ export class Sim {
       const b = this.ownerOf(b2.b2Shape_GetBody(h.shapeIdB));
       const p = h.point;
       this.hits.push({ a, b, speed: h.approachSpeed, x: p.x, y: p.y });
+      if (h.approachSpeed >= STRIKE) {
+        this.strike(a);
+        this.strike(b);
+      }
       h.delete?.();
     }
     ev.delete?.();
     if (this.hits.length > 64) this.hits.splice(0, this.hits.length - 64);
+  }
+
+  /** A bell, drum or xylophone bar was hit hard enough to sound. Tunes listen for their notes. */
+  private strike(id: string) {
+    const rt = this.parts.get(id);
+    const t = rt?.def.type;
+    if (!rt || (t !== 'bell' && t !== 'bar' && t !== 'drum')) return;
+    if (rt.rungTick === this.tick) return; // one note per tick, however many contact points
+    rt.rungTick = this.tick;
+    rt.strikes = (rt.strikes ?? 0) + 1;
+    if (t === 'bell' && rt.strikes === 1) this.log('Ding! The bell rang');
+    for (const tr of this.parts.values()) {
+      const d = tr.def;
+      if (d.type !== 'tune' || tr.done) continue;
+      const played = tr.played!;
+      if (d.ordered) {
+        if (d.notes[played.length] === id) played.push(id);
+      } else if (d.notes.includes(id) && !played.includes(id)) played.push(id);
+      if (played.length === d.notes.length) {
+        tr.done = true;
+        this.log(d.notes.length > 1 ? 'The tune is played!' : 'Rang it!');
+      }
+    }
   }
 
   /** Impacts since last call (for sound). */
@@ -891,19 +938,29 @@ export class Sim {
         }
       } else if (d.type === 'balloon' && !rt.popped) {
         this.checkPop(rt);
-      } else if (d.type === 'goal' && !this.success) {
+      } else if (d.type === 'goal' && !rt.done) {
         const tr = this.parts.get(d.target);
         const t = tr?.popped ? undefined : tr?.body;
         if (!t) continue;
         const [px, py] = this.pos(t);
         const x0 = d.x * CELL, y0 = d.y * CELL;
         const inside = px >= x0 && px <= x0 + d.w * CELL && py >= y0 && py <= y0 + d.h * CELL;
-        this.goalCount = inside ? this.goalCount + 1 : 0;
-        if (this.goalCount >= 20) {
-          this.success = true;
-          this.successTick = this.tick;
-          this.log('Goal reached!');
-        }
+        rt.inside = inside ? (rt.inside ?? 0) + 1 : 0;
+        if (rt.inside >= 20) rt.done = true;
+      }
+    }
+    // Solved when every goal is met: each star reached (held there a moment) and each tune played.
+    if (!this.success) {
+      let any = false, all = true;
+      for (const rt of this.parts.values()) {
+        if (rt.def.type !== 'goal' && rt.def.type !== 'tune') continue;
+        any = true;
+        if (!rt.done) all = false;
+      }
+      if (any && all) {
+        this.success = true;
+        this.successTick = this.tick;
+        this.log('Goal reached!');
       }
     }
   }

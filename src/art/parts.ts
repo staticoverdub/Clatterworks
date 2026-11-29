@@ -13,6 +13,7 @@ import {
   BALLS, BALLOON, BOWL, BUTTON, CONVEYOR, CRATE, DOMINO, FAN, GEAR, HAMSTER, HOOK, PIN, PLANK, PULLEY, SEESAW, WEIGHT,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape,
+  BELL, DRUM, BAR, bellShape, drumShape, barShape,
   DUCK, RAFT, SPOUT, WATERWHEEL, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
   type BallKind, type Prim,
 } from '../sim/geometry.ts';
@@ -720,20 +721,105 @@ export function waterwheelStandArt(): Art {
     </g>`, 'c', clipOf(prims, 3.5));
 }
 
-/** Wooden hub with eight paddles. origin = axle. */
+/** A wooden wheel with eight paddles round its rim. origin = axle. */
 export function waterwheelArt(): Art {
   const prims = waterwheelShape();
   const box = bounds(prims);
-  const hub = m(WATERWHEEL.hubR) - 4;
+  const D = m(WATERWHEEL.disk) - 4;
   const paddles = prims.slice(1).map(px).map((p) => p.k === 'rbox'
-    ? `<rect x="${p.x - p.hw + 3}" y="${p.y - 1}" width="${2 * p.hw - 6}" height="2" fill="${PAL.woodLt}" transform="rotate(${p.deg.toFixed(3)} ${p.x} ${p.y})"/>` : '').join('');
+    ? `<rect x="${p.x - p.hw + 3}" y="${p.y - p.hh + 3}" width="${2 * p.hw - 6}" height="3" fill="${PAL.woodLt}" transform="rotate(${p.deg.toFixed(3)} ${p.x} ${p.y})"/>` : '').join('');
+  let spokes = '';
+  for (let k = 0; k < 4; k++) {
+    const a = (k * Math.PI) / 4;
+    spokes += `<line x1="${(Math.cos(a) * (D - 6)).toFixed(2)}" y1="${(Math.sin(a) * (D - 6)).toFixed(2)}" x2="${(-Math.cos(a) * (D - 6)).toFixed(2)}" y2="${(-Math.sin(a) * (D - 6)).toFixed(2)}" stroke="${PAL.woodDk}" stroke-width="5" stroke-linecap="round"/>`;
+  }
   return doc(box, `
-    ${base(prims, PAL.wood, 3.2)}
+    ${base(prims.slice(1), PAL.wood, 3)}
     ${paddles}
-    <circle r="${hub - 4}" fill="${PAL.woodDk}"/>
-    <circle r="${hub - 9}" fill="${PAL.wood}"/>
-    <circle r="7" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2.5"/>
+    ${base([prims[0]], PAL.wood)}
+    <circle r="${D - 5}" fill="${PAL.woodLt}"/>
+    <circle r="${D - 5}" fill="none" stroke="${PAL.woodDk}" stroke-width="2"/>
+    ${spokes}
+    <circle r="${m(WATERWHEEL.hubR)}" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2.5"/>
+    <circle r="${m(WATERWHEEL.hubR) - 6}" fill="${PAL.steelDk}"/>
+    <circle r="7" fill="${PAL.teal}" stroke="${PAL.ink}" stroke-width="2.5"/>
     <circle r="2" fill="${PAL.ink}"/>`);
+}
+
+// ---------- Music Room: bell, drum, xylophone bars ----------
+
+/** Rainbow colours for xylophone bars, low notes to high. */
+export const BAR_COLOURS = [
+  [PAL.tomato, PAL.tomatoDk, PAL.tomatoLt],
+  ['#F08A3C', '#C2651E', '#FFB27A'],
+  [PAL.mustard, PAL.mustardDk, PAL.mustardLt],
+  ['#7DB65A', '#57903A', '#A8D88A'],
+  [PAL.teal, PAL.tealDk, PAL.tealLt],
+  [PAL.sky, PAL.skyDk, PAL.skyLt],
+  [PAL.navyLt, PAL.navy, '#8C9AD0'],
+  ['#B07CC6', '#865A9C', '#D3A8E5'],
+] as const;
+
+/** Which colour a bar of this length gets (long bars are red and low, short ones purple and high). */
+export function barColour(len: number): number {
+  return Math.max(0, Math.min(7, Math.round((14 - len) * 0.75)));
+}
+
+export function bellArt(note = 0): Art {
+  const prims = bellShape();
+  const box = bounds(prims);
+  const B = BELL;
+  const dy = -m(B.dome.y), R = m(B.dome.r) - 4;
+  const ly = -m(B.lip.y), lhw = m(B.lip.hw) - 4, lhh = m(B.lip.hh) - 4;
+  const shade = note % 2 ? PAL.mustard : '#E7B24A';
+  return doc(box, `
+    ${base(prims.slice(0, 2), PAL.steel, 3)}
+    ${base(prims.slice(2), shade)}
+    <g clip-path="url(#c)">
+      <rect x="${-lhw - 6}" y="${dy}" width="${2 * lhw + 12}" height="${ly - dy + lhh}" fill="${PAL.mustardDk}" opacity="0.35"/>
+      <path d="M ${-R * 0.55} ${dy - R * 0.2} Q ${-R * 0.5} ${dy - R * 0.75} ${-R * 0.05} ${dy - R * 0.85}" fill="none" stroke="${PAL.mustardLt}" stroke-width="5" stroke-linecap="round"/>
+      <rect x="${-lhw}" y="${ly - lhh}" width="${2 * lhw}" height="3" fill="${PAL.mustardLt}"/>
+      <rect x="${-lhw}" y="${ly + lhh - 3}" width="${2 * lhw}" height="3" fill="${PAL.mustardDk}"/>
+      <path d="M ${-R * 0.9} ${dy + R * 0.55} H ${R * 0.9}" stroke="${PAL.mustardDk}" stroke-width="2"/>
+    </g>`, 'c', clipOf(prims.slice(2)));
+}
+
+/** A drum: red shell with a zig-zag cord, cream skin on top. origin = bottom centre. */
+export function drumArt(): Art {
+  const prims = drumShape();
+  const box = bounds(prims);
+  const S = DRUM.shell, K = DRUM.skin;
+  const sy0 = -m(S.y + S.hh) + 4, sy1 = -m(S.y - S.hh) - 4, hw = m(S.hw) - 4;
+  let zig = `M ${-hw} ${sy0 + 4}`;
+  const n = 6;
+  for (let i = 1; i <= n; i++) zig += ` L ${-hw + (2 * hw * i) / n} ${i % 2 ? sy1 - 4 : sy0 + 4}`;
+  return doc(box, `
+    ${base([prims[0]], PAL.tomato)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${sy0}" width="${2 * hw}" height="5" fill="${PAL.mustard}"/>
+      <rect x="${-hw}" y="${sy1 - 5}" width="${2 * hw}" height="5" fill="${PAL.mustard}"/>
+      <path d="${zig}" fill="none" stroke="${PAL.cream}" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="${-hw}" y="${sy0 + 5}" width="10" height="${sy1 - sy0 - 10}" fill="${PAL.tomatoLt}" opacity="0.6"/>
+      <rect x="${hw - 12}" y="${sy0 + 5}" width="12" height="${sy1 - sy0 - 10}" fill="${PAL.tomatoDk}" opacity="0.6"/>
+    </g>
+    ${base([prims[1]], PAL.cream, 3)}
+    <rect x="${-m(K.hw) + 3}" y="${-m(K.y + K.hh) + 3}" width="${2 * m(K.hw) - 6}" height="2" fill="#fff"/>`, 'c', clipOf([prims[0]]));
+}
+
+/** A xylophone bar, coloured by its note. origin = centre. */
+export function barArt(lenM: number, colour: number): Art {
+  const prims = barShape(lenM);
+  const box = bounds(prims);
+  const [c, dk, lt] = BAR_COLOURS[colour % BAR_COLOURS.length];
+  const hw = m(lenM / 2) - 3, hh = m(BAR.hh) - 3;
+  const nail = (x: number) => `<circle cx="${x}" cy="0" r="2.6" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="1.3"/>`;
+  return doc(box, `
+    ${base(prims, c, 3)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${hh * 0.7}" fill="${lt}"/>
+      <rect x="${-hw}" y="${hh * 0.45}" width="${2 * hw}" height="${hh}" fill="${dk}"/>
+    </g>
+    ${nail(-hw * 0.55)}${nail(hw * 0.55)}`, 'c', clipOf(prims, 3));
 }
 
 // ---------- composite icons (parts box) ----------
@@ -847,6 +933,9 @@ export function catalogue(): CatalogueEntry[] {
     { id: 'duck', name: 'Rubber duck', note: 'Floats high. Get it to the star!', art: duckArt(), shape: duckShape() },
     { id: 'spout', name: 'Tap', note: 'Pours water straight down.', art: spoutArt(), shape: spoutShape() },
     { id: 'waterwheel-stand', name: 'Paddle wheel stand', note: '', art: waterwheelStandArt(), shape: waterwheelStandShape() },
+    { id: 'bell', name: 'Bell', note: 'Rings when something hits it.', art: bellArt(0), shape: bellShape() },
+    { id: 'drum', name: 'Drum', note: 'Its springy skin bounces things up high. Boom!', art: drumArt(), shape: drumShape() },
+    ...[4, 8, 12].map((len) => ({ id: `bar-${len}`, name: `Xylophone bar (${len} cells)`, note: len === 4 ? 'Short bars sing high notes; long bars sing low ones.' : '', art: barArt(len * 0.25, barColour(len)), shape: barShape(len * 0.25) })),
     { id: 'waterwheel', name: 'Paddle wheel', note: 'Pouring water turns it; belt it to a conveyor.', art: waterwheelArt(), shape: waterwheelShape() },
   ];
 }

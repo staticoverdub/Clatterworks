@@ -44,7 +44,16 @@ export type PartDef =
   // origin = the nozzle's mouth.
   | { id: string; type: 'spout'; x: number; y: number; startBy?: string; movable?: boolean }
   // A paddle wheel turned by pouring water; belt it to a conveyor. origin = axle.
-  | { id: string; type: 'waterwheel'; x: number; y: number; movable?: boolean };
+  | { id: string; type: 'waterwheel'; x: number; y: number; movable?: boolean }
+  // ---- Music Room ----
+  // A bell hanging from its mount. Rings when something hits it hard enough. origin = the mount.
+  | { id: string; type: 'bell'; x: number; y: number; note: number; hang?: number; movable?: boolean } // hang: cells of chain up to its mount
+  // A drum: its skin is very springy, so things bounce high off it. origin = bottom centre.
+  | { id: string; type: 'drum'; x: number; y: number; movable?: boolean }
+  // A xylophone bar: plays a note when hit; shorter bars play higher notes. origin = centre.
+  | { id: string; type: 'bar'; x: number; y: number; len: number; rot: number; movable?: boolean }
+  // The tune to play: these parts must be struck, in this order if `ordered`. Not a solid part.
+  | { id: string; type: 'tune'; x: number; y: number; notes: string[]; ordered?: boolean };
 
 export type LinkDef =
   | { id: string; type: 'rope'; a: string; b: string; cutBy?: string }
@@ -120,3 +129,29 @@ export const PARTS_BENCH: Level = {
 export function cloneLevel(l: Level): Level {
   return JSON.parse(JSON.stringify(l));
 }
+
+// The third bench: the themed packs' parts (water, raft, duck, tap, paddle wheel, drum, bar, bell).
+export const THEMES_BENCH: Level = {
+  name: 'Themes bench',
+  parts: [
+    { id: 'water', type: 'water', x: 2, y: 0, w: 26, h: 10 },
+    { id: 'tankR', type: 'plank', x: 28.5, y: 6.5, len: 13, rot: 6 },
+    { id: 'rubber', type: 'ball', x: 5, y: 20, kind: 'rubber' },
+    { id: 'bowling', type: 'ball', x: 10, y: 22, kind: 'bowling' },
+    { id: 'crate', type: 'crate', x: 15, y: 18 },
+    { id: 'duck', type: 'duck', x: 19, y: 24 },
+    { id: 'raft', type: 'raft', x: 24, y: 14, len: 6 },
+    { id: 'rider', type: 'ball', x: 24, y: 20, kind: 'rubber' },
+    { id: 'tap', type: 'spout', x: 36, y: 30 },
+    { id: 'wheel', type: 'waterwheel', x: 37.5, y: 4 },
+    { id: 'conveyor', type: 'conveyor', x: 42, y: 12, len: 12 },
+    { id: 'box', type: 'crate', x: 44, y: 14 },
+    { id: 'bar', type: 'bar', x: 50, y: 24, len: 8, rot: 22 },
+    { id: 'marble', type: 'ball', x: 48, y: 30, kind: 'marble' },
+    { id: 'drum', type: 'drum', x: 58, y: 0 },
+    { id: 'bouncer', type: 'ball', x: 58, y: 28, kind: 'rubber' },
+    { id: 'bell', type: 'bell', x: 61, y: 20, note: 4, hang: 15.9 },
+    { id: 'tune', type: 'tune', x: 0, y: 0, notes: ['bar', 'drum'], ordered: true },
+  ],
+  links: [{ id: 'belt', type: 'belt', from: 'wheel', to: 'conveyor' }],
+};

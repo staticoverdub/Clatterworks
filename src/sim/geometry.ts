@@ -111,15 +111,46 @@ export const SPOUT = {
 
 // A paddle wheel on a stand, like the hamster wheel's. origin = axle; base 1 m below.
 export const WATERWHEEL = {
-  hubR: 0.22,
-  r: 0.62, // to the paddle tips
-  paddle: { hw: 0.2, hh: 0.045, r: 0.02 },
+  hubR: 0.22, // the belt pulley on its back
+  disk: 0.4, // the solid wooden wheel
+  r: 0.64, // to the paddle tips
+  paddle: { hw: 0.14, hh: 0.05, r: 0.02 },
   paddles: 8,
   density: 0.5,
   friction: 0.15, // N·m of axle friction
   legTop: 0.3, legFoot: { x: 0.5, y: -0.94 }, legR: 0.05,
   base: { y: -0.96, hw: 0.62, hh: 0.04, r: 0.02 }, // bottom at exactly -1 m
 };
+
+// ---- Music Room ----
+/** How hard a hit must be to make a part ring (m/s). */
+export const STRIKE = 0.6;
+
+// A brass bell hanging from a ceiling mount. origin = the mount (top).
+export const BELL = {
+  mount: { y: -0.03, hw: 0.14, hh: 0.03, r: 0.015 },
+  stem: { y1: -0.05, y2: -0.14, r: 0.035 },
+  dome: { y: -0.36, r: 0.22 },
+  lip: { y: -0.5, hw: 0.3, hh: 0.06, r: 0.05 },
+};
+
+// A drum standing on the floor. origin = bottom centre. The skin on top is very springy.
+export const DRUM = {
+  shell: { y: 0.2, hw: 0.36, hh: 0.2, r: 0.05 },
+  skin: { y: 0.42, hw: 0.4, hh: 0.035, r: 0.03 },
+  bounce: 0.92, // restitution of the skin
+};
+
+// A xylophone bar. origin = centre.
+export const BAR = { hh: 0.06, r: 0.03 };
+/** A bar's pitch from its length in cells: shorter is higher (C4..C6 across 14..4 cells). */
+export function barFreq(len: number): number {
+  return 523.25 * (8 / len);
+}
+/** A bell's pitch: note 0 = a deep bell, higher numbers ring higher (semitones above G3). */
+export function bellFreq(note: number): number {
+  return 196 * Math.pow(2, note / 12);
+}
 
 // ---------- primitives per part ----------
 
@@ -268,13 +299,33 @@ export function spoutShape(): Prim[] {
   ];
 }
 
+/** hangM: a chain this long runs up from the mount (solid, so balls can't pass through it). */
+export function bellShape(hangM = 0): Prim[] {
+  const B = BELL;
+  const chain: Prim[] = hangM > 0 ? [{ k: 'capsule', x1: 0, y1: 0, x2: 0, y2: hangM, r: 0.02 }] : [];
+  return [...chain,
+    { k: 'rbox', x: 0, ...B.mount },
+    { k: 'capsule', x1: 0, y1: B.stem.y1, x2: 0, y2: B.stem.y2, r: B.stem.r },
+    { k: 'circle', x: 0, y: B.dome.y, r: B.dome.r },
+    { k: 'rbox', x: 0, ...B.lip },
+  ];
+}
+
+export function drumShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...DRUM.shell }, { k: 'rbox', x: 0, ...DRUM.skin }];
+}
+
+export function barShape(lenM: number): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, hw: lenM / 2, hh: BAR.hh, r: BAR.r }];
+}
+
 // 45° steps from sqrt (correctly rounded everywhere).
 const H = Math.sqrt(0.5);
 const COS_SIN_45: [number, number][] = [[1, 0], [H, H], [0, 1], [-H, H], [-1, 0], [-H, -H], [0, -1], [H, -H]];
 
 export function waterwheelShape(): Prim[] {
   const W = WATERWHEEL;
-  const out: Prim[] = [{ k: 'circle', x: 0, y: 0, r: W.hubR }];
+  const out: Prim[] = [{ k: 'circle', x: 0, y: 0, r: W.disk }];
   const mid = W.r - W.paddle.hw;
   for (const [c, s] of COS_SIN_45) out.push({ k: 'rbox', x: c * mid, y: s * mid, hw: W.paddle.hw, hh: W.paddle.hh, r: W.paddle.r, q: [c, s] });
   return out;
