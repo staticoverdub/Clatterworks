@@ -32,10 +32,13 @@ const CUTS = {
   whoosh: [0, 0.38],
   splash: [0, 0.55],
   quack: [0, 0.17],
+  zap: [0, 0.3],
+  grow: [0, 1.15],
   'wheel-loop': null, // loops: keep whole (generated as seamless loops)
   'conveyor-loop': null,
   'fan-loop': null,
   'pour-loop': null,
+  'motor-loop': null,
 };
 
 const RAW = 'audio/sfx-raw', OUT = 'public/audio/sfx';

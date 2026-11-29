@@ -13,6 +13,8 @@ import {
   BALLS, BALLOON, BOWL, BUTTON, CONVEYOR, CRATE, DOMINO, FAN, GEAR, HAMSTER, HOOK, PIN, PLANK, PULLEY, SEESAW, WEIGHT,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape,
+  MUSHROOM, LEAF, TREE, APPLE, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape,
+  BATTERY, BULB, MOTOR, MAGNET, SOCKET, batteryShape, bulbShape, motorShape, magnetShape, socketShape,
   BELL, DRUM, BAR, bellShape, drumShape, barShape,
   DUCK, RAFT, SPOUT, WATERWHEEL, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
   type BallKind, type Prim,
@@ -35,6 +37,9 @@ export const PAL = {
   navy: '#2F3A5C', navyDk: '#1E2640', navyLt: '#56669A',
   ginger: '#E9A15A', gingerDk: '#C27A35', pink: '#F7C7B5', pinkDk: '#E39A86',
   rubber: '#4A4440', rubberLt: '#635B55',
+  leaf: '#6FAE4E', leafDk: '#4E8A35', leafLt: '#9FD27E',
+  bark: '#8C5A34', barkDk: '#6A4024', barkLt: '#B07C4E',
+  clay: '#D07A4A', clayDk: '#A85A30', clayLt: '#EBA07A',
 };
 
 export interface Art {
@@ -135,6 +140,17 @@ export function ballArt(kind: BallKind): Art {
         <ellipse cx="${ri * 0.28}" cy="${ri * 0.12}" rx="5" ry="6.5" fill="${PAL.ink}"/>
         <ellipse cx="${-ri * 0.48}" cy="${-ri * 0.52}" rx="${ri * 0.2}" ry="${ri * 0.11}" fill="#fff" opacity="0.55" transform="rotate(-35 ${-ri * 0.48} ${-ri * 0.52})"/>
       </g>`, 'c', clipOf(prims));
+  }
+  if (kind === 'steel') {
+    const ri = r - 3;
+    return doc(box, `
+      ${base(prims, PAL.steel, 3)}
+      <g clip-path="url(#c)">
+        <circle cx="${ri * 0.3}" cy="${ri * 0.35}" r="${ri}" fill="${PAL.steelDk}" opacity="0.7"/>
+        <circle cx="${-ri * 0.1}" cy="${-ri * 0.1}" r="${ri * 0.75}" fill="${PAL.steel}"/>
+        <path d="M ${-ri * 0.9} ${ri * 0.15} H ${ri * 0.9}" stroke="${PAL.steelLt}" stroke-width="2" opacity="0.8"/>
+        <ellipse cx="${-ri * 0.35}" cy="${-ri * 0.42}" rx="${ri * 0.32}" ry="${ri * 0.2}" fill="#fff" opacity="0.95" transform="rotate(-30 ${-ri * 0.35} ${-ri * 0.42})"/>
+      </g>`, 'c', clipOf(prims, 3));
   }
   // marble
   const ri = r - 3;
@@ -822,6 +838,210 @@ export function barArt(lenM: number, colour: number): Art {
     ${nail(-hw * 0.55)}${nail(hw * 0.55)}`, 'c', clipOf(prims, 3));
 }
 
+// ---------- Spark Factory: battery, bulb, motor, electromagnet, socket ----------
+
+/** A big battery with a + end. origin = bottom centre. */
+export function batteryArt(): Art {
+  const prims = batteryShape();
+  const box = bounds(prims);
+  const B = BATTERY.body;
+  const top = -m(B.y + B.hh) + 4, bot = -m(B.y - B.hh) - 4, hw = m(B.hw) - 4;
+  return doc(box, `
+    ${base([prims[1]], PAL.steel, 2.5)}
+    ${base([prims[0]], PAL.navy)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${top}" width="${2 * hw}" height="${(bot - top) * 0.38}" fill="${PAL.mustard}"/>
+      <rect x="${-hw}" y="${top}" width="${2 * hw}" height="3" fill="${PAL.mustardLt}"/>
+      <rect x="${-hw}" y="${top + (bot - top) * 0.38}" width="${2 * hw}" height="2.5" fill="${PAL.ink}"/>
+      <rect x="${-hw}" y="${top}" width="8" height="${bot - top}" fill="#fff" opacity="0.15"/>
+      <path d="M ${hw * 0.35} ${top + (bot - top) * 0.19} h 12 M ${hw * 0.35 + 6} ${top + (bot - top) * 0.19 - 6} v 12" stroke="${PAL.ink}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M ${-hw * 0.6} ${top + (bot - top) * 0.7} h 12" stroke="${PAL.navyLt}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M ${-4} ${top + (bot - top) * 0.52} l -5 9 h 7 l -4 9" fill="none" stroke="${PAL.mustard}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>`, 'c', clipOf([prims[0]]));
+}
+
+/** A light bulb, off (clear glass) or lit (glowing yellow). origin = bottom centre. */
+export function bulbArt(lit: boolean): Art {
+  const prims = bulbShape();
+  const box = bounds(prims);
+  const gy = -m(BULB.glass.y), R = m(BULB.glass.r) - 4;
+  const by = -m(BULB.base.y), bhw = m(BULB.base.hw) - 3, bhh = m(BULB.base.hh) - 3;
+  return doc(box, `
+    ${base([prims[0]], PAL.steel, 3)}
+    <path d="M ${-bhw} ${by - bhh / 2} h ${2 * bhw} M ${-bhw} ${by + 1} h ${2 * bhw} M ${-bhw} ${by + bhh / 2 + 2} h ${2 * bhw}" stroke="${PAL.steelDk}" stroke-width="2"/>
+    ${base([prims[1]], lit ? PAL.mustardLt : PAL.skyLt)}
+    <g clip-path="url(#c)">
+      ${lit ? `<circle cx="0" cy="${gy}" r="${R * 0.7}" fill="#FFF6C8"/>` : `<circle cx="${R * 0.3}" cy="${gy + R * 0.3}" r="${R}" fill="${PAL.sky}" opacity="0.35"/>`}
+      <path d="M -5 ${gy + R} L -4 ${gy + 2} M 5 ${gy + R} L 4 ${gy + 2}" stroke="${PAL.steelDk}" stroke-width="1.6"/>
+      <path d="M -4 ${gy + 2} q 2 -6 4 0 q 2 6 4 0" fill="none" stroke="${lit ? PAL.tomato : PAL.ironDk}" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="${-R * 0.42}" cy="${gy - R * 0.4}" rx="${R * 0.22}" ry="${R * 0.12}" fill="#fff" opacity="0.9" transform="rotate(-35 ${-R * 0.42} ${gy - R * 0.4})"/>
+    </g>`, 'c', clipOf([prims[1]]));
+}
+
+/** An electric motor. origin = the axle (the pulley on its front turns; see motorPulleyArt). */
+export function motorArt(): Art {
+  const prims = motorShape();
+  const box = bounds(prims);
+  const H = MOTOR.housing;
+  const hw = m(H.hw) - 4, hh = m(H.hh) - 4;
+  let vents = '';
+  for (let i = 0; i < 4; i++) vents += `<rect x="${-hw + 4}" y="${-hh + 6 + i * 8}" width="10" height="3.5" rx="1.5" fill="${PAL.tomatoDk}"/><rect x="${hw - 14}" y="${-hh + 6 + i * 8}" width="10" height="3.5" rx="1.5" fill="${PAL.tomatoDk}"/>`;
+  return doc(box, `
+    ${base([prims[1]], PAL.iron, 3)}
+    ${base([prims[0]], PAL.tomato)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="4" fill="${PAL.tomatoLt}"/>
+      ${vents}
+      <circle r="${m(MOTOR.pulleyR) + 5}" fill="${PAL.tomatoDk}"/>
+    </g>`, 'c', clipOf([prims[0]]));
+}
+
+/** The motor's spinning pulley (decoration inside the housing). origin = axle. */
+export function motorPulleyArt(): Art {
+  const R = m(MOTOR.pulleyR);
+  const e = Math.ceil(R + 2);
+  return doc({ x: -e, y: -e, w: 2 * e, h: 2 * e }, `
+    <circle r="${R}" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2.5"/>
+    <circle r="${R - 5}" fill="${PAL.steelLt}"/>
+    <path d="M ${-R + 4} 0 H ${R - 4} M 0 ${-R + 4} V ${R - 4}" stroke="${PAL.steelDk}" stroke-width="3" stroke-linecap="round"/>
+    <circle r="3" fill="${PAL.ink}"/>`);
+}
+
+/** An electromagnet: an iron core wound with copper wire. Glows a little when on. origin = centre. */
+export function magnetArt(on: boolean): Art {
+  const prims = magnetShape();
+  const box = bounds(prims);
+  const C = MAGNET.core;
+  const hw = m(C.hw) - 4, hh = m(C.hh) - 4;
+  let coil = '';
+  for (let y = -hh + 9; y < hh - 9; y += 5) coil += `<path d="M ${-hw} ${y} h ${2 * hw}" stroke="${on ? '#E0873A' : '#C46A2A'}" stroke-width="3.2"/><path d="M ${-hw} ${y - 1.2} h ${2 * hw}" stroke="${on ? '#FFC58A' : '#E0873A'}" stroke-width="1"/>`;
+  return doc(box, `
+    ${base(prims, PAL.iron)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="8" fill="${PAL.ironLt}"/>
+      <rect x="${-hw}" y="${hh - 8}" width="${2 * hw}" height="8" fill="${PAL.ironLt}"/>
+      ${coil}
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${2 * hh}" fill="${on ? PAL.mustardLt : 'none'}" opacity="0.25"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/** Two brass prongs on a plate: rest a steel ball across them to close the circuit. origin = bottom centre. */
+export function socketArt(): Art {
+  const prims = socketShape();
+  const box = bounds(prims);
+  return doc(box, `
+    ${base([prims[0]], PAL.iron, 2.5)}
+    ${base(prims.slice(1), PAL.mustard, 2.5)}
+    ${prims.slice(1).map(px).map((p) => p.k === 'capsule' ? `<line x1="${p.x1}" y1="${p.y1 - 1.5}" x2="${p.x2}" y2="${p.y2 - 1.5}" stroke="${PAL.mustardLt}" stroke-width="1.6" stroke-linecap="round"/>` : '').join('')}`);
+}
+
+// ---------- Wild Garden: mushroom, leaf, tree, apple, flower pot ----------
+
+/** A red-capped mushroom with cream spots. origin = bottom centre. */
+export function mushroomArt(): Art {
+  const prims = mushroomShape();
+  const box = bounds(prims);
+  const C = MUSHROOM.cap;
+  const cy = -m(C.y), chw = m(C.hw) - 4, chh = m(C.hh) - 4;
+  const spot = (x: number, y: number, r: number) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.75}" fill="${PAL.cream}"/>`;
+  return doc(box, `
+    ${base([prims[0]], PAL.cream)}
+    <rect x="${m(MUSHROOM.stem.hw) - 10}" y="${-m(MUSHROOM.stem.y + MUSHROOM.stem.hh) + 4}" width="5" height="${m(2 * MUSHROOM.stem.hh) - 8}" fill="${PAL.paper}" opacity="0.9"/>
+    ${base([prims[1]], PAL.tomato)}
+    <g clip-path="url(#c)">
+      <rect x="${-chw}" y="${cy + chh * 0.35}" width="${2 * chw}" height="${chh}" fill="${PAL.tomatoDk}"/>
+      ${spot(-chw * 0.55, cy - chh * 0.2, 6)}${spot(chw * 0.05, cy - chh * 0.45, 5)}${spot(chw * 0.6, cy - chh * 0.05, 6.5)}${spot(-chw * 0.15, cy + chh * 0.35, 3.5)}
+      <path d="M ${-chw * 0.8} ${cy - chh * 0.55} Q ${-chw * 0.5} ${cy - chh * 0.95} ${-chw * 0.1} ${cy - chh * 0.9}" fill="none" stroke="${PAL.tomatoLt}" stroke-width="3" stroke-linecap="round"/>
+    </g>`, 'c', clipOf([prims[1]]));
+}
+
+/** A green leaf with a midrib. origin = centre. */
+export function leafArt(): Art {
+  const prims = leafShape();
+  const box = bounds(prims);
+  const hw = m(LEAF.hw) - 3;
+  return doc(box, `
+    ${base(prims, PAL.leaf, 3)}
+    <path d="M ${-hw} 0 H ${hw}" stroke="${PAL.leafDk}" stroke-width="1.6"/>
+    <path d="M ${-hw * 0.5} -1 l 6 -2 M ${hw * 0.1} -1 l 6 -2 M ${-hw * 0.2} 1 l 6 2" stroke="${PAL.leafLt}" stroke-width="1.2" stroke-linecap="round"/>`);
+}
+
+/** An apple tree (the branch reaches to the right; flip it with dir -1). origin = bottom of the trunk. */
+export function treeArt(dir: 1 | -1 = 1): Art {
+  const prims = treeShape(dir);
+  const box = bounds(prims);
+  const T = TREE;
+  const cy = -m(T.crown.y), R = m(T.crown.r) - 4;
+  const thw = m(T.trunk.hw) - 4;
+  let bark = '';
+  for (let y = -m(2 * T.trunk.hh) + 20; y < -16; y += 26) bark += `<path d="M ${-thw + 3} ${y} q 4 6 0 12" fill="none" stroke="${PAL.barkDk}" stroke-width="1.8" stroke-linecap="round"/><path d="M ${thw - 4} ${y + 12} q -4 5 0 10" fill="none" stroke="${PAL.barkLt}" stroke-width="1.6" stroke-linecap="round"/>`;
+  const leafy = (x: number, y: number, r: number, c: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  return docWithClips(box, prims, `
+    ${base([prims[0], prims[2]], PAL.bark)}
+    <g clip-path="url(#t)">${bark}<rect x="${-thw}" y="${-m(2 * T.trunk.hh)}" width="5" height="${m(2 * T.trunk.hh)}" fill="${PAL.barkLt}" opacity="0.6"/></g>
+    ${base([prims[1]], PAL.leaf)}
+    <g clip-path="url(#c)">
+      ${leafy(R * 0.3, cy + R * 0.35, R * 0.85, PAL.leafDk)}
+      ${leafy(-R * 0.35, cy - R * 0.3, R * 0.45, PAL.leafLt)}
+      ${leafy(R * 0.25, cy - R * 0.45, R * 0.3, PAL.leafLt)}
+      ${leafy(-R * 0.55, cy + R * 0.3, R * 0.3, PAL.leaf)}
+      <path d="M ${-R * 0.6} ${cy - R * 0.1} q 8 -6 16 0 M ${R * 0.1} ${cy + R * 0.2} q 8 -6 16 0 M ${-R * 0.2} ${cy - R * 0.65} q 7 -5 14 0" fill="none" stroke="${PAL.leafDk}" stroke-width="2" stroke-linecap="round"/>
+    </g>`);
+}
+
+/** A document with two clip paths: c = the crown, t = the trunk and branch. */
+function docWithClips(box: Art['box'], prims: Prim[], body: string): Art {
+  const defs = `<defs><clipPath id="c">${clipOf([prims[1]])}</clipPath><clipPath id="t">${clipOf([prims[0], prims[2]])}</clipPath></defs>`;
+  return { box, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.x} ${box.y} ${box.w} ${box.h}" width="${box.w}" height="${box.h}">${defs}${body}</svg>` };
+}
+
+/** A shiny red apple with a stalk and leaf (drawn inside its circle). origin = centre. */
+export function appleArt(): Art {
+  const prims = appleShape();
+  const box = bounds(prims);
+  const R = m(APPLE.r) - 3;
+  return doc(box, `
+    ${base(prims, PAL.tomato, 3)}
+    <g clip-path="url(#c)">
+      <circle cx="${R * 0.3}" cy="${R * 0.35}" r="${R}" fill="${PAL.tomatoDk}" opacity="0.5"/>
+      <ellipse cx="${-R * 0.4}" cy="${-R * 0.25}" rx="${R * 0.22}" ry="${R * 0.35}" fill="${PAL.tomatoLt}" opacity="0.9"/>
+      <path d="M 0 ${-R * 0.95} q 1 ${R * 0.3} 0 ${R * 0.5}" stroke="${PAL.barkDk}" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <path d="M 1 ${-R * 0.62} q ${R * 0.45} ${-R * 0.35} ${R * 0.7} ${-R * 0.05} q ${-R * 0.35} ${R * 0.25} ${-R * 0.7} ${R * 0.05} Z" fill="${PAL.leaf}" stroke="${PAL.leafDk}" stroke-width="1"/>
+    </g>`, 'c', clipOf(prims, 3));
+}
+
+/** A terracotta flower pot full of soil. origin = bottom centre. */
+export function potArt(): Art {
+  const prims = potShape();
+  const box = bounds([...prims, ...potHeadShape().map((p) => ({ ...p, y: POT.start }))]);
+  const P = POT.pot;
+  const top = -m(P.y + P.hh) + 4, bot = -m(P.y - P.hh) - 4, hw = m(P.hw) - 4;
+  return doc(box, `
+    ${base(prims, PAL.clay)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${top}" width="${2 * hw}" height="9" fill="${PAL.clayLt}"/>
+      <rect x="${-hw}" y="${top + 9}" width="${2 * hw}" height="2.5" fill="${PAL.clayDk}"/>
+      <rect x="${-hw + 4}" y="${top + 1}" width="${2 * hw - 8}" height="5" rx="2.5" fill="${PAL.barkDk}"/>
+      <rect x="${hw - 10}" y="${top + 12}" width="10" height="${bot - top - 12}" fill="${PAL.clayDk}" opacity="0.6"/>
+      <path d="M ${-hw * 0.4} ${(top + bot) / 2 + 5} q 8 -5 16 0" fill="none" stroke="${PAL.clayLt}" stroke-width="2" stroke-linecap="round"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/** The sunflower's head: a brown seed disc ringed with yellow petals (all inside its platform). origin = centre. */
+export function potHeadArt(): Art {
+  const prims = potHeadShape();
+  const box = bounds(prims);
+  const hw = m(POT.head.hw) - 3, hh = m(POT.head.hh) - 3;
+  let petals = '';
+  for (let x = -hw + 4; x <= hw - 4; x += 7) petals += `<ellipse cx="${x}" cy="0" rx="3.2" ry="${hh}" fill="${PAL.mustardLt}"/>`;
+  return doc(box, `
+    ${base(prims, PAL.mustard, 3)}
+    <g clip-path="url(#c)">${petals}
+      <rect x="${-hw * 0.45}" y="${-hh}" width="${hw * 0.9}" height="${2 * hh}" rx="3" fill="${PAL.barkDk}"/>
+      <path d="M ${-hw * 0.3} -1 h ${hw * 0.6}" stroke="${PAL.bark}" stroke-width="1.5" stroke-dasharray="2 3"/>
+    </g>`, 'c', clipOf(prims, 3));
+}
+
 // ---------- composite icons (parts box) ----------
 
 /** Several drawings in one picture (for the parts box). Each gets its own clip ids. */
@@ -933,6 +1153,22 @@ export function catalogue(): CatalogueEntry[] {
     { id: 'duck', name: 'Rubber duck', note: 'Floats high. Get it to the star!', art: duckArt(), shape: duckShape() },
     { id: 'spout', name: 'Tap', note: 'Pours water straight down.', art: spoutArt(), shape: spoutShape() },
     { id: 'waterwheel-stand', name: 'Paddle wheel stand', note: '', art: waterwheelStandArt(), shape: waterwheelStandShape() },
+    { id: 'steel', name: 'Steel ball', note: 'Metal: it carries electricity, and magnets pull it.', art: ballArt('steel'), shape: [{ k: 'circle', x: 0, y: 0, r: BALLS.steel.r }] },
+    { id: 'battery', name: 'Battery', note: 'Pushes electricity round the wires.', art: batteryArt(), shape: batteryShape() },
+    { id: 'bulb-off', name: 'Light bulb', note: 'Lights up when its circuit is complete.', art: bulbArt(false), shape: bulbShape() },
+    { id: 'bulb-on', name: 'Light bulb (lit)', note: '', art: bulbArt(true), shape: bulbShape() },
+    { id: 'motor', name: 'Motor', note: 'Spins when switched on; belt it to a conveyor.', art: motorArt(), shape: motorShape() },
+    { id: 'motor-pulley', name: 'Motor pulley', note: '', art: motorPulleyArt(), shape: null, within: [{ k: 'rbox', x: 0, ...MOTOR.housing }] },
+    { id: 'magnet-off', name: 'Electromagnet', note: 'When switched on, pulls steel towards it.', art: magnetArt(false), shape: magnetShape() },
+    { id: 'magnet-on', name: 'Electromagnet (on)', note: '', art: magnetArt(true), shape: magnetShape() },
+    { id: 'socket', name: 'Socket', note: 'A steel ball resting on its prongs closes the circuit.', art: socketArt(), shape: socketShape() },
+    { id: 'mushroom', name: 'Mushroom', note: 'Its springy cap bounces things up high.', art: mushroomArt(), shape: mushroomShape() },
+    { id: 'leaf', name: 'Leaf', note: 'So light the air holds it up: it drifts down slowly.', art: leafArt(), shape: leafShape() },
+    { id: 'tree', name: 'Apple tree', note: 'Bump it hard and its apples fall.', art: treeArt(1), shape: treeShape(1) },
+    { id: 'tree-left', name: 'Apple tree (branch to the left)', note: '', art: treeArt(-1), shape: treeShape(-1) },
+    { id: 'apple', name: 'Apple', note: 'Falls when its tree is bumped.', art: appleArt(), shape: appleShape() },
+    { id: 'pot', name: 'Flower pot', note: 'Water it and the sunflower grows, lifting whatever sits on it.', art: potArt(), shape: potShape() },
+    { id: 'pot-head', name: 'Sunflower head', note: 'Rises as the flower grows.', art: potHeadArt(), shape: potHeadShape() },
     { id: 'bell', name: 'Bell', note: 'Rings when something hits it.', art: bellArt(0), shape: bellShape() },
     { id: 'drum', name: 'Drum', note: 'Its springy skin bounces things up high. Boom!', art: drumArt(), shape: drumShape() },
     ...[4, 8, 12].map((len) => ({ id: `bar-${len}`, name: `Xylophone bar (${len} cells)`, note: len === 4 ? 'Short bars sing high notes; long bars sing low ones.' : '', art: barArt(len * 0.25, barColour(len)), shape: barShape(len * 0.25) })),

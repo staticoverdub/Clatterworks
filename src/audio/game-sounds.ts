@@ -5,13 +5,13 @@ import type { Sim } from '../sim/sim.ts';
 import { sound, type LoopHandle, type Sfx } from './sound.ts';
 import { STRIKE, barFreq, bellFreq } from '../sim/geometry.ts';
 
-const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout', 'bell']);
+const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout', 'bell', 'battery', 'magnet', 'socket', 'motor']);
 
 /** The sound a loose thing makes when it hits something. */
 function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
   switch (d.type) {
     case 'ball':
-      return d.kind === 'rubber' ? { sfx: 'boing', heavy: 0.3 } : d.kind === 'bowling' ? { sfx: 'impact-heavy', heavy: 1 } : { sfx: 'marble', heavy: 0.1 };
+      return d.kind === 'rubber' ? { sfx: 'boing', heavy: 0.3 } : d.kind === 'bowling' ? { sfx: 'impact-heavy', heavy: 1 } : d.kind === 'steel' ? { sfx: 'metal', heavy: 0.4 } : { sfx: 'marble', heavy: 0.1 };
     case 'crate':
       return { sfx: 'crate', heavy: 0.5 };
     case 'weight':
@@ -24,6 +24,10 @@ function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
       return { sfx: 'quack', heavy: 0 };
     case 'raft':
       return { sfx: 'crate', heavy: 0.3 };
+    case 'apple':
+      return { sfx: 'crate', heavy: 0.1 };
+    case 'leaf':
+      return null;
     default:
       return null;
   }
@@ -55,6 +59,8 @@ export class GameSounds {
         if (P.type === 'bell') { sound.tone('bell', bellFreq(P.note), vol, pan); this.lastPair.set(k, now); }
         else if (P.type === 'bar') { sound.tone('bar', barFreq(P.len), vol, pan); this.lastPair.set(k, now); }
         else if (P.type === 'drum') { sound.tone('drum', 0, vol, pan); this.lastPair.set(k, now); }
+        else if (P.type === 'mushroom') { sound.play('boing', vol, { rate: 0.75, pan }); this.lastPair.set(k, now); }
+        else if (P.type === 'tree') { sound.play('impact-wood-light', vol, { rate: 0.8, pan }); this.lastPair.set(k, now); }
       }
       const va = A && voiceOf(A), vb = B && voiceOf(B);
       const v = va ?? vb;
@@ -89,6 +95,9 @@ export class GameSounds {
     } else if (text.startsWith('Button pressed')) sound.play('button');
     else if (text.startsWith('Snip')) sound.play('snip');
     else if (text.startsWith('Goal reached')) sound.play('win');
+    else if (text.startsWith('Light on') || text.startsWith('Magnet on') || text.startsWith('Motor running')) sound.play('zap', 0.9, { rate: 0.95 + Math.random() * 0.1 });
+    else if (text.startsWith('An apple fell')) sound.play('pop', 0.6, { rate: 0.7 + Math.random() * 0.1 });
+    else if (text.startsWith('The sunflower')) sound.play('grow');
     else if (text.startsWith('Splash')) sound.play('splash', 1, { rate: 0.9 + Math.random() * 0.2 });
     else if (text.startsWith('Pop!')) sound.play('pop', 1, { rate: 0.95 + Math.random() * 0.1 });
   }
@@ -106,6 +115,10 @@ export class GameSounds {
       } else if (d.type === 'spout' && rt.on) {
         if (!this.fans.has(d.id)) this.fans.set(d.id, sound.loop('pour-loop'));
         this.fans.get(d.id)?.setVolume(Math.min(1, (sim.tick - (rt.onTick ?? 0)) / 20));
+      } else if (d.type === 'motor') {
+        const w = Math.abs(sim.omega(d.id));
+        if (w > 0.5 && !this.wheels.has(d.id)) this.wheels.set(d.id, sound.loop('motor-loop'));
+        this.wheels.get(d.id)?.setVolume(Math.min(1, w / 10));
       } else if (d.type === 'waterwheel') {
         const w = Math.abs(sim.omega(d.id));
         if (w > 0.5 && !this.wheels.has(d.id)) this.wheels.set(d.id, sound.loop('wheel-loop'));

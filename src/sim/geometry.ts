@@ -15,7 +15,8 @@ export type Prim =
 export const BALLS = {
   rubber: { r: 0.3, density: 0.6, restitution: 0.75, friction: 0.7, rolling: 0.02 },
   bowling: { r: 0.35, density: 5, restitution: 0.05, friction: 0.4, rolling: 0.01 },
-  marble: { r: 0.1, density: 3, restitution: 0.4, friction: 0.3, rolling: 0.01 },
+  marble: { r: 0.1, density: 3, restitution: 0.4, friction: 0.3, rolling: 0.01 }, // glass
+  steel: { r: 0.15, density: 7.8, restitution: 0.3, friction: 0.4, rolling: 0.01 }, // a ball bearing: conducts, and magnets pull it
 } as const;
 export type BallKind = keyof typeof BALLS;
 
@@ -151,6 +152,40 @@ export function barFreq(len: number): number {
 export function bellFreq(note: number): number {
   return 196 * Math.pow(2, note / 12);
 }
+
+// ---- Spark Factory ----
+// A battery. origin = bottom centre.
+export const BATTERY = { body: { y: 0.22, hw: 0.32, hh: 0.22, r: 0.05 }, nub: { x: 0.2, y: 0.48, hw: 0.06, hh: 0.04, r: 0.015 } };
+// A light bulb on a little base. origin = bottom centre.
+export const BULB = { base: { y: 0.09, hw: 0.09, hh: 0.09, r: 0.02 }, glass: { y: 0.34, r: 0.17 }, litTicks: 20 };
+// An electric motor. origin = its axle; the feet are 0.3 m below. Belt it to a conveyor.
+export const MOTOR = { housing: { y: 0, hw: 0.28, hh: 0.22, r: 0.05 }, feet: { y: -0.26, hw: 0.3, hh: 0.04, r: 0.02 }, pulleyR: 0.12, speed: -10, torque: 400 };
+// An electromagnet: when switched on it pulls on steel and iron. origin = centre.
+export const MAGNET = { core: { hw: 0.17, hh: 0.24, r: 0.04 }, reach: 2.2, pull: 14 };
+// A socket: two brass prongs. A steel ball resting across them completes the circuit. origin = bottom centre.
+// The prongs lean out like a V, so a ball dropped near the middle rolls in and settles between them.
+export const SOCKET = { plate: { y: 0.03, hw: 0.36, hh: 0.03, r: 0.015 }, prong: { x1: 0.11, y1: 0.08, x2: 0.33, y2: 0.34, r: 0.035 }, catchHw: 0.1, catchTop: 0.5 };
+
+// ---- Wild Garden ----
+// A big spotty mushroom. origin = bottom centre.
+export const MUSHROOM = { stem: { y: 0.2, hw: 0.11, hh: 0.2, r: 0.05 }, cap: { y: 0.5, hw: 0.42, hh: 0.13, r: 0.12 }, bounce: 0.88 };
+// A leaf. Air drag (damping) is what makes it float down gently.
+export const LEAF = { hw: 0.2, hh: 0.035, r: 0.03, density: 0.3, damping: 6, wind: 0.12 };
+// An apple tree: trunk, a leafy crown, and one branch the apples hang from. origin = bottom of the trunk.
+export const TREE = {
+  trunk: { y: 1.1, hw: 0.13, hh: 1.1, r: 0.06 },
+  crown: { y: 2.45, r: 0.62 },
+  branch: { x: 0.6, y: 1.75, hw: 0.5, hh: 0.06, r: 0.04 },
+};
+export const APPLE = { r: 0.12, density: 0.9, restitution: 0.25, friction: 0.6, stem: 0.09 };
+// A flower pot; its sunflower head is a little platform that rises while the pot is watered.
+export const POT = {
+  pot: { y: 0.18, hw: 0.56, hh: 0.18, r: 0.05 }, // wide, so there's soil to water beside the flower
+  head: { hw: 0.22, hh: 0.05, r: 0.04 },
+  start: 0.52, // the head starts this high above the pot's bottom (just above the soil)
+  speed: 0.6, // m/s while watered
+  wetTicks: 3, // keeps growing this long after the water stops
+};
 
 // ---------- primitives per part ----------
 
@@ -317,6 +352,51 @@ export function drumShape(): Prim[] {
 
 export function barShape(lenM: number): Prim[] {
   return [{ k: 'rbox', x: 0, y: 0, hw: lenM / 2, hh: BAR.hh, r: BAR.r }];
+}
+
+export function batteryShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...BATTERY.body }, { k: 'rbox', ...BATTERY.nub }];
+}
+export function bulbShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...BULB.base }, { k: 'circle', x: 0, y: BULB.glass.y, r: BULB.glass.r }];
+}
+export function motorShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...MOTOR.housing }, { k: 'rbox', x: 0, ...MOTOR.feet }];
+}
+export function magnetShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, ...MAGNET.core }];
+}
+export function socketShape(): Prim[] {
+  const P = SOCKET.prong;
+  return [
+    { k: 'rbox', x: 0, ...SOCKET.plate },
+    { k: 'capsule', x1: -P.x1, y1: P.y1, x2: -P.x2, y2: P.y2, r: P.r },
+    { k: 'capsule', x1: P.x1, y1: P.y1, x2: P.x2, y2: P.y2, r: P.r },
+  ];
+}
+
+export function mushroomShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...MUSHROOM.stem }, { k: 'rbox', x: 0, ...MUSHROOM.cap }];
+}
+export function leafShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, hw: LEAF.hw, hh: LEAF.hh, r: LEAF.r }];
+}
+export function treeShape(dir: 1 | -1 = 1): Prim[] {
+  const T = TREE;
+  return [
+    { k: 'rbox', x: 0, ...T.trunk },
+    { k: 'circle', x: 0, y: T.crown.y, r: T.crown.r },
+    { k: 'rbox', ...T.branch, x: dir * T.branch.x },
+  ];
+}
+export function appleShape(): Prim[] {
+  return [{ k: 'circle', x: 0, y: 0, r: APPLE.r }];
+}
+export function potShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...POT.pot }];
+}
+export function potHeadShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, ...POT.head }];
 }
 
 // 45° steps from sqrt (correctly rounded everywhere).

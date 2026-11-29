@@ -651,6 +651,11 @@ const EMOJI: Record<string, string> = {
   'Ding! The bell rang': '🔔',
   'The tune is played!': '🎵',
   'Rang it!': '🎵',
+  'Light on!': '💡',
+  'Motor running': '⚙️',
+  'Magnet on': '🧲',
+  'An apple fell!': '🍎',
+  'The sunflower is growing!': '🌻',
 };
 
 app.ticker.add((t) => {

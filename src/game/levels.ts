@@ -8,7 +8,7 @@ import { GENERATED } from './levels-gen.ts';
 
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 /** Parts a player can place from the bin: loose things and planks. */
-export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' }>;
+export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' }>;
 export type PartTemplate = DistOmit<Placeable, 'id' | 'x' | 'y' | 'movable'>;
 
 export interface BinSlot {
@@ -346,6 +346,9 @@ export const SETS: { id: string; name: string; borrow?: string; after?: string }
   { id: 'advanced', name: 'Brain Busters', borrow: 'sandbox' },
   // Themed packs: each opens once Grand Machines is half done, so they can be played in any order.
   { id: 'water', name: 'Splash Lab', borrow: 'set:workshop', after: 'grand' },
+  { id: 'music', name: 'Music Room', borrow: 'set:hamster', after: 'grand' },
+  { id: 'electric', name: 'Spark Factory', borrow: 'set:pulleys', after: 'grand' },
+  { id: 'garden', name: 'Wild Garden', borrow: 'set:workshop', after: 'grand' },
 ];
 
 /** Every puzzle in play order: each set's hand-made puzzles, then its generated ones. */

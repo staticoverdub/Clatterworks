@@ -13,7 +13,7 @@ function bell(id: string, x: number, bottom: number, note: number): PartDef {
 const tune = (notes: string[], ordered = false): PartDef => ({ id: 'tune', type: 'tune', x: 0, y: 0, notes, ordered });
 
 const ding: Family = {
-  id: 'ding', set: 'music', count: 6, seed0: 30000,
+  id: 'ding', set: 'music', count: 8, seed0: 30000,
   titles: ['Ding!', 'Ring My Bell', 'Ding Dong', 'Bell Ringer', 'Ting!', 'Dinner Bell', 'Wake-Up Bell'],
   lessons: [
     { word: 'Vibration', text: 'When the ball hit the bell, the bell shook back and forth very fast. That shaking is called vibration, and vibrations make sound.' },
@@ -22,7 +22,7 @@ const ding: Family = {
   make(seed) {
     const R = rng(seed);
     const bx = R.int(3, 8), by = R.int(29, 33);
-    const kx = R.int(24, 52), kb = R.int(4, 16);
+    const kx = R.int(24, 52), kb = R.int(3, 10);
     const parts: PartDef[] = [
       { id: 'ball', type: 'ball', x: bx, y: by, kind: R.pick(['bowling', 'rubber'] as const) },
       bell('bell', kx, kb, R.int(0, 7)),
@@ -37,7 +37,7 @@ const ding: Family = {
 };
 
 const boomDing: Family = {
-  id: 'boom-ding', set: 'music', count: 6, seed0: 30500,
+  id: 'boom-ding', set: 'music', count: 8, seed0: 30500,
   titles: ['Boom, Ding!', 'Drum Jump', 'Bounce Up High', 'Big Boom', 'Trampoline Drum', 'Boom Bap'],
   lessons: [
     { word: 'Bounce', text: 'The drum skin is stretched tight like a trampoline. It pushed the ball back up, and its wobble made the boom!' },
@@ -46,10 +46,12 @@ const boomDing: Family = {
   make(seed) {
     const R = rng(seed);
     const sh = R.int(18, 24), sl = R.int(8, 14);
-    const kx = R.int(sl + 12, 54), kb = R.int(sh - 2, sh + 6);
+    // the ball drops off the shelf a little past its end; the bell hangs a few steps beyond,
+    // a bit lower than the shelf (a bounce never quite gets back as high as it started)
+    const kx = sl + R.int(8, 14), kb = R.int(Math.round(sh * 0.68), Math.round(sh * 0.8)); // above a floor bounce, below a drum bounce
     const c = cand(`boom-ding-${seed}`, 'music', 'The bell is up high! Put the drum where the ball will bounce off it and up into the bell.', [
       plank('shelf', sl / 2, sh, sl, 0),
-      { id: 'ball', type: 'ball', x: 2, y: sh + 1.6, kind: 'rubber', vx: R.pick([1.5, 2, 2.5]) },
+      { id: 'ball', type: 'ball', x: 2, y: sh + 1.6, kind: 'rubber', vx: R.pick([2.5, 3]) },
       bell('bell', kx, kb, R.int(0, 7)),
       tune(['bell']),
     ], [{ part: { type: 'drum' }, count: 1 }],

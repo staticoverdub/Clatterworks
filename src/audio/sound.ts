@@ -35,6 +35,9 @@ export const SFX = {
   splash: 0.55,
   quack: 0.5,
   'pour-loop': 0.3,
+  zap: 0.5,
+  grow: 0.5,
+  'motor-loop': 0.3,
 } as const;
 export type Sfx = keyof typeof SFX;
 

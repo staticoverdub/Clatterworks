@@ -2,7 +2,7 @@
 // Used by edit mode (no dropping a part inside another) and the debug overlay.
 // Not part of the simulation, so ordinary Math.sin/cos is fine here.
 
-import { BALLS, BUTTON, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
+import { BALLS, BUTTON, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape, type Prim } from './geometry.ts';
 import { CELL, type Level, type PartDef } from './level.ts';
 import { rotCos, rotSin } from './rot.ts';
@@ -43,6 +43,16 @@ export function partPrims(d: PartDef): Prim[] {
     case 'bell': local = bellShape((d.hang ?? 0) * CELL); break;
     case 'drum': local = drumShape(); break;
     case 'bar': local = barShape(d.len * CELL); rot = d.rot; break;
+    case 'battery': local = batteryShape(); break;
+    case 'bulb': local = bulbShape(); break;
+    case 'motor': local = motorShape(); break;
+    case 'magnet': local = magnetShape(); break;
+    case 'socket': local = socketShape(); break;
+    case 'mushroom': local = mushroomShape(); break;
+    case 'leaf': local = leafShape(); break;
+    case 'tree': local = treeShape(d.dir); break;
+    case 'apple': local = appleShape(); break;
+    case 'pot': local = [...potShape(), ...potHeadShape().map((p) => shift(p, 0, POT.start))]; break;
     case 'water': case 'tune': return [];
     case 'goal': return [];
   }

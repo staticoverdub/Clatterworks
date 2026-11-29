@@ -5,13 +5,13 @@
 <script type="module">
   import Box2DFactory from 'box2d3-wasm/compat';
   import { Sim } from './src/sim/sim.ts';
-  import { TEST_BENCH, PARTS_BENCH, THEMES_BENCH } from './src/sim/level.ts';
+  import { TEST_BENCH, PARTS_BENCH, THEMES_BENCH, LAB_BENCH } from './src/sim/level.ts';
   const b2 = await Box2DFactory();
   const one = (lv) => {
     const sim = new Sim(b2, JSON.parse(JSON.stringify(lv)));
     for (let i = 0; i < 12 * 60; i++) sim.step();
     return `${sim.stateHash()}@${sim.successTick}`;
   };
-  window.__result = { hash: `${one(TEST_BENCH)} ${one(PARTS_BENCH)} ${one(THEMES_BENCH)}`, successTick: '' };
+  window.__result = { hash: `${one(TEST_BENCH)} ${one(PARTS_BENCH)} ${one(THEMES_BENCH)} ${one(LAB_BENCH)}`, successTick: '' };
   document.getElementById('out').textContent = JSON.stringify(window.__result);
 </script></body></html>

@@ -16,7 +16,7 @@ console.log('search:', JSON.stringify(c.search));
 const b2 = await Box2DFactory();
 const L = assemble({ ...c, solution: [] }, pl);
 const sim = new Sim(b2, L);
-const watch = L.parts.filter((p) => ['ball', 'crate', 'duck', 'raft', 'balloon', 'weight'].includes(p.type));
+const watch = L.parts.filter((p) => ['ball', 'crate', 'duck', 'raft', 'balloon', 'weight', 'leaf', 'apple'].includes(p.type));
 for (let i = 0; i < secs * 60 && !sim.success; i++) {
   sim.step();
   if (i % 30 === 29) console.log(`t=${((i + 1) / 60).toFixed(1)} ` + watch.map((p) => { const q = sim.pose(p.id); return q ? `${p.id}(${(q.x / 0.25).toFixed(1)},${(q.y / 0.25).toFixed(1)})` : `${p.id}(-)`; }).join(' '));

@@ -35,6 +35,7 @@ export function mirror(c: Candidate): Candidate {
       case 'plank': case 'pin': case 'bar': return { ...p, x: fx(p.x), rot: fr(p.rot) };
       case 'seesaw': return { ...p, x: fx(p.x), pivot: p.len - p.pivot };
       case 'fan': return { ...p, x: fx(p.x), dir: p.dir === 1 ? -1 : 1 };
+      case 'tree': return { ...p, x: fx(p.x), dir: p.dir === 1 ? -1 : 1 };
       case 'dominoes': return { ...p, x: 64 - p.x - (p.n - 1) };
       case 'ball': return { ...p, x: fx(p.x), vx: p.vx ? -p.vx : p.vx };
       default: return { ...p, x: fx(p.x) };

@@ -9,7 +9,8 @@ import { ROT_STEP_RAD, rotCos, rotSin } from './rot.ts';
 import { hashFloats } from './determinism-scene.ts';
 import {
   BALLS, BALLOON, BOWL, BUTTON, CRATE, DOMINO, FAN, PIN, SEESAW, WEIGHT, CONVEYOR, GEAR, HAMSTER, PULLEY,
-  WATER, RAFT, DUCK, SPOUT, WATERWHEEL, DRUM, STRIKE, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
+  MUSHROOM, LEAF, APPLE, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape,
+  WATER, RAFT, DUCK, SPOUT, WATERWHEEL, DRUM, STRIKE, BULB, MOTOR, MAGNET, SOCKET, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, ropePoint, weightShape,
   type Prim,
@@ -59,9 +60,15 @@ export interface PartRuntime {
   inside?: number; // goal: ticks the target has been inside
   done?: boolean; // goal or tune: finished
   played?: string[]; // tune: the notes played so far
+  powered?: boolean; // bulb, motor, magnet: electricity is flowing to it
+  litFor?: number; // bulb: ticks it has been lit
+  closed?: boolean; // socket: steel is resting across its prongs
+  head?: Id; // pot: the sunflower's rising head (a kinematic body)
+  wetTick?: number; // pot: last tick the tap's water reached it
+  dropped?: boolean; // apple: has fallen from its tree
 }
 
-interface Loose { id: string; body: Id; reach: number; width: number; area: number; round: boolean; floats: boolean }
+interface Loose { id: string; body: Id; reach: number; width: number; area: number; round: boolean; floats: boolean; metal: boolean }
 
 export interface RopeView {
   id: string;
@@ -94,6 +101,8 @@ function lowReach(d: PartDef): number {
   if (d.type === 'balloon') return BALLOON.r;
   if (d.type === 'duck') return DUCK.body.r;
   if (d.type === 'raft') return RAFT.hh;
+  if (d.type === 'leaf') return LEAF.hh;
+  if (d.type === 'apple') return APPLE.r;
   return 0;
 }
 
@@ -105,6 +114,8 @@ function areaOf(d: PartDef): { area: number; round: boolean } {
   if (d.type === 'dominoes') return { area: 4 * DOMINO.hw * DOMINO.hh, round: false };
   if (d.type === 'duck') return { area: Math.PI * (DUCK.body.r * DUCK.body.r + DUCK.head.r * DUCK.head.r), round: true };
   if (d.type === 'raft') return { area: 2 * d.len * CELL * RAFT.hh, round: false };
+  if (d.type === 'leaf') return { area: 4 * LEAF.hw * LEAF.hh, round: false };
+  if (d.type === 'apple') return { area: Math.PI * APPLE.r * APPLE.r, round: true };
   return { area: 0, round: true };
 }
 
@@ -117,6 +128,8 @@ function windWidth(d: PartDef): number {
   if (d.type === 'dominoes') return 2 * DOMINO.hh;
   if (d.type === 'duck') return 2 * DUCK.body.r;
   if (d.type === 'raft') return 2 * RAFT.hh;
+  if (d.type === 'leaf') return LEAF.wind; // so light that a breeze would fling it: its drag does the rest
+  if (d.type === 'apple') return 2 * APPLE.r;
   return 0;
 }
 
@@ -162,6 +175,27 @@ export class Sim {
     for (const p of parts) this.buildPart(p);
     const links = [...level.links].sort((a, b) => (a.id < b.id ? -1 : 1));
     for (const l of links) this.buildLink(l);
+    this.hangApples();
+  }
+
+  /** Apples start fixed to their tree (a weld), until the tree is bumped. */
+  private hangApples() {
+    const b2 = this.b2;
+    for (const rt of [...this.parts.values()].sort((a, b) => (a.def.id < b.def.id ? -1 : 1))) {
+      const d = rt.def;
+      if (d.type !== 'apple' || !d.on) continue;
+      const tree = this.parts.get(d.on);
+      if (!tree?.body) continue;
+      const jd = b2.b2DefaultWeldJointDef();
+      jd.base.bodyIdA = tree.body;
+      jd.base.bodyIdB = rt.body;
+      const [ax, ay] = this.pos(rt.body);
+      const [tx, ty] = this.pos(tree.body);
+      jd.base.localFrameA.p.Set(ax - tx, ay - ty);
+      jd.base.localFrameB.p.Set(0, 0);
+      rt.joint = b2.b2CreateWeldJoint(this.world, jd);
+      jd.delete();
+    }
   }
 
   destroy() {
@@ -185,10 +219,10 @@ export class Sim {
 
   // ---------- building ----------
 
-  private makeBody(kind: 'static' | 'dynamic', x: number, y: number, rot = 0, bullet = false, opt: { gravityScale?: number; damping?: number; lockRotation?: boolean } = {}) {
+  private makeBody(kind: 'static' | 'dynamic' | 'kinematic', x: number, y: number, rot = 0, bullet = false, opt: { gravityScale?: number; damping?: number; lockRotation?: boolean } = {}) {
     const b2 = this.b2;
     const def = b2.b2DefaultBodyDef();
-    def.type = kind === 'static' ? b2.b2BodyType.b2_staticBody : b2.b2BodyType.b2_dynamicBody;
+    def.type = kind === 'static' ? b2.b2BodyType.b2_staticBody : kind === 'kinematic' ? b2.b2BodyType.b2_kinematicBody : b2.b2BodyType.b2_dynamicBody;
     def.position.Set(x, y);
     const q = new b2.b2Rot();
     q.c = rotCos(rot);
@@ -211,7 +245,7 @@ export class Sim {
     }
     const id = b2.b2CreateBody(this.world, def);
     def.delete();
-    if (kind === 'dynamic') this.dynamics.push(id);
+    if (kind !== 'static') this.dynamics.push(id);
     this.owners.set(id.index1, this.building);
     return id;
   }
@@ -455,6 +489,58 @@ export class Sim {
         rt.body = this.makeBody('static', x, y, p.rot);
         rt.shapes = this.addPrims(rt.body, barShape(p.len * CELL), { friction: 0.5, restitution: 0.35 });
         break;
+      case 'mushroom': {
+        rt.body = this.makeBody('static', x, y);
+        const [stem, cap] = mushroomShape();
+        rt.shapes = [...this.addPrims(rt.body, [stem], { friction: 0.6, restitution: 0.2 }), ...this.addPrims(rt.body, [cap], { friction: 0.6, restitution: MUSHROOM.bounce })];
+        break;
+      }
+      case 'leaf':
+        rt.body = this.makeBody('dynamic', x, y, 0, true, { damping: LEAF.damping });
+        rt.shapes = this.addPrims(rt.body, leafShape(), { density: LEAF.density, friction: 0.8 });
+        this.addLoose(p, rt.body);
+        break;
+      case 'tree':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, treeShape(p.dir), { friction: 0.6, restitution: 0.2 });
+        break;
+      case 'apple':
+        rt.body = this.makeBody('dynamic', x, y, 0, true);
+        rt.shapes = this.addPrims(rt.body, appleShape(), { density: APPLE.density, friction: APPLE.friction, restitution: APPLE.restitution, rolling: 0.03 });
+        this.addLoose(p, rt.body);
+        break;
+      case 'pot':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, potShape(), { friction: 0.7 });
+        rt.head = this.makeBody('kinematic', x, y + POT.start);
+        rt.shapes.push(...this.addPrims(rt.head, potHeadShape(), { friction: 0.9 }));
+        rt.wetTick = -99;
+        break;
+      case 'battery':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, batteryShape(), { friction: 0.6 });
+        break;
+      case 'bulb':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, bulbShape(), { friction: 0.4, restitution: 0.2 });
+        rt.litFor = 0;
+        break;
+      case 'magnet':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, magnetShape(), { friction: 0.6 });
+        break;
+      case 'socket':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, socketShape(), { friction: 0.6, restitution: 0.05 });
+        break;
+      case 'motor': {
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, motorShape(), { friction: 0.6 });
+        rt.rotor = this.makeBody('dynamic', x, y);
+        this.addPrims(rt.rotor, [{ k: 'circle', x: 0, y: 0, r: MOTOR.pulleyR }], { ghost: true, density: 1 });
+        rt.joint = this.axle(rt.body, rt.rotor, MOTOR.torque);
+        break;
+      }
       case 'raft':
         rt.body = this.makeBody('dynamic', x, y, 0, true);
         rt.shapes = this.addPrims(rt.body, raftShape(p.len * CELL), { density: RAFT.density, friction: RAFT.friction });
@@ -487,7 +573,8 @@ export class Sim {
 
   private addLoose(d: PartDef, body: Id) {
     const a = areaOf(d);
-    this.loose.push({ id: d.id, body, reach: lowReach(d), width: windWidth(d), area: a.area, round: a.round, floats: d.type !== 'balloon' && d.type !== 'dominoes' });
+    const metal = (d.type === 'ball' && d.kind === 'steel') || d.type === 'weight';
+    this.loose.push({ id: d.id, body, reach: lowReach(d), width: windWidth(d), area: a.area, round: a.round, floats: d.type !== 'balloon' && d.type !== 'dominoes', metal });
   }
 
   private buildLink(l: LinkDef) {
@@ -574,6 +661,7 @@ export class Sim {
     if (d.type === 'conveyor') return CONVEYOR.r;
     if (d.type === 'gear') return GEAR.pitch;
     if (d.type === 'waterwheel') return WATERWHEEL.hubR;
+    if (d.type === 'motor') return MOTOR.pulleyR;
     return 0.25;
   }
 
@@ -602,6 +690,7 @@ export class Sim {
       this.blow();
       this.float();
       this.pour();
+      this.attract();
       this.b2.b2World_Step(this.world, h, SUBSTEPS);
       this.collectHits();
     }
@@ -632,7 +721,8 @@ export class Sim {
   private strike(id: string) {
     const rt = this.parts.get(id);
     const t = rt?.def.type;
-    if (!rt || (t !== 'bell' && t !== 'bar' && t !== 'drum')) return;
+    if (rt && t === 'tree') return this.shake(rt);
+    if (!rt || (t !== 'bell' && t !== 'bar' && t !== 'drum' && t !== 'mushroom')) return;
     if (rt.rungTick === this.tick) return; // one note per tick, however many contact points
     rt.rungTick = this.tick;
     rt.strikes = (rt.strikes ?? 0) + 1;
@@ -648,6 +738,19 @@ export class Sim {
         tr.done = true;
         this.log(d.notes.length > 1 ? 'The tune is played!' : 'Rang it!');
       }
+    }
+  }
+
+  /** The tree was bumped hard: its apples let go. */
+  private shake(tree: PartRuntime) {
+    tree.rungTick = this.tick;
+    for (const rt of [...this.parts.values()].sort((a, b) => (a.def.id < b.def.id ? -1 : 1))) {
+      const d = rt.def;
+      if (d.type !== 'apple' || d.on !== tree.def.id || rt.dropped || !rt.joint) continue;
+      this.b2.b2DestroyJoint(rt.joint);
+      rt.joint = undefined;
+      rt.dropped = true;
+      this.log('An apple fell!');
     }
   }
 
@@ -667,6 +770,10 @@ export class Sim {
         b2.b2RevoluteJoint_SetMaxMotorTorque(rt.joint, 400);
         b2.b2RevoluteJoint_SetTargetMotorSpeed(rt.joint, HAMSTER.speed * t);
       }
+    }
+    for (const rt of this.parts.values()) {
+      if (rt.def.type === 'motor') b2.b2RevoluteJoint_SetTargetMotorSpeed(rt.joint, rt.powered ? MOTOR.speed : 0);
+      else if (rt.def.type === 'pot') this.grow(rt);
     }
     // Belts turn the same way, gears turn the opposite way. In id order.
     const links = [...this.level.links].sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -814,7 +921,9 @@ export class Sim {
         const owner = this.ownerOf(body);
         const target = this.parts.get(owner);
         const vw = SPOUT.speed * ramp;
-        if (target?.def.type === 'waterwheel' && target.rotor && body.index1 === target.rotor.index1) {
+        if (target?.def.type === 'pot') {
+          target.wetTick = this.tick;
+        } else if (target?.def.type === 'waterwheel' && target.rotor && body.index1 === target.rotor.index1) {
           const [ax] = this.pos(target.rotor);
           const lever = r.point.x - ax;
           const om = b2.b2Body_GetAngularVelocity(target.rotor);
@@ -832,6 +941,85 @@ export class Sim {
       f.delete?.();
       o.delete();
       t.delete();
+    }
+  }
+
+  /** A watered sunflower grows: its head rises (pushing up whatever sits on it) until full height. */
+  private grow(rt: PartRuntime) {
+    const b2 = this.b2;
+    const d = rt.def as Extract<PartDef, { type: 'pot' }>;
+    const [, hy] = this.pos(rt.head);
+    const top = d.y * CELL + POT.start + d.grow * CELL;
+    let v = 0;
+    if (this.tick - rt.wetTick! <= POT.wetTicks && hy < top) v = Math.min(POT.speed, (top - hy) / DT);
+    if (v > 0 && !rt.on) {
+      rt.on = true;
+      this.log('The sunflower is growing!');
+    }
+    const vel = new b2.b2Vec2(0, v);
+    b2.b2Body_SetLinearVelocity(rt.head, vel);
+    vel.delete();
+  }
+
+  /** Switched-on electromagnets pull steel and iron towards them (through anything: magnetism isn't blocked). */
+  private attract() {
+    const b2 = this.b2;
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'magnet' || !rt.powered) continue;
+      const mx = d.x * CELL, my = d.y * CELL;
+      for (const l of this.loose) {
+        if (!l.metal) continue;
+        const [px, py] = this.pos(l.body);
+        const dx = mx - px, dy = my - py;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > MAGNET.reach || dist < 1e-6) continue;
+        const f = MAGNET.pull * (1 - dist / MAGNET.reach) * (l.area / 0.0707); // a steel ball's area is 0.0707 m²
+        const F = new b2.b2Vec2((f * dx) / dist, (f * dy) / dist);
+        b2.b2Body_ApplyForceToCenter(l.body, F, true);
+        F.delete();
+      }
+    }
+  }
+
+  /** Which sockets have steel across their prongs, and so which wires carry current. */
+  private circuits() {
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'socket') continue;
+      const sx0 = d.x * CELL, sy0 = d.y * CELL;
+      rt.closed = this.loose.some((l) => {
+        if (!l.metal) return false;
+        const [px, py] = this.pos(l.body);
+        return Math.abs(px - sx0) <= SOCKET.catchHw && py >= sy0 && py <= sy0 + SOCKET.catchTop;
+      });
+    }
+    const was = new Map<string, boolean>();
+    for (const rt of this.parts.values()) {
+      if (rt.def.type === 'bulb' || rt.def.type === 'motor' || rt.def.type === 'magnet') {
+        was.set(rt.def.id, !!rt.powered);
+        rt.powered = false;
+      }
+    }
+    const links = [...this.level.links].sort((a, b) => (a.id < b.id ? -1 : 1));
+    for (const l of links) {
+      if (l.type !== 'wire') continue;
+      const dev = this.parts.get(l.to);
+      if (!dev || !this.parts.has(l.from)) continue;
+      const on = (l.via ?? []).every((id) => {
+        const sw = this.parts.get(id);
+        return !!sw && (sw.def.type === 'button' ? !!sw.pressed : !!sw.closed);
+      });
+      if (on) dev.powered = true;
+    }
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'bulb' && d.type !== 'motor' && d.type !== 'magnet') continue;
+      if (rt.powered && !was.get(d.id)) this.log(d.type === 'bulb' ? 'Light on!' : d.type === 'motor' ? 'Motor running' : 'Magnet on');
+      if (d.type === 'bulb') {
+        rt.litFor = rt.powered ? (rt.litFor ?? 0) + 1 : 0;
+        if (d.need && rt.litFor! >= BULB.litTicks) rt.done = true;
+      }
     }
   }
 
@@ -896,6 +1084,7 @@ export class Sim {
   private postStep() {
     const b2 = this.b2;
     this.splashes();
+    this.circuits();
     for (const rt of this.parts.values()) {
       const d = rt.def;
       if (d.type === 'bowl') {
@@ -953,7 +1142,8 @@ export class Sim {
     if (!this.success) {
       let any = false, all = true;
       for (const rt of this.parts.values()) {
-        if (rt.def.type !== 'goal' && rt.def.type !== 'tune') continue;
+        const d = rt.def;
+        if (d.type !== 'goal' && d.type !== 'tune' && !(d.type === 'bulb' && d.need)) continue;
         any = true;
         if (!rt.done) all = false;
       }

@@ -53,13 +53,35 @@ export type PartDef =
   // A xylophone bar: plays a note when hit; shorter bars play higher notes. origin = centre.
   | { id: string; type: 'bar'; x: number; y: number; len: number; rot: number; movable?: boolean }
   // The tune to play: these parts must be struck, in this order if `ordered`. Not a solid part.
-  | { id: string; type: 'tune'; x: number; y: number; notes: string[]; ordered?: boolean };
+  | { id: string; type: 'tune'; x: number; y: number; notes: string[]; ordered?: boolean }
+  // ---- Spark Factory ---- (wires are links: battery → switches → a device)
+  | { id: string; type: 'battery'; x: number; y: number }
+  // A bulb lights while its circuit is complete. need: the puzzle is solved by lighting it.
+  | { id: string; type: 'bulb'; x: number; y: number; need?: boolean }
+  | { id: string; type: 'motor'; x: number; y: number; movable?: boolean }
+  | { id: string; type: 'magnet'; x: number; y: number; movable?: boolean }
+  | { id: string; type: 'socket'; x: number; y: number; movable?: boolean }
+  // ---- Wild Garden ----
+  // A springy mushroom: things bounce high off its cap. origin = bottom centre.
+  | { id: string; type: 'mushroom'; x: number; y: number; movable?: boolean }
+  // A leaf: so light and flat that the air holds it up; it drifts down slowly. origin = centre.
+  | { id: string; type: 'leaf'; x: number; y: number; movable?: boolean }
+  // An apple tree. Bump it hard and its apples fall. dir: which way the branch reaches. origin = trunk bottom.
+  | { id: string; type: 'tree'; x: number; y: number; dir: 1 | -1 }
+  // An apple. on: the tree it hangs from (it falls when that tree is bumped). origin = centre.
+  | { id: string; type: 'apple'; x: number; y: number; on?: string; movable?: boolean }
+  // A flower pot. Water it and the sunflower grows up to `grow` cells, lifting whatever sits on it.
+  // origin = bottom centre of the pot.
+  | { id: string; type: 'pot'; x: number; y: number; grow: number; movable?: boolean };
 
 export type LinkDef =
   | { id: string; type: 'rope'; a: string; b: string; cutBy?: string }
   | { id: string; type: 'pulleyRope'; pulley: string; a: string; b: string }
   | { id: string; type: 'belt'; from: string; to: string }
-  | { id: string; type: 'mesh'; from: string; to: string };
+  | { id: string; type: 'mesh'; from: string; to: string }
+  // Electricity flows from the battery to the device while every switch in `via` is closed
+  // (a pressed button, or a socket with steel resting in it).
+  | { id: string; type: 'wire'; from: string; to: string; via?: string[] };
 
 export interface Level {
   name: string;
@@ -154,4 +176,35 @@ export const THEMES_BENCH: Level = {
     { id: 'tune', type: 'tune', x: 0, y: 0, notes: ['bar', 'drum'], ordered: true },
   ],
   links: [{ id: 'belt', type: 'belt', from: 'wheel', to: 'conveyor' }],
+};
+
+// The fourth bench: electricity and garden parts (battery, wires, socket, bulb, motor, magnet,
+// steel balls, mushroom, leaf, apple tree, growing sunflower).
+export const LAB_BENCH: Level = {
+  name: 'Lab bench',
+  parts: [
+    { id: 'steel', type: 'ball', x: 6, y: 20, kind: 'steel' },
+    { id: 'socket', type: 'socket', x: 6, y: 0 },
+    { id: 'battery', type: 'battery', x: 12, y: 0 },
+    { id: 'bulb', type: 'bulb', x: 16, y: 0, need: true },
+    { id: 'motor', type: 'motor', x: 20, y: 1.2 },
+    { id: 'conveyor', type: 'conveyor', x: 24, y: 8, len: 12 },
+    { id: 'box', type: 'crate', x: 26, y: 10 },
+    { id: 'magnet', type: 'magnet', x: 39, y: 6 },
+    { id: 'steel2', type: 'ball', x: 41, y: 14, kind: 'steel' },
+    { id: 'mushroom', type: 'mushroom', x: 53, y: 0 },
+    { id: 'bowling', type: 'ball', x: 53, y: 22, kind: 'bowling', vx: 0.4 },
+    { id: 'leaf', type: 'leaf', x: 30, y: 32 },
+    { id: 'tree', type: 'tree', x: 61, y: 0, dir: -1 },
+    { id: 'apple', type: 'apple', x: 58.5, y: 6.2, on: 'tree' },
+    { id: 'pot', type: 'pot', x: 46, y: 0, grow: 8 },
+    { id: 'apple2', type: 'apple', x: 46, y: 3 },
+    { id: 'tap', type: 'spout', x: 47, y: 30 },
+  ],
+  links: [
+    { id: 'w1', type: 'wire', from: 'battery', to: 'bulb', via: ['socket'] },
+    { id: 'w2', type: 'wire', from: 'battery', to: 'motor', via: ['socket'] },
+    { id: 'w3', type: 'wire', from: 'battery', to: 'magnet' },
+    { id: 'belt', type: 'belt', from: 'motor', to: 'conveyor' },
+  ],
 };

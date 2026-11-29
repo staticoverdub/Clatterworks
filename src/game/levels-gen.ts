@@ -13352,5 +13352,1940 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     "text": "Water poured on one side of the wheel pushes that side down, so the wheel turns. Pour on the other side and it turns the other way!"
    }
   }
+ ],
+ "ding": [
+  {
+   "id": "ding-1",
+   "set": "music",
+   "title": "Ding!",
+   "goal": "Ring the bell! Put the plank where it will send the ball into the bell.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 8,
+     "y": 29,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 40,
+     "y": 10.25,
+     "note": 5,
+     "hang": 25.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 17,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Vibration",
+    "text": "When the ball hit the bell, the bell shook back and forth very fast. That shaking is called vibration, and vibrations make sound."
+   }
+  },
+  {
+   "id": "ding-2",
+   "set": "music",
+   "title": "Ring My Bell",
+   "goal": "Ring the bell! Put the plank where it will send the ball into the bell.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 6,
+     "y": 33,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 29,
+     "y": 5.25,
+     "note": 1,
+     "hang": 30.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 22,
+     "y": 3,
+     "len": 6,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 13,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Sound waves",
+    "text": "The bell's shaking pushed on the air, and the air carried the sound to your ears, like ripples spreading across a pond."
+   }
+  },
+  {
+   "id": "ding-3",
+   "set": "music",
+   "title": "Ding Dong",
+   "goal": "Ring the bell! Put the plank where it will send the ball into the bell.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 61,
+     "y": 33,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 28,
+     "y": 6.25,
+     "note": 4,
+     "hang": 29.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 59,
+     "y": 6,
+     "rot": 4
+    }
+   ],
+   "lesson": {
+    "word": "Vibration",
+    "text": "When the ball hit the bell, the bell shook back and forth very fast. That shaking is called vibration, and vibrations make sound."
+   }
+  },
+  {
+   "id": "ding-4",
+   "set": "music",
+   "title": "Bell Ringer",
+   "goal": "Ring the bell! Put the plank where it will send the ball into the bell.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 60,
+     "y": 33,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 12,
+     "y": 5.25,
+     "note": 5,
+     "hang": 30.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 47,
+     "y": 3,
+     "len": 6,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 54,
+     "y": 17,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Sound waves",
+    "text": "The bell's shaking pushed on the air, and the air carried the sound to your ears, like ripples spreading across a pond."
+   }
+  },
+  {
+   "id": "ding-5",
+   "set": "music",
+   "title": "Ting!",
+   "goal": "Ring the bell! Put the plank where it will send the ball into the bell.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 59,
+     "y": 32,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 18,
+     "y": 6.25,
+     "note": 5,
+     "hang": 29.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 32,
+     "y": 3,
+     "len": 6,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 54,
+     "y": 11,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Vibration",
+    "text": "When the ball hit the bell, the bell shook back and forth very fast. That shaking is called vibration, and vibrations make sound."
+   }
+  },
+  {
+   "id": "ding-6",
+   "set": "music",
+   "title": "Dinner Bell",
+   "goal": "Ring the bell! Put the plank where it will send the ball into the bell.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 32,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 44,
+     "y": 5.25,
+     "note": 2,
+     "hang": 30.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 37,
+     "y": 4,
+     "len": 8,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 14,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Sound waves",
+    "text": "The bell's shaking pushed on the air, and the air carried the sound to your ears, like ripples spreading across a pond."
+   }
+  },
+  {
+   "id": "ding-7",
+   "set": "music",
+   "title": "Wake-Up Bell",
+   "goal": "Ring the bell! Put the plank where it will send the ball into the bell.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 8,
+     "y": 31,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 48,
+     "y": 12.25,
+     "note": 2,
+     "hang": 23.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 13,
+     "rot": 22
+    }
+   ],
+   "lesson": {
+    "word": "Vibration",
+    "text": "When the ball hit the bell, the bell shook back and forth very fast. That shaking is called vibration, and vibrations make sound."
+   }
+  },
+  {
+   "id": "ding-8",
+   "set": "music",
+   "title": "Ding! 8",
+   "goal": "Ring the bell! Put the plank where it will send the ball into the bell.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 6,
+     "y": 33,
+     "kind": "bowling"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 27,
+     "y": 7.25,
+     "note": 7,
+     "hang": 28.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 16,
+     "y": 4,
+     "len": 8,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 9,
+     "y": 21,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Sound waves",
+    "text": "The bell's shaking pushed on the air, and the air carried the sound to your ears, like ripples spreading across a pond."
+   }
+  }
+ ],
+ "boom-ding": [
+  {
+   "id": "boom-ding-1",
+   "set": "music",
+   "title": "Boom, Ding!",
+   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 58.5,
+     "y": 19,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 62,
+     "y": 20.6,
+     "kind": "rubber",
+     "vx": -2.5
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 39,
+     "y": 15.25,
+     "note": 4,
+     "hang": 20.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "drum"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 47,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Bounce",
+    "text": "The drum skin is stretched tight like a trampoline. It pushed the ball back up, and its wobble made the boom!"
+   }
+  },
+  {
+   "id": "boom-ding-2",
+   "set": "music",
+   "title": "Drum Jump",
+   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 4,
+     "y": 22,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 2,
+     "y": 23.6,
+     "kind": "rubber",
+     "vx": 3
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 22,
+     "y": 17.25,
+     "note": 3,
+     "hang": 18.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "drum"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 15,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Vibration",
+    "text": "A drum's skin wobbles when something hits it. The wobble pushes the air, and the air carries the boom to your ears."
+   }
+  },
+  {
+   "id": "boom-ding-3",
+   "set": "music",
+   "title": "Bounce Up High",
+   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 59,
+     "y": 20,
+     "len": 10,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 62,
+     "y": 21.6,
+     "kind": "rubber",
+     "vx": -2.5
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 45,
+     "y": 17.25,
+     "note": 5,
+     "hang": 18.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "drum"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 48,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Bounce",
+    "text": "The drum skin is stretched tight like a trampoline. It pushed the ball back up, and its wobble made the boom!"
+   }
+  },
+  {
+   "id": "boom-ding-4",
+   "set": "music",
+   "title": "Big Boom",
+   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 5.5,
+     "y": 20,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 2,
+     "y": 21.6,
+     "kind": "rubber",
+     "vx": 2.5
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 21,
+     "y": 16.25,
+     "note": 1,
+     "hang": 19.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "drum"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 17,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Vibration",
+    "text": "A drum's skin wobbles when something hits it. The wobble pushes the air, and the air carries the boom to your ears."
+   }
+  },
+  {
+   "id": "boom-ding-5",
+   "set": "music",
+   "title": "Trampoline Drum",
+   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 57,
+     "y": 18,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 62,
+     "y": 19.6,
+     "kind": "rubber",
+     "vx": -2.5
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 38,
+     "y": 15.25,
+     "note": 5,
+     "hang": 20.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "drum"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 45,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Bounce",
+    "text": "The drum skin is stretched tight like a trampoline. It pushed the ball back up, and its wobble made the boom!"
+   }
+  },
+  {
+   "id": "boom-ding-6",
+   "set": "music",
+   "title": "Boom Bap",
+   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 59,
+     "y": 23,
+     "len": 10,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 62,
+     "y": 24.6,
+     "kind": "rubber",
+     "vx": -2.5
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 43,
+     "y": 18.25,
+     "note": 5,
+     "hang": 17.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "drum"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 48,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Vibration",
+    "text": "A drum's skin wobbles when something hits it. The wobble pushes the air, and the air carries the boom to your ears."
+   }
+  },
+  {
+   "id": "boom-ding-7",
+   "set": "music",
+   "title": "Boom, Ding! 7",
+   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 58.5,
+     "y": 22,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 62,
+     "y": 23.6,
+     "kind": "rubber",
+     "vx": -2.5
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 42,
+     "y": 19.25,
+     "note": 0,
+     "hang": 16.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "drum"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 47,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Bounce",
+    "text": "The drum skin is stretched tight like a trampoline. It pushed the ball back up, and its wobble made the boom!"
+   }
+  },
+  {
+   "id": "boom-ding-8",
+   "set": "music",
+   "title": "Boom, Ding! 8",
+   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 5.5,
+     "y": 21,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 2,
+     "y": 22.6,
+     "kind": "rubber",
+     "vx": 2.5
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 22,
+     "y": 19.25,
+     "note": 0,
+     "hang": 16.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "drum"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 17,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Vibration",
+    "text": "A drum's skin wobbles when something hits it. The wobble pushes the air, and the air carries the boom to your ears."
+   }
+  }
+ ],
+ "scale": [
+  {
+   "id": "scale-1",
+   "set": "music",
+   "title": "Do Re Mi",
+   "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 7,
+     "y": 34,
+     "kind": "rubber"
+    },
+    {
+     "id": "bar1",
+     "type": "bar",
+     "x": 11,
+     "y": 30,
+     "len": 12,
+     "rot": 23
+    },
+    {
+     "id": "bar2",
+     "type": "bar",
+     "x": 23,
+     "y": 25,
+     "len": 10,
+     "rot": 23
+    },
+    {
+     "id": "bar3",
+     "type": "bar",
+     "x": 44,
+     "y": 20,
+     "len": 8,
+     "rot": 23
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bar1",
+      "bar2",
+      "bar3"
+     ],
+     "ordered": true
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 8
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 31,
+     "y": 22,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Pitch",
+    "text": "Short bars wobble fast and sing high notes. Long bars wobble slowly and sing low notes. How high or low a note sounds is called pitch."
+   }
+  },
+  {
+   "id": "scale-2",
+   "set": "music",
+   "title": "Going Down",
+   "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 33,
+     "kind": "rubber"
+    },
+    {
+     "id": "bar1",
+     "type": "bar",
+     "x": 8,
+     "y": 29,
+     "len": 12,
+     "rot": 23
+    },
+    {
+     "id": "bar2",
+     "type": "bar",
+     "x": 20,
+     "y": 23,
+     "len": 10,
+     "rot": 23
+    },
+    {
+     "id": "bar3",
+     "type": "bar",
+     "x": 40,
+     "y": 18,
+     "len": 8,
+     "rot": 23
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bar1",
+      "bar2",
+      "bar3"
+     ],
+     "ordered": true
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 6
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 28,
+     "y": 19,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Melody",
+    "text": "You played the notes one after another, in order. That's all a tune is: notes in a row!"
+   }
+  },
+  {
+   "id": "scale-3",
+   "set": "music",
+   "title": "Musical Stairs",
+   "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 32,
+     "kind": "rubber"
+    },
+    {
+     "id": "bar1",
+     "type": "bar",
+     "x": 9,
+     "y": 28,
+     "len": 12,
+     "rot": 23
+    },
+    {
+     "id": "bar2",
+     "type": "bar",
+     "x": 21,
+     "y": 24,
+     "len": 10,
+     "rot": 23
+    },
+    {
+     "id": "bar3",
+     "type": "bar",
+     "x": 40,
+     "y": 19,
+     "len": 8,
+     "rot": 23
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bar1",
+      "bar2",
+      "bar3"
+     ],
+     "ordered": true
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 6
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 29,
+     "y": 21,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Pitch",
+    "text": "Short bars wobble fast and sing high notes. Long bars wobble slowly and sing low notes. How high or low a note sounds is called pitch."
+   }
+  },
+  {
+   "id": "scale-4",
+   "set": "music",
+   "title": "Plinky Plonk",
+   "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 7,
+     "y": 34,
+     "kind": "rubber"
+    },
+    {
+     "id": "bar1",
+     "type": "bar",
+     "x": 11,
+     "y": 30,
+     "len": 12,
+     "rot": 23
+    },
+    {
+     "id": "bar2",
+     "type": "bar",
+     "x": 30,
+     "y": 25,
+     "len": 10,
+     "rot": 23
+    },
+    {
+     "id": "bar3",
+     "type": "bar",
+     "x": 41,
+     "y": 21,
+     "len": 8,
+     "rot": 23
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bar1",
+      "bar2",
+      "bar3"
+     ],
+     "ordered": true
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 6
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 19,
+     "y": 26,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Melody",
+    "text": "You played the notes one after another, in order. That's all a tune is: notes in a row!"
+   }
+  },
+  {
+   "id": "scale-5",
+   "set": "music",
+   "title": "Low and High",
+   "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 33,
+     "kind": "rubber"
+    },
+    {
+     "id": "bar1",
+     "type": "bar",
+     "x": 9,
+     "y": 29,
+     "len": 12,
+     "rot": 23
+    },
+    {
+     "id": "bar2",
+     "type": "bar",
+     "x": 30,
+     "y": 24,
+     "len": 10,
+     "rot": 23
+    },
+    {
+     "id": "bar3",
+     "type": "bar",
+     "x": 41,
+     "y": 19,
+     "len": 8,
+     "rot": 23
+    },
+    {
+     "id": "bar4",
+     "type": "bar",
+     "x": 50,
+     "y": 15,
+     "len": 6,
+     "rot": 23
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bar1",
+      "bar2",
+      "bar3",
+      "bar4"
+     ],
+     "ordered": true
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 8
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 18,
+     "y": 23,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Pitch",
+    "text": "Short bars wobble fast and sing high notes. Long bars wobble slowly and sing low notes. How high or low a note sounds is called pitch."
+   }
+  },
+  {
+   "id": "scale-6",
+   "set": "music",
+   "title": "Xylophone",
+   "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 7,
+     "y": 34,
+     "kind": "rubber"
+    },
+    {
+     "id": "bar1",
+     "type": "bar",
+     "x": 11,
+     "y": 30,
+     "len": 12,
+     "rot": 23
+    },
+    {
+     "id": "bar2",
+     "type": "bar",
+     "x": 30,
+     "y": 25,
+     "len": 10,
+     "rot": 23
+    },
+    {
+     "id": "bar3",
+     "type": "bar",
+     "x": 40,
+     "y": 21,
+     "len": 8,
+     "rot": 23
+    },
+    {
+     "id": "bar4",
+     "type": "bar",
+     "x": 48,
+     "y": 16,
+     "len": 6,
+     "rot": 23
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bar1",
+      "bar2",
+      "bar3",
+      "bar4"
+     ],
+     "ordered": true
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 8
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 19,
+     "y": 25,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Melody",
+    "text": "You played the notes one after another, in order. That's all a tune is: notes in a row!"
+   }
+  }
+ ],
+ "two-bells": [
+  {
+   "id": "two-bells-1",
+   "set": "music",
+   "title": "Ding and Dong",
+   "goal": "Ring both bells! Use both planks: one for each bell.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 32,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell1",
+     "type": "bell",
+     "x": 16,
+     "y": 21.25,
+     "note": 5,
+     "hang": 14.649999999999999
+    },
+    {
+     "id": "bell2",
+     "type": "bell",
+     "x": 44,
+     "y": 6.25,
+     "note": 2,
+     "hang": 29.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell1",
+      "bell2"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 17,
+     "rot": 22
+    },
+    {
+     "slot": 0,
+     "x": 12,
+     "y": 6,
+     "rot": 22
+    }
+   ],
+   "lesson": {
+    "word": "Loud and soft",
+    "text": "A hard hit makes a big wobble and a loud sound. A gentle tap makes a small wobble and a quiet sound."
+   }
+  }
+ ],
+ "toss-ding": [
+  {
+   "id": "toss-ding-1",
+   "set": "music",
+   "title": "Fling a Ding",
+   "goal": "Drop something heavy on the short end of the seesaw. Can you toss the ball high enough to ring the bell?",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 26,
+     "y": 3,
+     "len": 10,
+     "pivot": 3
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 31,
+     "y": 4,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 16,
+     "y": 16.25,
+     "note": 4,
+     "hang": 19.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 24,
+     "y": 15,
+     "rot": 0
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 24,
+      "y": 15,
+      "rot": 0
+     }
+    ]
+   ],
+   "lesson": {
+    "word": "Lever",
+    "text": "The seesaw flung the ball up high enough to ring the bell. A lever can turn a big push into a fast launch!"
+   }
+  },
+  {
+   "id": "toss-ding-2",
+   "set": "music",
+   "title": "Seesaw Song",
+   "goal": "Drop something heavy on the short end of the seesaw. Can you toss the ball high enough to ring the bell?",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 28,
+     "y": 3,
+     "len": 10,
+     "pivot": 3
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 33,
+     "y": 4,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 28,
+     "y": 23.25,
+     "note": 0,
+     "hang": 12.649999999999999
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 25,
+     "y": 33,
+     "rot": 0
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 25,
+      "y": 33,
+      "rot": 0
+     }
+    ]
+   ],
+   "lesson": {
+    "word": "Vibration",
+    "text": "When the ball hit the bell, the bell shook back and forth very fast. That shaking is called vibration, and vibrations make sound."
+   }
+  },
+  {
+   "id": "toss-ding-3",
+   "set": "music",
+   "title": "Catapult Chime",
+   "goal": "Drop something heavy on the short end of the seesaw. Can you toss the ball high enough to ring the bell?",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 23,
+     "y": 3,
+     "len": 11,
+     "pivot": 3
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 29,
+     "y": 4,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 20,
+     "y": 22.25,
+     "note": 2,
+     "hang": 13.649999999999999
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 21,
+     "y": 17,
+     "rot": 0
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 21,
+      "y": 17,
+      "rot": 0
+     }
+    ]
+   ],
+   "lesson": {
+    "word": "Lever",
+    "text": "The seesaw flung the ball up high enough to ring the bell. A lever can turn a big push into a fast launch!"
+   }
+  },
+  {
+   "id": "toss-ding-4",
+   "set": "music",
+   "title": "Up and Ding",
+   "goal": "Drop something heavy on the short end of the seesaw. Can you toss the ball high enough to ring the bell?",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 36,
+     "y": 3,
+     "len": 10,
+     "pivot": 7
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 31,
+     "y": 4,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 49,
+     "y": 24.25,
+     "note": 2,
+     "hang": 11.649999999999999
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 38,
+      "y": 18,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 38,
+     "y": 18,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Vibration",
+    "text": "When the ball hit the bell, the bell shook back and forth very fast. That shaking is called vibration, and vibrations make sound."
+   }
+  },
+  {
+   "id": "toss-ding-5",
+   "set": "music",
+   "title": "Launch a Note",
+   "goal": "Drop something heavy on the short end of the seesaw. Can you toss the ball high enough to ring the bell?",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 37,
+     "y": 3,
+     "len": 12,
+     "pivot": 9
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 30,
+     "y": 4,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 48,
+     "y": 19.25,
+     "note": 1,
+     "hang": 16.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 39,
+      "y": 33,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 39,
+     "y": 33,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Lever",
+    "text": "The seesaw flung the ball up high enough to ring the bell. A lever can turn a big push into a fast launch!"
+   }
+  }
  ]
 }/*END*/ as unknown as Record<string, LevelDef[]>;
