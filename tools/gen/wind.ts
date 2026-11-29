@@ -11,7 +11,7 @@ const onShelf = (sh: number) => sh + 0.6;
 
 const takeOff: Family = {
   id: 'take-off', set: 'wind', count: 5, seed0: 60000,
-  titles: ['Take Off!', 'Paper Pilot', 'Fly Away', 'Air Mail', 'First Flight', 'Up, Up and Away', 'Whoosh!', 'Glider'],
+  titles: ['Take Off!', 'Paper Pilot', 'Fly Away', 'Paper Post', 'First Flight', 'Up, Up and Away', 'Whoosh!', 'Glider'],
   lessons: [
     { word: 'Lift', text: 'As the plane rushed forward, the air pushed up under its wings. That push is called lift, and the faster a plane goes, the more lift it gets.' },
     { word: 'Gliding', text: 'A glider has no engine. It slides down through the air, slowly, trading a little height for a long way forward.' },
@@ -58,7 +58,7 @@ const hangar: Family = {
 
 const updraft: Family = {
   id: 'updraft', set: 'wind', count: 6, seed0: 61000,
-  titles: ['Ride the Breeze', 'Updraft', 'Air Lift', 'High Nest', 'Rising Air', 'Sky Elevator', 'Climb!'],
+  titles: ['Ride the Breeze', 'Updraft', 'Lift Off', 'High Nest', 'Rising Air', 'Sky Elevator', 'Climb!'],
   lessons: [
     { word: 'Updraft', text: 'Air blowing upwards is called an updraft. Birds and gliders ride updrafts to climb high without flapping or engines.' },
     { word: 'Two pushes', text: 'The rising air pushed the plane up while it kept flying forward. Up plus forward carried it higher than where it started!' },

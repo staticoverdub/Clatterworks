@@ -6,7 +6,7 @@ import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { CELL, WORLD_H, WORLD_W, type Level, type PartDef } from '../sim/level.ts';
 import { BLOCK, KEG, MINECART, minecartShape, cartShape, PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, SPOUT, WATERWHEEL, MOTOR, BULB, MAGNET, BATTERY, POT, potHeadShape, balloonShape, dominoShape, seesawBeamShape, waterwheelShape, type Prim } from '../sim/geometry.ts';
 import { partPrims } from '../sim/placement.ts';
-import type { Sim } from '../sim/sim.ts';
+import type { Hit, Sim } from '../sim/sim.ts';
 import {
   PAL, ballArt, bowlArt, buttonBaseArt, buttonCapArt, conveyorArt, crateArt, gearArt, goalStarArt,
   hamsterArt, hamsterStandArt, hamsterWheelArt, hookArt, plankArt, pulleyFrameArt, pulleyWheelArt,
@@ -337,6 +337,7 @@ interface Item {
 
 export class View {
   root = new Container();
+  private inner = new Container();
   private bg = new Graphics();
   private grid = new Graphics();
   private back = new Container(); // belts
@@ -346,6 +347,10 @@ export class View {
   private windG = new Graphics();
   private waterG = new Graphics(); // pools and pouring taps, over the parts so things in the water look wet
   private fireG = new Graphics(); // flames, smoke, sparks
+  private fxG = new Graphics(); // dust, confetti, flashes (presentation only)
+  private fx: { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; color: number; kind: 'dust' | 'confetti' | 'ring' | 'spark'; spin: number }[] = [];
+  private seenEvents = 0;
+  private shake = 0;
   private ropeG = new Graphics();
   private wireG = new Graphics();
   private selG = new Graphics();
@@ -360,9 +365,10 @@ export class View {
   ghost: string | null = null;
 
   constructor() {
-    this.root.addChild(this.bg, this.grid, this.back, this.parts, this.front);
+    this.root.addChild(this.inner); // the inner layer can shake without moving the layout
+    this.inner.addChild(this.bg, this.grid, this.back, this.parts, this.front);
     this.back.addChild(this.beltG, this.windG);
-    this.front.addChild(this.waterG, this.fireG, this.wireG, this.ropeG, this.selG, this.debugG);
+    this.front.addChild(this.waterG, this.fireG, this.fxG, this.wireG, this.ropeG, this.selG, this.debugG);
     this.drawRoom();
   }
 
@@ -404,6 +410,10 @@ export class View {
 
   bind(sim: Sim) {
     this.sim = sim;
+    this.fx = [];
+    this.seenEvents = 0;
+    this.shake = 0;
+    this.inner.position.set(0, 0);
     this.parts.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.items.clear();
     this.scissors.forEach((s) => s.destroy());
@@ -558,7 +568,8 @@ export class View {
           it.spin!.position.set(w / 2, h / 2);
           const t = sim.tick - sim.successTick;
           it.spin!.rotation = on ? Math.min(t, 40) * 0.157 : 0;
-          it.spin!.scale.set((on ? 1.25 + 0.08 * Math.sin(t * 0.2) : 1) / RES);
+          const idle = 1 + 0.05 * Math.sin(performance.now() / 380); // a gentle "come here" pulse
+          it.spin!.scale.set((on ? 1.25 + 0.08 * Math.sin(t * 0.2) : idle) / RES);
           break;
         }
         case 'hamster': {
@@ -799,6 +810,7 @@ export class View {
     this.drawWind(editing);
     this.drawWater(editing);
     this.drawFire(editing);
+    this.drawFx();
     this.drawRopes();
     this.drawSelection(selected, editing, blocked);
     this.drawDebug();
@@ -886,6 +898,85 @@ export class View {
         g.stroke({ width: 3, color: hex(PAL.skyDk), alpha: ramp * 0.55 * (1 - phase), cap: 'round' });
       }
     }
+  }
+
+  /** Bumps since last frame: hard ones kick up a little dust. (Presentation only.) */
+  effects(hits: Hit[]) {
+    for (const h of hits) {
+      if (h.speed < 1.6 || this.fx.length > 160) continue;
+      const n = Math.min(6, Math.round(h.speed));
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI;
+        const v = 30 + Math.random() * 40 * Math.min(2, h.speed / 3);
+        this.fx.push({ x: sx(h.x), y: sy(h.y), vx: Math.cos(a) * v, vy: -Math.sin(a) * v * 0.6, age: 0, life: 22 + Math.random() * 14, size: 4 + Math.random() * 4 * Math.min(2, h.speed / 3), color: 0xd9cbb4, kind: 'dust', spin: 0 });
+      }
+    }
+  }
+
+  /** Watch the event log for moments worth a flourish: confetti for a win, a jolt for a blast. */
+  private watchEvents() {
+    const evs = this.sim.events;
+    for (; this.seenEvents < evs.length; this.seenEvents++) {
+      const t = evs[this.seenEvents].text;
+      if (t === 'Goal reached!') this.confetti();
+      else if (t === 'Boom!') this.shake = 12;
+      else if (t === 'Button pressed') {
+        for (const d of this.sim.level.parts) {
+          if (d.type !== 'button' || !this.sim.parts.get(d.id)?.pressed) continue;
+          this.fx.push({ x: sx(d.x * CELL), y: sy(d.y * CELL + 0.1), vx: 0, vy: 0, age: 0, life: 18, size: 10, color: hex(PAL.tomatoLt), kind: 'ring', spin: 0 });
+        }
+      }
+    }
+  }
+
+  private confetti() {
+    const cols = [PAL.tomato, PAL.mustard, PAL.teal, '#8E6FC9', PAL.pink, PAL.sky].map(hex);
+    const goals = this.sim.level.parts.filter((p) => p.type === 'goal');
+    const origins = goals.length ? goals.map((g) => g.type === 'goal' ? [sx((g.x + g.w / 2) * CELL), sy((g.y + g.h / 2) * CELL)] : [0, 0]) : [[STAGE_W / 2, STAGE_H / 3]];
+    for (const [ox, oy] of origins) {
+      for (let i = 0; i < 70; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+        const v = 260 + Math.random() * 380;
+        this.fx.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: 90 + Math.random() * 50, size: 5 + Math.random() * 5, color: cols[i % cols.length], kind: 'confetti', spin: Math.random() * 6 });
+      }
+    }
+  }
+
+  /** Advance and draw the flourishes (frame-based, not physics). */
+  private drawFx() {
+    this.watchEvents();
+    const g = this.fxG;
+    g.clear();
+    const dt = 1 / 60;
+    this.fx = this.fx.filter((p) => p.age < p.life);
+    for (const p of this.fx) {
+      p.age++;
+      const q = p.age / p.life;
+      if (p.kind === 'dust') {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy = p.vy * 0.92 - 10 * dt;
+        g.circle(p.x, p.y, p.size * (0.6 + q)).fill({ color: p.color, alpha: 0.5 * (1 - q) });
+      } else if (p.kind === 'confetti') {
+        p.vy += 520 * dt; p.vx *= 0.985; p.vy *= 0.985;
+        if (p.vy > 140) p.vy = 140; // flutter down
+        p.x += (p.vx + Math.sin(p.age * 0.2 + p.spin) * 40) * dt; p.y += p.vy * dt;
+        const w = p.size * Math.abs(Math.cos(p.age * 0.15 + p.spin));
+        g.rect(p.x - w / 2, p.y - p.size / 3, w + 1, (p.size * 2) / 3).fill({ color: p.color, alpha: q > 0.8 ? (1 - q) * 5 : 1 });
+      } else if (p.kind === 'ring') {
+        g.circle(p.x, p.y, 10 + q * 40).stroke({ width: 5 * (1 - q), color: p.color, alpha: 1 - q });
+      } else if (p.kind === 'spark') {
+        g.star(p.x, p.y, 4, p.size * (1 - Math.abs(q * 2 - 1)), p.size * 0.3).fill({ color: 0xffffff, alpha: 0.95 });
+      }
+    }
+    // twinkles on crystals and on the waiting star
+    for (const d of this.sim.level.parts) {
+      if (d.type !== 'block' || d.kind !== 'crystal' || Math.random() > 0.03) continue;
+      const p = this.sim.pose(d.id);
+      if (p) this.fx.push({ x: sx(p.x) + (Math.random() - 0.5) * 36, y: sy(p.y) + (Math.random() - 0.5) * 36, vx: 0, vy: 0, age: 0, life: 24, size: 7, color: 0xffffff, kind: 'spark', spin: 0 });
+    }
+    if (this.shake > 0) {
+      this.shake--;
+      this.inner.position.set((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+    } else this.inner.position.set(0, 0);
   }
 
   /** Candle flames, burning things, smoke and ash, rocket exhaust and fireworks. */

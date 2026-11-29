@@ -25,6 +25,22 @@ if (!isMainThread) {
   parentPort.postMessage({ ready: true });
 } else {
   const { FAMILIES } = await import('./gen/all.ts');
+  // Two rooms are "the same" when every part (and every answer piece) is within SAME cells of its match.
+  const SAME = 4;
+  const sig = (l) => [...l.parts.filter((p) => p.type !== 'goal' && p.type !== 'tune').map((p) => [p.type, p.x, p.y]), ...l.solution.map((q) => ['sol', q.x, q.y])];
+  const far = (a, b) => {
+    const A = sig(a), B = sig(b);
+    if (A.length !== B.length) return Infinity;
+    let worst = 0;
+    for (const p of A) {
+      let best = Infinity;
+      for (const q of B) if (q[0] === p[0]) best = Math.min(best, Math.hypot(q[1] - p[1], q[2] - p[2]));
+      worst = Math.max(worst, best);
+    }
+    return worst;
+  };
+  const flip = (l) => ({ ...l, parts: l.parts.map((p) => ({ ...p, x: 64 - p.x })), solution: l.solution.map((q) => ({ ...q, x: 64 - q.x })) });
+  const similar = (a, b) => Math.min(far(a, b), far(a, flip(b))) <= SAME;
   const args = process.argv.slice(2);
   const ti = args.indexOf('--tries');
   const triesMul = ti >= 0 ? +args[ti + 1] : 3;
@@ -58,7 +74,13 @@ if (!isMainThread) {
     w.on('error', (e) => { console.error(e); resolve(); });
   })));
   for (const f of fams) {
-    const good = results.get(f.id).filter((m) => m.res.ok).sort((a, b) => a.seed - b.seed).slice(0, f.count);
+    // Keep only rooms that look different from the ones already kept (a mirror image counts as the same).
+    const good = [];
+    for (const m of results.get(f.id).filter((m) => m.res.ok).sort((a, b) => a.seed - b.seed)) {
+      if (good.length >= f.count) break;
+      if (good.some((g) => similar(g.res.level, m.res.level))) { console.log(`  ${f.id}#${m.seed} skipped: too like one already kept`); continue; }
+      good.push(m);
+    }
     // Easier first: bigger solving region / more forgiving / quicker.
     good.sort((a, b) => (b.res.stats.region - a.res.stats.region) || (b.res.stats.nudge - a.res.stats.nudge));
     kept[f.id] = good.map((m, i) => ({

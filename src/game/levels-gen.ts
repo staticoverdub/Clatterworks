@@ -12,6 +12,61 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
+     "x": 12,
+     "y": 33,
+     "kind": "bowling"
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 30,
+     "y": 3,
+     "len": 6,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 52,
+     "y": 0,
+     "w": 12,
+     "h": 8,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 18
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 12,
+     "y": 25,
+     "rot": 22
+    }
+   ],
+   "lesson": {
+    "word": "Momentum",
+    "text": "The ball rolled off the plank so fast it flew right over the wall. Moving things keep on moving: that's momentum."
+   }
+  },
+  {
+   "id": "wall-hop-2",
+   "set": "workshop",
+   "title": "Hop It",
+   "goal": "There's a wall in the way! Put the plank where it will send the ball flying over.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
      "x": 53,
      "y": 28,
      "kind": "bowling"
@@ -54,14 +109,124 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
+    "word": "Gravity",
+    "text": "Gravity pulls the ball down the whole time it flies, so its path bends into a curve, like a rainbow."
+   }
+  },
+  {
+   "id": "wall-hop-3",
+   "set": "workshop",
+   "title": "Up and Over",
+   "goal": "There's a wall in the way! Put the plank where it will send the ball flying over.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 54,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 33,
+     "y": 3.5,
+     "len": 7,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 15,
+     "h": 8,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 16
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 48,
+     "y": 22,
+     "rot": 1
+    }
+   ],
+   "lesson": {
     "word": "Momentum",
     "text": "The ball rolled off the plank so fast it flew right over the wall. Moving things keep on moving: that's momentum."
    }
   },
   {
-   "id": "wall-hop-2",
+   "id": "wall-hop-4",
    "set": "workshop",
-   "title": "Hop It",
+   "title": "Long Jump",
+   "goal": "There's a wall in the way! Put the plank where it will send the ball flying over.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 58,
+     "y": 28,
+     "kind": "bowling"
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 38,
+     "y": 4.5,
+     "len": 9,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 13,
+     "h": 8,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 18
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 51,
+     "y": 16,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Gravity",
+    "text": "Gravity pulls the ball down the whole time it flies, so its path bends into a curve, like a rainbow."
+   }
+  },
+  {
+   "id": "wall-hop-5",
+   "set": "workshop",
+   "title": "The Big Leap",
    "goal": "There's a wall in the way! Put the plank where it will send the ball flying over.",
    "parts": [
     {
@@ -106,171 +271,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "x": 10,
      "y": 20,
      "rot": 22
-    }
-   ],
-   "lesson": {
-    "word": "Gravity",
-    "text": "Gravity pulls the ball down the whole time it flies, so its path bends into a curve, like a rainbow."
-   }
-  },
-  {
-   "id": "wall-hop-3",
-   "set": "workshop",
-   "title": "Up and Over",
-   "goal": "There's a wall in the way! Put the plank where it will send the ball flying over.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 58,
-     "y": 33,
-     "kind": "bowling"
-    },
-    {
-     "id": "wall",
-     "type": "plank",
-     "x": 33,
-     "y": 4,
-     "len": 8,
-     "rot": 18
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 0,
-     "y": 0,
-     "w": 11,
-     "h": 8,
-     "target": "ball"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 18
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 51,
-     "y": 24,
-     "rot": 1
-    }
-   ],
-   "lesson": {
-    "word": "Momentum",
-    "text": "The ball rolled off the plank so fast it flew right over the wall. Moving things keep on moving: that's momentum."
-   }
-  },
-  {
-   "id": "wall-hop-4",
-   "set": "workshop",
-   "title": "Long Jump",
-   "goal": "There's a wall in the way! Put the plank where it will send the ball flying over.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 54,
-     "y": 32,
-     "kind": "bowling"
-    },
-    {
-     "id": "wall",
-     "type": "plank",
-     "x": 31,
-     "y": 4.5,
-     "len": 9,
-     "rot": 18
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 0,
-     "y": 0,
-     "w": 13,
-     "h": 8,
-     "target": "ball"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 16
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 48,
-     "y": 23,
-     "rot": 1
-    }
-   ],
-   "lesson": {
-    "word": "Gravity",
-    "text": "Gravity pulls the ball down the whole time it flies, so its path bends into a curve, like a rainbow."
-   }
-  },
-  {
-   "id": "wall-hop-5",
-   "set": "workshop",
-   "title": "The Big Leap",
-   "goal": "There's a wall in the way! Put the plank where it will send the ball flying over.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 10,
-     "y": 31,
-     "kind": "bowling"
-    },
-    {
-     "id": "wall",
-     "type": "plank",
-     "x": 32,
-     "y": 3.5,
-     "len": 7,
-     "rot": 6
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 50,
-     "y": 0,
-     "w": 14,
-     "h": 8,
-     "target": "ball"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 14
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 15,
-     "y": 26,
-     "rot": 23
     }
    ],
    "lesson": {
@@ -814,8 +814,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 6,
-     "y": 1,
+     "x": 5,
+     "y": 0,
      "rot": 0
     }
    ],
@@ -999,20 +999,20 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 7,
-     "y": 29,
+     "x": 8,
+     "y": 33,
      "kind": "bowling"
     },
     {
      "id": "button",
      "type": "button",
-     "x": 32,
+     "x": 22,
      "y": 0
     },
     {
      "id": "stop",
      "type": "plank",
-     "x": 36,
+     "x": 26,
      "y": 2,
      "len": 4,
      "rot": 6
@@ -1020,20 +1020,20 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "hook",
      "type": "hook",
-     "x": 51,
+     "x": 54,
      "y": 34
     },
     {
      "id": "star",
      "type": "crate",
-     "x": 51,
-     "y": 17,
+     "x": 54,
+     "y": 23,
      "star": true
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 45,
+     "x": 48,
      "y": 0,
      "w": 12,
      "h": 8,
@@ -1384,61 +1384,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 8,
-     "y": 33,
-     "kind": "rubber"
-    },
-    {
-     "id": "wall",
-     "type": "plank",
-     "x": 23,
-     "y": 4,
-     "len": 8,
-     "rot": 6
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 25,
-     "y": 0,
-     "w": 39,
-     "h": 10,
-     "target": "ball"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 10
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 5,
-     "y": 16,
-     "rot": 21
-    }
-   ],
-   "lesson": {
-    "word": "Angles",
-    "text": "A ball bounces off a slope at an angle. Tilt the plank more, and the ball bounces off in a new direction."
-   }
-  },
-  {
-   "id": "boing-3",
-   "set": "bounce",
-   "title": "Spring Thing",
-   "goal": "Rubber balls bounce! Tilt a plank so the ball bounces over the wall.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
      "x": 50,
      "y": 30,
      "kind": "rubber"
@@ -1489,14 +1434,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Energy",
-    "text": "A bouncing ball never goes quite as high as where it started. A little of its energy turns into sound and heat each bounce."
+    "word": "Angles",
+    "text": "A ball bounces off a slope at an angle. Tilt the plank more, and the ball bounces off in a new direction."
    }
   },
   {
-   "id": "boing-4",
+   "id": "boing-3",
    "set": "bounce",
-   "title": "Super Bounce",
+   "title": "Spring Thing",
    "goal": "Rubber balls bounce! Tilt a plank so the ball bounces over the wall.",
    "parts": [
     {
@@ -1552,14 +1497,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Elastic",
-    "text": "Rubber is elastic: it stretches and squashes, then snaps back. A bowling ball isn't, so it just goes thud."
+    "word": "Energy",
+    "text": "A bouncing ball never goes quite as high as where it started. A little of its energy turns into sound and heat each bounce."
    }
   },
   {
-   "id": "boing-5",
+   "id": "boing-4",
    "set": "bounce",
-   "title": "Up, Up, Over",
+   "title": "Super Bounce",
    "goal": "Rubber balls bounce! Tilt a plank so the ball bounces over the wall.",
    "parts": [
     {
@@ -1607,14 +1552,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Bounce",
-    "text": "The rubber ball squashed when it hit, then sprang back into shape. That spring-back is what makes it bounce."
+    "word": "Elastic",
+    "text": "Rubber is elastic: it stretches and squashes, then snaps back. A bowling ball isn't, so it just goes thud."
    }
   },
   {
-   "id": "boing-6",
+   "id": "boing-5",
    "set": "bounce",
-   "title": "Hop Scotch",
+   "title": "Up, Up, Over",
    "goal": "Rubber balls bounce! Tilt a plank so the ball bounces over the wall.",
    "parts": [
     {
@@ -1662,14 +1607,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Angles",
-    "text": "A ball bounces off a slope at an angle. Tilt the plank more, and the ball bounces off in a new direction."
+    "word": "Bounce",
+    "text": "The rubber ball squashed when it hit, then sprang back into shape. That spring-back is what makes it bounce."
    }
   },
   {
-   "id": "boing-7",
+   "id": "boing-6",
    "set": "bounce",
-   "title": "Rebound",
+   "title": "Hop Scotch",
    "goal": "Rubber balls bounce! Tilt a plank so the ball bounces over the wall.",
    "parts": [
     {
@@ -1714,6 +1659,61 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "x": 14,
      "y": 6,
      "rot": 22
+    }
+   ],
+   "lesson": {
+    "word": "Angles",
+    "text": "A ball bounces off a slope at an angle. Tilt the plank more, and the ball bounces off in a new direction."
+   }
+  },
+  {
+   "id": "boing-7",
+   "set": "bounce",
+   "title": "Rebound",
+   "goal": "Rubber balls bounce! Tilt a plank so the ball bounces over the wall.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 56,
+     "y": 33,
+     "kind": "rubber"
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 28,
+     "y": 3,
+     "len": 6,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 26,
+     "h": 10,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 8
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 56,
+     "y": 20,
+     "rot": 4
     }
    ],
    "lesson": {
@@ -1958,61 +1958,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 51,
-     "y": 30,
-     "kind": "rubber"
-    },
-    {
-     "id": "wall",
-     "type": "plank",
-     "x": 34,
-     "y": 5,
-     "len": 10,
-     "rot": 18
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 0,
-     "y": 0,
-     "w": 32,
-     "h": 10,
-     "target": "ball"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 6
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 50,
-     "y": 3,
-     "rot": 1
-    }
-   ],
-   "lesson": {
-    "word": "Elastic",
-    "text": "Rubber is elastic: it stretches and squashes, then snaps back. A bowling ball isn't, so it just goes thud."
-   }
-  },
-  {
-   "id": "boing-13",
-   "set": "bounce",
-   "title": "Pogo",
-   "goal": "Rubber balls bounce! Tilt a plank so the ball bounces over the wall.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
      "x": 58,
      "y": 33,
      "kind": "rubber"
@@ -2055,6 +2000,61 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
+    "word": "Elastic",
+    "text": "Rubber is elastic: it stretches and squashes, then snaps back. A bowling ball isn't, so it just goes thud."
+   }
+  },
+  {
+   "id": "boing-13",
+   "set": "bounce",
+   "title": "Pogo",
+   "goal": "Rubber balls bounce! Tilt a plank so the ball bounces over the wall.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 56,
+     "y": 34,
+     "kind": "rubber"
+    },
+    {
+     "id": "wall",
+     "type": "plank",
+     "x": 33,
+     "y": 5.5,
+     "len": 11,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 31,
+     "h": 10,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 55,
+     "y": 25,
+     "rot": 4
+    }
+   ],
+   "lesson": {
     "word": "Bounce",
     "text": "The rubber ball squashed when it hit, then sprang back into shape. That spring-back is what makes it bounce."
    }
@@ -2065,180 +2065,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "id": "toss-1",
    "set": "levers",
    "title": "Catapult",
-   "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
-   "parts": [
-    {
-     "id": "saw",
-     "type": "seesaw",
-     "x": 26,
-     "y": 3,
-     "len": 12,
-     "pivot": 3
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 33,
-     "y": 4,
-     "star": true
-    },
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 10,
-     "y": 17,
-     "len": 20,
-     "rot": 0
-    },
-    {
-     "id": "lip",
-     "type": "plank",
-     "x": 19,
-     "y": 19.5,
-     "len": 3,
-     "rot": 6
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 0,
-     "y": 18,
-     "w": 18,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "ball",
-      "kind": "bowling"
-     },
-     "count": 1
-    },
-    {
-     "part": {
-      "type": "ball",
-      "kind": "marble"
-     },
-     "count": 1
-    }
-   ],
-   "wrong": [
-    [
-     {
-      "slot": 1,
-      "x": 24,
-      "y": 23,
-      "rot": 0
-     }
-    ]
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 24,
-     "y": 23,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Lever",
-    "text": "A seesaw is a lever. Push the short side down a little, and the long side swings up a lot, and fast!"
-   }
-  },
-  {
-   "id": "toss-2",
-   "set": "levers",
-   "title": "Toss It",
-   "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
-   "parts": [
-    {
-     "id": "saw",
-     "type": "seesaw",
-     "x": 34,
-     "y": 3,
-     "len": 10,
-     "pivot": 7
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 29,
-     "y": 4,
-     "star": true
-    },
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 50.5,
-     "y": 16,
-     "len": 19,
-     "rot": 0
-    },
-    {
-     "id": "lip",
-     "type": "plank",
-     "x": 42,
-     "y": 18.5,
-     "len": 3,
-     "rot": 18
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 43,
-     "y": 17,
-     "w": 17,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "ball",
-      "kind": "bowling"
-     },
-     "count": 1
-    },
-    {
-     "part": {
-      "type": "ball",
-      "kind": "marble"
-     },
-     "count": 1
-    }
-   ],
-   "wrong": [
-    [
-     {
-      "slot": 1,
-      "x": 37,
-      "y": 32,
-      "rot": 0
-     }
-    ]
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 37,
-     "y": 32,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Leverage",
-    "text": "The crate sat far from the pivot, so it went up much faster than the short end came down. That's leverage."
-   }
-  },
-  {
-   "id": "toss-3",
-   "set": "levers",
-   "title": "Flip Flop",
    "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
    "parts": [
     {
@@ -2318,14 +2144,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Mass",
-    "text": "The heavy ball landing on the short side gave the seesaw a big push. A marble is too light to toss anything."
+    "word": "Lever",
+    "text": "A seesaw is a lever. Push the short side down a little, and the long side swings up a lot, and fast!"
    }
   },
   {
-   "id": "toss-4",
+   "id": "toss-2",
    "set": "levers",
-   "title": "Launch Pad",
+   "title": "Toss It",
    "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
    "parts": [
     {
@@ -2405,14 +2231,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Pivot",
-    "text": "The seesaw turns around its pivot, the pin in the middle of the stand. One side goes down, so the other side goes up."
+    "word": "Leverage",
+    "text": "The crate sat far from the pivot, so it went up much faster than the short end came down. That's leverage."
    }
   },
   {
-   "id": "toss-5",
+   "id": "toss-3",
    "set": "levers",
-   "title": "See-Saw Shot",
+   "title": "Flip Flop",
    "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
    "parts": [
     {
@@ -2492,14 +2318,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Lever",
-    "text": "A seesaw is a lever. Push the short side down a little, and the long side swings up a lot, and fast!"
+    "word": "Mass",
+    "text": "The heavy ball landing on the short side gave the seesaw a big push. A marble is too light to toss anything."
    }
   },
   {
-   "id": "toss-6",
+   "id": "toss-4",
    "set": "levers",
-   "title": "Up She Goes",
+   "title": "Launch Pad",
    "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
    "parts": [
     {
@@ -2579,101 +2405,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Leverage",
-    "text": "The crate sat far from the pivot, so it went up much faster than the short end came down. That's leverage."
+    "word": "Pivot",
+    "text": "The seesaw turns around its pivot, the pin in the middle of the stand. One side goes down, so the other side goes up."
    }
   },
   {
-   "id": "toss-7",
+   "id": "toss-5",
    "set": "levers",
-   "title": "Lever Launch",
-   "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
-   "parts": [
-    {
-     "id": "saw",
-     "type": "seesaw",
-     "x": 39,
-     "y": 3,
-     "len": 12,
-     "pivot": 9
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 32,
-     "y": 4,
-     "star": true
-    },
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 53,
-     "y": 20,
-     "len": 16,
-     "rot": 0
-    },
-    {
-     "id": "lip",
-     "type": "plank",
-     "x": 46,
-     "y": 22.5,
-     "len": 3,
-     "rot": 18
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 47,
-     "y": 21,
-     "w": 14,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "ball",
-      "kind": "bowling"
-     },
-     "count": 1
-    },
-    {
-     "part": {
-      "type": "ball",
-      "kind": "marble"
-     },
-     "count": 1
-    }
-   ],
-   "wrong": [
-    [
-     {
-      "slot": 1,
-      "x": 41,
-      "y": 22,
-      "rot": 0
-     }
-    ]
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 41,
-     "y": 22,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Mass",
-    "text": "The heavy ball landing on the short side gave the seesaw a big push. A marble is too light to toss anything."
-   }
-  },
-  {
-   "id": "toss-8",
-   "set": "levers",
-   "title": "Fling",
+   "title": "See-Saw Shot",
    "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
    "parts": [
     {
@@ -2753,101 +2492,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Pivot",
-    "text": "The seesaw turns around its pivot, the pin in the middle of the stand. One side goes down, so the other side goes up."
-   }
-  },
-  {
-   "id": "toss-9",
-   "set": "levers",
-   "title": "Sky Toss",
-   "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
-   "parts": [
-    {
-     "id": "saw",
-     "type": "seesaw",
-     "x": 37,
-     "y": 3,
-     "len": 11,
-     "pivot": 8
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 31,
-     "y": 4,
-     "star": true
-    },
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 52,
-     "y": 18,
-     "len": 16,
-     "rot": 0
-    },
-    {
-     "id": "lip",
-     "type": "plank",
-     "x": 45,
-     "y": 20.5,
-     "len": 3,
-     "rot": 18
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 46,
-     "y": 19,
-     "w": 14,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "ball",
-      "kind": "bowling"
-     },
-     "count": 1
-    },
-    {
-     "part": {
-      "type": "ball",
-      "kind": "marble"
-     },
-     "count": 1
-    }
-   ],
-   "wrong": [
-    [
-     {
-      "slot": 1,
-      "x": 39,
-      "y": 20,
-      "rot": 0
-     }
-    ]
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 39,
-     "y": 20,
-     "rot": 0
-    }
-   ],
-   "lesson": {
     "word": "Lever",
     "text": "A seesaw is a lever. Push the short side down a little, and the long side swings up a lot, and fast!"
    }
   },
   {
-   "id": "toss-10",
+   "id": "toss-6",
    "set": "levers",
-   "title": "Pop Up",
+   "title": "Up She Goes",
    "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
    "parts": [
     {
@@ -2932,9 +2584,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    }
   },
   {
-   "id": "toss-11",
+   "id": "toss-7",
    "set": "levers",
-   "title": "Tip Top",
+   "title": "Lever Launch",
    "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
    "parts": [
     {
@@ -3019,9 +2671,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    }
   },
   {
-   "id": "toss-12",
+   "id": "toss-8",
    "set": "levers",
-   "title": "Whee!",
+   "title": "Fling",
    "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
    "parts": [
     {
@@ -3106,9 +2758,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    }
   },
   {
-   "id": "toss-13",
+   "id": "toss-9",
    "set": "levers",
-   "title": "Yeet",
+   "title": "Sky Toss",
    "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
    "parts": [
     {
@@ -3190,6 +2842,93 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "lesson": {
     "word": "Lever",
     "text": "A seesaw is a lever. Push the short side down a little, and the long side swings up a lot, and fast!"
+   }
+  },
+  {
+   "id": "toss-10",
+   "set": "levers",
+   "title": "Pop Up",
+   "goal": "Drop something heavy on the short end of the seesaw to toss the star crate up onto the shelf!",
+   "parts": [
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 33,
+     "y": 3,
+     "len": 11,
+     "pivot": 8
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 27,
+     "y": 4,
+     "star": true
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 51,
+     "y": 19,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 45,
+     "y": 21.5,
+     "len": 3,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 46,
+     "y": 20,
+     "w": 12,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "ball",
+      "kind": "bowling"
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "ball",
+      "kind": "marble"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 1,
+      "x": 35,
+      "y": 20,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 35,
+     "y": 20,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Leverage",
+    "text": "The crate sat far from the pivot, so it went up much faster than the short end came down. That's leverage."
    }
   }
  ],
@@ -3976,198 +3715,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "shelf",
      "type": "plank",
-     "x": 44.25,
-     "y": 12,
-     "len": 25.5,
-     "rot": 0
-    },
-    {
-     "id": "pusher",
-     "type": "ball",
-     "x": 55,
-     "y": 13,
-     "kind": "marble",
-     "vx": -2
-    },
-    {
-     "id": "row1",
-     "type": "dominoes",
-     "x": 49,
-     "y": 13,
-     "n": 3
-    },
-    {
-     "id": "row2",
-     "type": "dominoes",
-     "x": 40,
-     "y": 13,
-     "n": 4
-    },
-    {
-     "id": "row3",
-     "type": "dominoes",
-     "x": 34,
-     "y": 13,
-     "n": 3
-    },
-    {
-     "id": "star",
-     "type": "ball",
-     "x": 32,
-     "y": 14,
-     "kind": "rubber"
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 23,
-     "y": 0,
-     "w": 10,
-     "h": 6,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "dominoes",
-      "n": 5
-     },
-     "count": 1
-    },
-    {
-     "part": {
-      "type": "dominoes",
-      "n": 3
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 44,
-     "y": 13,
-     "rot": 0
-    },
-    {
-     "slot": 1,
-     "x": 37,
-     "y": 13,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Spacing",
-    "text": "Dominoes must be close enough that each one reaches the next as it falls. Too far apart, and the chain stops."
-   }
-  },
-  {
-   "id": "mind-the-dominoes-5",
-   "set": "dominoes",
-   "title": "Gap Toothed",
-   "goal": "There are gaps in the dominoes! Put in the missing ones so the chain keeps going.",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 43.75,
-     "y": 7,
-     "len": 28.5,
-     "rot": 0
-    },
-    {
-     "id": "pusher",
-     "type": "ball",
-     "x": 56,
-     "y": 8,
-     "kind": "marble",
-     "vx": -2
-    },
-    {
-     "id": "row1",
-     "type": "dominoes",
-     "x": 48,
-     "y": 8,
-     "n": 5
-    },
-    {
-     "id": "row2",
-     "type": "dominoes",
-     "x": 41,
-     "y": 8,
-     "n": 4
-    },
-    {
-     "id": "row3",
-     "type": "dominoes",
-     "x": 32,
-     "y": 8,
-     "n": 4
-    },
-    {
-     "id": "star",
-     "type": "ball",
-     "x": 30,
-     "y": 9,
-     "kind": "rubber"
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 21,
-     "y": 0,
-     "w": 10,
-     "h": 6,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "dominoes",
-      "n": 3
-     },
-     "count": 1
-    },
-    {
-     "part": {
-      "type": "dominoes",
-      "n": 5
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 45,
-     "y": 8,
-     "rot": 0
-    },
-    {
-     "slot": 1,
-     "x": 36,
-     "y": 8,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Chain reaction",
-    "text": "A chain reaction only works if every link is there. Your dominoes filled the gaps, so the push could keep going."
-   }
-  },
-  {
-   "id": "mind-the-dominoes-6",
-   "set": "dominoes",
-   "title": "Plug the Holes",
-   "goal": "There are gaps in the dominoes! Put in the missing ones so the chain keeps going.",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
      "x": 19.25,
      "y": 6,
      "len": 28.5,
@@ -4247,6 +3794,198 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "slot": 1,
      "x": 24,
      "y": 7,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Spacing",
+    "text": "Dominoes must be close enough that each one reaches the next as it falls. Too far apart, and the chain stops."
+   }
+  },
+  {
+   "id": "mind-the-dominoes-5",
+   "set": "dominoes",
+   "title": "Gap Toothed",
+   "goal": "There are gaps in the dominoes! Put in the missing ones so the chain keeps going.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 43.25,
+     "y": 6,
+     "len": 27.5,
+     "rot": 0
+    },
+    {
+     "id": "pusher",
+     "type": "ball",
+     "x": 55,
+     "y": 7,
+     "kind": "marble",
+     "vx": -2
+    },
+    {
+     "id": "row1",
+     "type": "dominoes",
+     "x": 48,
+     "y": 7,
+     "n": 4
+    },
+    {
+     "id": "row2",
+     "type": "dominoes",
+     "x": 40,
+     "y": 7,
+     "n": 4
+    },
+    {
+     "id": "row3",
+     "type": "dominoes",
+     "x": 32,
+     "y": 7,
+     "n": 4
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 30,
+     "y": 8,
+     "kind": "rubber"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 21,
+     "y": 0,
+     "w": 10,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "dominoes",
+      "n": 4
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "dominoes",
+      "n": 4
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 44,
+     "y": 7,
+     "rot": 0
+    },
+    {
+     "slot": 1,
+     "x": 36,
+     "y": 7,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "A chain reaction only works if every link is there. Your dominoes filled the gaps, so the push could keep going."
+   }
+  },
+  {
+   "id": "mind-the-dominoes-6",
+   "set": "dominoes",
+   "title": "Plug the Holes",
+   "goal": "There are gaps in the dominoes! Put in the missing ones so the chain keeps going.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 42.75,
+     "y": 14,
+     "len": 28.5,
+     "rot": 0
+    },
+    {
+     "id": "pusher",
+     "type": "ball",
+     "x": 55,
+     "y": 15,
+     "kind": "marble",
+     "vx": -2
+    },
+    {
+     "id": "row1",
+     "type": "dominoes",
+     "x": 49,
+     "y": 15,
+     "n": 3
+    },
+    {
+     "id": "row2",
+     "type": "dominoes",
+     "x": 40,
+     "y": 15,
+     "n": 4
+    },
+    {
+     "id": "row3",
+     "type": "dominoes",
+     "x": 31,
+     "y": 15,
+     "n": 4
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 29,
+     "y": 16,
+     "kind": "rubber"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 20,
+     "y": 0,
+     "w": 10,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "dominoes",
+      "n": 5
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "dominoes",
+      "n": 5
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 44,
+     "y": 15,
+     "rot": 0
+    },
+    {
+     "slot": 1,
+     "x": 35,
+     "y": 15,
      "rot": 0
     }
    ],
@@ -4430,88 +4169,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "star",
      "type": "balloon",
-     "x": 40,
-     "y": 3,
-     "colour": 1
-    },
-    {
-     "id": "pin0",
-     "type": "pin",
-     "x": 34,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin1",
-     "type": "pin",
-     "x": 37,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin2",
-     "type": "pin",
-     "x": 40,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin3",
-     "type": "pin",
-     "x": 43,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin4",
-     "type": "pin",
-     "x": 46,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 0,
-     "y": 26,
-     "w": 31,
-     "h": 10,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 14
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 37,
-     "y": 12,
-     "rot": 21
-    }
-   ],
-   "lesson": {
-    "word": "Air",
-    "text": "Air is all around us, even though we can't see it. A balloon floats on it, like a boat floats on water."
-   }
-  },
-  {
-   "id": "float-4",
-   "set": "balloons",
-   "title": "Steer Clear",
-   "goal": "Balloons float up, but the pins will pop it! Tilt a plank to steer the balloon to the star.",
-   "parts": [
-    {
-     "id": "star",
-     "type": "balloon",
      "x": 26,
      "y": 3,
      "colour": 0
@@ -4581,14 +4238,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Buoyancy",
-    "text": "The balloon is lighter than the air around it, so the air pushes it up. That push is called buoyancy."
+    "word": "Air",
+    "text": "Air is all around us, even though we can't see it. A balloon floats on it, like a boat floats on water."
    }
   },
   {
-   "id": "float-5",
+   "id": "float-4",
    "set": "balloons",
-   "title": "Sky High",
+   "title": "Steer Clear",
    "goal": "Balloons float up, but the pins will pop it! Tilt a plank to steer the balloon to the star.",
    "parts": [
     {
@@ -4663,96 +4320,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Upside-down ramp",
-    "text": "A balloon rolls UP a ramp, the way a ball rolls down one. Your plank was a ramp for something that falls upward!"
+    "word": "Buoyancy",
+    "text": "The balloon is lighter than the air around it, so the air pushes it up. That push is called buoyancy."
    }
   },
   {
-   "id": "float-6",
+   "id": "float-5",
    "set": "balloons",
-   "title": "Pointy Ceiling",
-   "goal": "Balloons float up, but the pins will pop it! Tilt a plank to steer the balloon to the star.",
-   "parts": [
-    {
-     "id": "star",
-     "type": "balloon",
-     "x": 38,
-     "y": 7,
-     "colour": 0
-    },
-    {
-     "id": "pin0",
-     "type": "pin",
-     "x": 32,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin1",
-     "type": "pin",
-     "x": 35,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin2",
-     "type": "pin",
-     "x": 38,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin3",
-     "type": "pin",
-     "x": 41,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin4",
-     "type": "pin",
-     "x": 44,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 0,
-     "y": 26,
-     "w": 29,
-     "h": 10,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 14
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 35,
-     "y": 15,
-     "rot": 21
-    }
-   ],
-   "lesson": {
-    "word": "Air",
-    "text": "Air is all around us, even though we can't see it. A balloon floats on it, like a boat floats on water."
-   }
-  },
-  {
-   "id": "float-7",
-   "set": "balloons",
-   "title": "Balloon Ride",
+   "title": "Sky High",
    "goal": "Balloons float up, but the pins will pop it! Tilt a plank to steer the balloon to the star.",
    "parts": [
     {
@@ -4823,6 +4398,170 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "slot": 0,
      "x": 19,
      "y": 12,
+     "rot": 2
+    }
+   ],
+   "lesson": {
+    "word": "Upside-down ramp",
+    "text": "A balloon rolls UP a ramp, the way a ball rolls down one. Your plank was a ramp for something that falls upward!"
+   }
+  },
+  {
+   "id": "float-6",
+   "set": "balloons",
+   "title": "Pointy Ceiling",
+   "goal": "Balloons float up, but the pins will pop it! Tilt a plank to steer the balloon to the star.",
+   "parts": [
+    {
+     "id": "star",
+     "type": "balloon",
+     "x": 21,
+     "y": 3,
+     "colour": 1
+    },
+    {
+     "id": "pin0",
+     "type": "pin",
+     "x": 15,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin1",
+     "type": "pin",
+     "x": 18,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin2",
+     "type": "pin",
+     "x": 21,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin3",
+     "type": "pin",
+     "x": 24,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin4",
+     "type": "pin",
+     "x": 27,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 30,
+     "y": 26,
+     "w": 34,
+     "h": 10,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 24,
+     "y": 19,
+     "rot": 2
+    }
+   ],
+   "lesson": {
+    "word": "Air",
+    "text": "Air is all around us, even though we can't see it. A balloon floats on it, like a boat floats on water."
+   }
+  },
+  {
+   "id": "float-7",
+   "set": "balloons",
+   "title": "Balloon Ride",
+   "goal": "Balloons float up, but the pins will pop it! Tilt a plank to steer the balloon to the star.",
+   "parts": [
+    {
+     "id": "star",
+     "type": "balloon",
+     "x": 16,
+     "y": 5,
+     "colour": 1
+    },
+    {
+     "id": "pin0",
+     "type": "pin",
+     "x": 10,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin1",
+     "type": "pin",
+     "x": 13,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin2",
+     "type": "pin",
+     "x": 16,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin3",
+     "type": "pin",
+     "x": 19,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin4",
+     "type": "pin",
+     "x": 22,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 25,
+     "y": 26,
+     "w": 39,
+     "h": 10,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 19,
+     "y": 21,
      "rot": 2
     }
    ],
@@ -4924,6 +4663,88 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
+     "x": 10,
+     "y": 28,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 26,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 30,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "anchor",
+     "type": "weight",
+     "x": 47,
+     "y": 2
+    },
+    {
+     "id": "star",
+     "type": "balloon",
+     "x": 47,
+     "y": 12,
+     "colour": 2
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 41,
+     "y": 27,
+     "w": 12,
+     "h": 9,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "string",
+     "type": "rope",
+     "a": "anchor",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Forces",
+    "text": "The heavy weight pulled down harder than the balloon pulled up, so it stayed put. Cut the rope and the balloon wins."
+   }
+  },
+  {
+   "id": "release-3",
+   "set": "balloons",
+   "title": "Up It Goes",
+   "goal": "The button works the scissors. Drop the ball on the button to cut the balloon free!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
      "x": 7,
      "y": 33,
      "kind": "bowling"
@@ -4989,88 +4810,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "slot": 0,
      "x": 7,
      "y": 7,
-     "rot": 21
-    }
-   ],
-   "lesson": {
-    "word": "Forces",
-    "text": "The heavy weight pulled down harder than the balloon pulled up, so it stayed put. Cut the rope and the balloon wins."
-   }
-  },
-  {
-   "id": "release-3",
-   "set": "balloons",
-   "title": "Up It Goes",
-   "goal": "The button works the scissors. Drop the ball on the button to cut the balloon free!",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 7,
-     "y": 31,
-     "kind": "bowling"
-    },
-    {
-     "id": "button",
-     "type": "button",
-     "x": 31,
-     "y": 0
-    },
-    {
-     "id": "stop",
-     "type": "plank",
-     "x": 35,
-     "y": 2,
-     "len": 4,
-     "rot": 6
-    },
-    {
-     "id": "anchor",
-     "type": "weight",
-     "x": 46,
-     "y": 2
-    },
-    {
-     "id": "star",
-     "type": "balloon",
-     "x": 46,
-     "y": 10,
-     "colour": 3
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 40,
-     "y": 27,
-     "w": 12,
-     "h": 9,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "string",
-     "type": "rope",
-     "a": "anchor",
-     "b": "star",
-     "cutBy": "button"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 12
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 6,
-     "y": 6,
      "rot": 21
     }
    ],
@@ -5460,68 +5199,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "shelf",
      "type": "plank",
-     "x": 21,
-     "y": 14,
-     "len": 32,
-     "rot": 0
-    },
-    {
-     "id": "back",
-     "type": "plank",
-     "x": 6,
-     "y": 17,
-     "len": 4,
-     "rot": 6
-    },
-    {
-     "id": "star",
-     "type": "ball",
-     "x": 24,
-     "y": 16,
-     "kind": "rubber"
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 36,
-     "y": 0,
-     "w": 12,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "fan",
-      "dir": 1
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 12,
-     "y": 15,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Air",
-    "text": "You can't see air, but it can push things. That's why kites fly and leaves blow down the street."
-   }
-  },
-  {
-   "id": "breeze-4",
-   "set": "fans",
-   "title": "Puff!",
-   "goal": "Put the fan where it can blow the ball off the shelf and down to the star.",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
      "x": 33.5,
      "y": 12,
      "len": 39,
@@ -5567,6 +5244,68 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "slot": 0,
      "x": 42,
      "y": 13,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Air",
+    "text": "You can't see air, but it can push things. That's why kites fly and leaves blow down the street."
+   }
+  },
+  {
+   "id": "breeze-4",
+   "set": "fans",
+   "title": "Puff!",
+   "goal": "Put the fan where it can blow the ball off the shelf and down to the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 38.5,
+     "y": 14,
+     "len": 23,
+     "rot": 0
+    },
+    {
+     "id": "back",
+     "type": "plank",
+     "x": 49,
+     "y": 17,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 34,
+     "y": 16,
+     "kind": "rubber"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 16,
+     "y": 0,
+     "w": 12,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 41,
+     "y": 15,
      "rot": 0
     }
    ],
@@ -6198,6 +5937,95 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "star",
      "type": "balloon",
+     "x": 40,
+     "y": 3,
+     "colour": 1
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 40,
+     "y": 10,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "pin0",
+     "type": "pin",
+     "x": 49,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin1",
+     "type": "pin",
+     "x": 52,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin2",
+     "type": "pin",
+     "x": 55,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin3",
+     "type": "pin",
+     "x": 58,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin4",
+     "type": "pin",
+     "x": 61,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 26,
+     "w": 33,
+     "h": 10,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 43,
+     "y": 5,
+     "rot": 12
+    }
+   ],
+   "lesson": {
+    "word": "Two pushes",
+    "text": "The air pushed the balloon up, and the fan pushed it sideways. Two pushes at once sent it out from under the roof."
+   }
+  },
+  {
+   "id": "gust-6",
+   "set": "fans",
+   "title": "Air Traffic",
+   "goal": "The balloon is stuck under the roof! Blow it out with the fan so it can float up to the star.",
+   "parts": [
+    {
+     "id": "star",
+     "type": "balloon",
      "x": 26,
      "y": 4,
      "colour": 3
@@ -6277,116 +6105,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "slot": 0,
      "x": 21,
      "y": 6,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Two pushes",
-    "text": "The air pushed the balloon up, and the fan pushed it sideways. Two pushes at once sent it out from under the roof."
-   }
-  },
-  {
-   "id": "gust-6",
-   "set": "fans",
-   "title": "Air Traffic",
-   "goal": "The balloon is stuck under the roof! Blow it out with the fan so it can float up to the star.",
-   "parts": [
-    {
-     "id": "star",
-     "type": "balloon",
-     "x": 32,
-     "y": 4,
-     "colour": 0
-    },
-    {
-     "id": "roof",
-     "type": "plank",
-     "x": 32,
-     "y": 15,
-     "len": 16,
-     "rot": 0
-    },
-    {
-     "id": "pin0",
-     "type": "pin",
-     "x": 1,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin1",
-     "type": "pin",
-     "x": 4,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin2",
-     "type": "pin",
-     "x": 7,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin3",
-     "type": "pin",
-     "x": 10,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin4",
-     "type": "pin",
-     "x": 13,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin5",
-     "type": "pin",
-     "x": 16,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin6",
-     "type": "pin",
-     "x": 19,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin7",
-     "type": "pin",
-     "x": 22,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 41,
-     "y": 26,
-     "w": 23,
-     "h": 10,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "fan",
-      "dir": 1
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 28,
-     "y": 10,
      "rot": 0
     }
    ],
@@ -6477,7 +6195,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     },
     {
      "slot": 1,
-     "x": 28,
+     "x": 29,
      "y": 10,
      "rot": 0
     }
@@ -6567,7 +6285,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     },
     {
      "slot": 1,
-     "x": 34,
+     "x": 35,
      "y": 10,
      "rot": 0
     }
@@ -6657,7 +6375,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     },
     {
      "slot": 1,
-     "x": 32,
+     "x": 33,
      "y": 14,
      "rot": 0
     }
@@ -6747,7 +6465,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     },
     {
      "slot": 1,
-     "x": 31,
+     "x": 32,
      "y": 13,
      "rot": 0
     }
@@ -7184,36 +6902,36 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "shelf",
      "type": "plank",
-     "x": 11.75,
-     "y": 11,
+     "x": 12.75,
+     "y": 10,
      "len": 13.5,
      "rot": 0
     },
     {
      "id": "row",
      "type": "dominoes",
-     "x": 11,
-     "y": 12,
+     "x": 12,
+     "y": 11,
      "n": 6
     },
     {
      "id": "snack",
      "type": "ball",
-     "x": 18,
-     "y": 13,
+     "x": 19,
+     "y": 12,
      "kind": "rubber"
     },
     {
      "id": "bowl",
      "type": "bowl",
-     "x": 21,
+     "x": 22,
      "y": 0
     },
     {
      "id": "ball",
      "type": "ball",
      "x": 4,
-     "y": 31,
+     "y": 34,
      "kind": "bowling"
     },
     {
@@ -7269,7 +6987,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "slot": 0,
      "x": 4,
-     "y": 17,
+     "y": 16,
      "rot": 20
     }
    ],
@@ -7282,6 +7000,109 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "id": "grand-snack-2",
    "set": "grand",
    "title": "Snack Attack",
+   "goal": "Start the dominoes! They knock the snack into the bowl, and the hamster does the rest.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 11.75,
+     "y": 8,
+     "len": 13.5,
+     "rot": 0
+    },
+    {
+     "id": "row",
+     "type": "dominoes",
+     "x": 11,
+     "y": 9,
+     "n": 6
+    },
+    {
+     "id": "snack",
+     "type": "ball",
+     "x": 18,
+     "y": 10,
+     "kind": "rubber"
+    },
+    {
+     "id": "bowl",
+     "type": "bowl",
+     "x": 21,
+     "y": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 2,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "hamster",
+     "type": "hamster",
+     "x": 36,
+     "y": 4,
+     "wakeBy": "bowl"
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 42,
+     "y": 11,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 46,
+     "y": 13,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 58,
+     "y": 0,
+     "w": 6,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "hamster",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 10
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 21,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "The falling ball's energy went into the dominoes, the snack, the hamster and the belt. Energy is never lost, it just moves along."
+   }
+  },
+  {
+   "id": "grand-snack-3",
+   "set": "grand",
+   "title": "Wake-Up Call",
    "goal": "Start the dominoes! They knock the snack into the bowl, and the hamster does the rest.",
    "parts": [
     {
@@ -7373,109 +7194,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "slot": 0,
      "x": 4,
      "y": 17,
-     "rot": 21
-    }
-   ],
-   "lesson": {
-    "word": "Energy",
-    "text": "The falling ball's energy went into the dominoes, the snack, the hamster and the belt. Energy is never lost, it just moves along."
-   }
-  },
-  {
-   "id": "grand-snack-3",
-   "set": "grand",
-   "title": "Wake-Up Call",
-   "goal": "Start the dominoes! They knock the snack into the bowl, and the hamster does the rest.",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 13.75,
-     "y": 10,
-     "len": 13.5,
-     "rot": 0
-    },
-    {
-     "id": "row",
-     "type": "dominoes",
-     "x": 13,
-     "y": 11,
-     "n": 6
-    },
-    {
-     "id": "snack",
-     "type": "ball",
-     "x": 20,
-     "y": 12,
-     "kind": "rubber"
-    },
-    {
-     "id": "bowl",
-     "type": "bowl",
-     "x": 23,
-     "y": 0
-    },
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 3,
-     "y": 30,
-     "kind": "bowling"
-    },
-    {
-     "id": "hamster",
-     "type": "hamster",
-     "x": 36,
-     "y": 4,
-     "wakeBy": "bowl"
-    },
-    {
-     "id": "conveyor",
-     "type": "conveyor",
-     "x": 42,
-     "y": 11,
-     "len": 17
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 46,
-     "y": 13,
-     "star": true
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 58,
-     "y": 0,
-     "w": 6,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "belt",
-     "type": "belt",
-     "from": "hamster",
-     "to": "conveyor"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 10
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 5,
-     "y": 16,
      "rot": 21
     }
    ],
@@ -7752,83 +7470,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 59,
-     "y": 34,
-     "kind": "rubber"
-    },
-    {
-     "id": "wall1",
-     "type": "plank",
-     "x": 49,
-     "y": 3,
-     "len": 6,
-     "rot": 18
-    },
-    {
-     "id": "wall2",
-     "type": "plank",
-     "x": 33,
-     "y": 4.5,
-     "len": 9,
-     "rot": 18
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 0,
-     "y": 0,
-     "w": 31,
-     "h": 10,
-     "target": "ball"
-    },
-    {
-     "id": "roof",
-     "type": "plank",
-     "x": 41,
-     "y": 20,
-     "len": 12,
-     "rot": 0
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 6
-     },
-     "count": 2
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 58,
-     "y": 10,
-     "rot": 2
-    },
-    {
-     "slot": 0,
-     "x": 36,
-     "y": 10,
-     "rot": 23
-    }
-   ],
-   "lesson": {
-    "word": "Angles",
-    "text": "Two bounces! Each plank turned the ball a new way. Pool players call this a bank shot: they plan the angles before they hit."
-   }
-  },
-  {
-   "id": "bank-shot-4",
-   "set": "advanced",
-   "title": "Trick Shot",
-   "goal": "Two walls! Use both planks to bounce the rubber ball over one wall, then the other.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
      "x": 60,
      "y": 30,
      "kind": "rubber"
@@ -7881,6 +7522,75 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "slot": 0,
      "x": 42,
      "y": 5,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Angles",
+    "text": "Two bounces! Each plank turned the ball a new way. Pool players call this a bank shot: they plan the angles before they hit."
+   }
+  },
+  {
+   "id": "bank-shot-4",
+   "set": "advanced",
+   "title": "Trick Shot",
+   "goal": "Two walls! Use both planks to bounce the rubber ball over one wall, then the other.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 6,
+     "y": 33,
+     "kind": "rubber"
+    },
+    {
+     "id": "wall1",
+     "type": "plank",
+     "x": 16,
+     "y": 3,
+     "len": 6,
+     "rot": 6
+    },
+    {
+     "id": "wall2",
+     "type": "plank",
+     "x": 37,
+     "y": 3.5,
+     "len": 7,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 39,
+     "y": 0,
+     "w": 25,
+     "h": 10,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 8
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 7,
+     "rot": 22
+    },
+    {
+     "slot": 0,
+     "x": 27,
+     "y": 7,
      "rot": 1
     }
    ],
@@ -8203,7 +7913,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "saw",
      "type": "seesaw",
-     "x": 28,
+     "x": 33,
      "y": 3,
      "len": 11,
      "pivot": 3
@@ -8211,23 +7921,23 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "star",
      "type": "crate",
-     "x": 34,
+     "x": 39,
      "y": 4,
      "star": true
     },
     {
      "id": "shelf",
      "type": "plank",
-     "x": 8.5,
-     "y": 18,
-     "len": 17,
+     "x": 7,
+     "y": 16,
+     "len": 14,
      "rot": 0
     },
     {
      "id": "lip",
      "type": "plank",
-     "x": 16,
-     "y": 20.5,
+     "x": 13,
+     "y": 18.5,
      "len": 3,
      "rot": 6
     },
@@ -8235,29 +7945,29 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "id": "goal",
      "type": "goal",
      "x": 0,
-     "y": 19,
-     "w": 15,
+     "y": 17,
+     "w": 12,
      "h": 8,
      "target": "star"
     },
     {
      "id": "hook",
      "type": "hook",
-     "x": 26,
+     "x": 31,
      "y": 34
     },
     {
      "id": "heavy",
      "type": "ball",
-     "x": 26,
-     "y": 20,
+     "x": 31,
+     "y": 16,
      "kind": "bowling"
     },
     {
      "id": "ball",
      "type": "ball",
-     "x": 46,
-     "y": 31,
+     "x": 45,
+     "y": 30,
      "kind": "bowling"
     },
     {
@@ -8289,7 +7999,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "part": {
       "type": "plank",
       "rot": 0,
-      "len": 10
+      "len": 12
      },
      "count": 1
     }
@@ -8297,9 +8007,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 42,
-     "y": 7,
-     "rot": 22
+     "x": 41,
+     "y": 16,
+     "rot": 21
     }
    ],
    "lesson": {
@@ -8429,31 +8139,31 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "saw",
      "type": "seesaw",
-     "x": 28,
+     "x": 33,
      "y": 3,
-     "len": 11,
+     "len": 12,
      "pivot": 3
     },
     {
      "id": "star",
      "type": "crate",
-     "x": 34,
+     "x": 40,
      "y": 4,
      "star": true
     },
     {
      "id": "shelf",
      "type": "plank",
-     "x": 8,
-     "y": 17,
-     "len": 16,
+     "x": 9,
+     "y": 18,
+     "len": 18,
      "rot": 0
     },
     {
      "id": "lip",
      "type": "plank",
-     "x": 15,
-     "y": 19.5,
+     "x": 17,
+     "y": 20.5,
      "len": 3,
      "rot": 6
     },
@@ -8461,41 +8171,41 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "id": "goal",
      "type": "goal",
      "x": 0,
-     "y": 18,
-     "w": 14,
+     "y": 19,
+     "w": 16,
      "h": 8,
      "target": "star"
     },
     {
      "id": "hook",
      "type": "hook",
-     "x": 26,
+     "x": 31,
      "y": 34
     },
     {
      "id": "heavy",
      "type": "ball",
-     "x": 26,
-     "y": 21,
+     "x": 31,
+     "y": 22,
      "kind": "bowling"
     },
     {
      "id": "ball",
      "type": "ball",
-     "x": 48,
+     "x": 41,
      "y": 30,
      "kind": "bowling"
     },
     {
      "id": "button",
      "type": "button",
-     "x": 53,
+     "x": 57,
      "y": 0
     },
     {
      "id": "stop",
      "type": "plank",
-     "x": 57,
+     "x": 61,
      "y": 2,
      "len": 4,
      "rot": 6
@@ -8523,9 +8233,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 43,
-     "y": 5,
-     "rot": 22
+     "x": 36,
+     "y": 21,
+     "rot": 21
     }
    ],
    "lesson": {
@@ -9466,187 +9176,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 5,
-     "y": 31,
-     "kind": "bowling"
-    },
-    {
-     "id": "button",
-     "type": "button",
-     "x": 21,
-     "y": 0
-    },
-    {
-     "id": "stop",
-     "type": "plank",
-     "x": 25,
-     "y": 2,
-     "len": 4,
-     "rot": 6
-    },
-    {
-     "id": "star",
-     "type": "balloon",
-     "x": 46,
-     "y": 3,
-     "colour": 2
-    },
-    {
-     "id": "roof",
-     "type": "plank",
-     "x": 46,
-     "y": 11,
-     "len": 12,
-     "rot": 0
-    },
-    {
-     "id": "pin0",
-     "type": "pin",
-     "x": 1,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin1",
-     "type": "pin",
-     "x": 4,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin2",
-     "type": "pin",
-     "x": 7,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin3",
-     "type": "pin",
-     "x": 10,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin4",
-     "type": "pin",
-     "x": 13,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin5",
-     "type": "pin",
-     "x": 16,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin6",
-     "type": "pin",
-     "x": 19,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin7",
-     "type": "pin",
-     "x": 22,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin8",
-     "type": "pin",
-     "x": 25,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin9",
-     "type": "pin",
-     "x": 28,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin10",
-     "type": "pin",
-     "x": 31,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin11",
-     "type": "pin",
-     "x": 34,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "pin12",
-     "type": "pin",
-     "x": 37,
-     "y": 36,
-     "rot": 12
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 53,
-     "y": 26,
-     "w": 11,
-     "h": 10,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 14
-     },
-     "count": 1
-    },
-    {
-     "part": {
-      "type": "fan",
-      "dir": 1,
-      "startBy": "button"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 7,
-     "y": 7,
-     "rot": 21
-    },
-    {
-     "slot": 1,
-     "x": 40,
-     "y": 6,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Switch",
-    "text": "The button was a switch: when the ball pressed it, the fan turned on. Switches let one thing start another, far away."
-   }
-  },
-  {
-   "id": "switch-gust-4",
-   "set": "advanced",
-   "title": "Push Button Sky",
-   "goal": "The button switches the fan on. Roll the ball onto the button, and put the fan where it will blow the balloon free!",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
      "x": 6,
      "y": 30,
      "kind": "bowling"
@@ -9801,6 +9330,166 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
+    "word": "Switch",
+    "text": "The button was a switch: when the ball pressed it, the fan turned on. Switches let one thing start another, far away."
+   }
+  },
+  {
+   "id": "switch-gust-4",
+   "set": "advanced",
+   "title": "Push Button Sky",
+   "goal": "The button switches the fan on. Roll the ball onto the button, and put the fan where it will blow the balloon free!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 5,
+     "y": 33,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 19,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 23,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "star",
+     "type": "balloon",
+     "x": 38,
+     "y": 4,
+     "colour": 1
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 38,
+     "y": 13,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "pin0",
+     "type": "pin",
+     "x": 1,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin1",
+     "type": "pin",
+     "x": 4,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin2",
+     "type": "pin",
+     "x": 7,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin3",
+     "type": "pin",
+     "x": 10,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin4",
+     "type": "pin",
+     "x": 13,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin5",
+     "type": "pin",
+     "x": 16,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin6",
+     "type": "pin",
+     "x": 19,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin7",
+     "type": "pin",
+     "x": 22,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin8",
+     "type": "pin",
+     "x": 25,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "pin9",
+     "type": "pin",
+     "x": 28,
+     "y": 36,
+     "rot": 12
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 46,
+     "y": 26,
+     "w": 18,
+     "h": 10,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    },
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1,
+      "startBy": "button"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 7,
+     "rot": 21
+    },
+    {
+     "slot": 1,
+     "x": 33,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
     "word": "Two pushes",
     "text": "The air pushed the balloon up, and the fan pushed it sideways. Two pushes at once sent it out from under the roof."
    }
@@ -9814,20 +9503,20 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 6,
-     "y": 29,
+     "x": 8,
+     "y": 32,
      "kind": "bowling"
     },
     {
      "id": "button",
      "type": "button",
-     "x": 17,
+     "x": 20,
      "y": 0
     },
     {
      "id": "stop",
      "type": "plank",
-     "x": 21,
+     "x": 24,
      "y": 2,
      "len": 4,
      "rot": 6
@@ -9835,14 +9524,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "star",
      "type": "balloon",
-     "x": 46,
-     "y": 4,
-     "colour": 1
+     "x": 42,
+     "y": 5,
+     "colour": 2
     },
     {
      "id": "roof",
      "type": "plank",
-     "x": 46,
+     "x": 42,
      "y": 10,
      "len": 12,
      "rot": 0
@@ -9932,18 +9621,11 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "rot": 12
     },
     {
-     "id": "pin12",
-     "type": "pin",
-     "x": 37,
-     "y": 36,
-     "rot": 12
-    },
-    {
      "id": "goal",
      "type": "goal",
-     "x": 53,
+     "x": 49,
      "y": 26,
-     "w": 11,
+     "w": 15,
      "h": 10,
      "target": "star"
     }
@@ -9971,12 +9653,12 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "slot": 0,
      "x": 7,
-     "y": 7,
+     "y": 12,
      "rot": 21
     },
     {
      "slot": 1,
-     "x": 40,
+     "x": 36,
      "y": 5,
      "rot": 0
     }
@@ -11147,111 +10829,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 5,
-     "y": 31,
-     "kind": "bowling"
-    },
-    {
-     "id": "button",
-     "type": "button",
-     "x": 26,
-     "y": 0
-    },
-    {
-     "id": "stop",
-     "type": "plank",
-     "x": 30,
-     "y": 2,
-     "len": 4,
-     "rot": 6
-    },
-    {
-     "id": "water",
-     "type": "water",
-     "x": 38,
-     "y": 0,
-     "w": 13,
-     "h": 12
-    },
-    {
-     "id": "tankL",
-     "type": "plank",
-     "x": 37.5,
-     "y": 7.5,
-     "len": 15,
-     "rot": 6
-    },
-    {
-     "id": "tankR",
-     "type": "plank",
-     "x": 51.5,
-     "y": 7.5,
-     "len": 15,
-     "rot": 6
-    },
-    {
-     "id": "anchor",
-     "type": "weight",
-     "x": 44,
-     "y": 2
-    },
-    {
-     "id": "star",
-     "type": "duck",
-     "x": 44,
-     "y": 6
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 38,
-     "y": 10,
-     "w": 13,
-     "h": 6,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "string",
-     "type": "rope",
-     "a": "anchor",
-     "b": "star",
-     "cutBy": "button"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 12
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 7,
-     "y": 3,
-     "rot": 23
-    }
-   ],
-   "lesson": {
-    "word": "Buoyancy",
-    "text": "The duck wanted to float up the whole time, but the rope held it down. Cut the rope, and up it pops!"
-   }
-  },
-  {
-   "id": "float-free-2",
-   "set": "water",
-   "title": "Pop Up!",
-   "goal": "The duck is tied down under the water! Get the ball onto the button to cut it free.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
      "x": 8,
      "y": 28,
      "kind": "bowling"
@@ -11341,6 +10918,111 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "x": 7,
      "y": 6,
      "rot": 21
+    }
+   ],
+   "lesson": {
+    "word": "Buoyancy",
+    "text": "The duck wanted to float up the whole time, but the rope held it down. Cut the rope, and up it pops!"
+   }
+  },
+  {
+   "id": "float-free-2",
+   "set": "water",
+   "title": "Pop Up!",
+   "goal": "The duck is tied down under the water! Get the ball onto the button to cut it free.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 30,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 26,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 30,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "water",
+     "type": "water",
+     "x": 34,
+     "y": 0,
+     "w": 13,
+     "h": 12
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 33.5,
+     "y": 7.5,
+     "len": 15,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 47.5,
+     "y": 7.5,
+     "len": 15,
+     "rot": 6
+    },
+    {
+     "id": "anchor",
+     "type": "weight",
+     "x": 40,
+     "y": 2
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 40,
+     "y": 7
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 34,
+     "y": 10,
+     "w": 13,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "string",
+     "type": "rope",
+     "a": "anchor",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 5,
+     "rot": 22
     }
    ],
    "lesson": {
@@ -11557,111 +11239,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     "word": "Floating",
     "text": "Ducks float because they are light for their size. The water pushed the duck up until it bobbed on top."
    }
-  },
-  {
-   "id": "float-free-5",
-   "set": "water",
-   "title": "Surface!",
-   "goal": "The duck is tied down under the water! Get the ball onto the button to cut it free.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 5,
-     "y": 28,
-     "kind": "bowling"
-    },
-    {
-     "id": "button",
-     "type": "button",
-     "x": 16,
-     "y": 0
-    },
-    {
-     "id": "stop",
-     "type": "plank",
-     "x": 20,
-     "y": 2,
-     "len": 4,
-     "rot": 6
-    },
-    {
-     "id": "water",
-     "type": "water",
-     "x": 38,
-     "y": 0,
-     "w": 16,
-     "h": 11
-    },
-    {
-     "id": "tankL",
-     "type": "plank",
-     "x": 37.5,
-     "y": 7,
-     "len": 14,
-     "rot": 6
-    },
-    {
-     "id": "tankR",
-     "type": "plank",
-     "x": 54.5,
-     "y": 7,
-     "len": 14,
-     "rot": 6
-    },
-    {
-     "id": "anchor",
-     "type": "weight",
-     "x": 46,
-     "y": 2
-    },
-    {
-     "id": "star",
-     "type": "duck",
-     "x": 46,
-     "y": 5
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 38,
-     "y": 9,
-     "w": 16,
-     "h": 6,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "string",
-     "type": "rope",
-     "a": "anchor",
-     "b": "star",
-     "cutBy": "button"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 16
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 7,
-     "y": 7,
-     "rot": 21
-    }
-   ],
-   "lesson": {
-    "word": "Buoyancy",
-    "text": "The duck wanted to float up the whole time, but the rope held it down. Cut the rope, and up it pops!"
-   }
   }
  ],
  "duck-race": [
@@ -11820,6 +11397,83 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "water",
      "type": "water",
+     "x": 6,
+     "y": 0,
+     "w": 52,
+     "h": 5
+    },
+    {
+     "id": "tankL",
+     "type": "plank",
+     "x": 5.5,
+     "y": 3.5,
+     "len": 7,
+     "rot": 6
+    },
+    {
+     "id": "tankR",
+     "type": "plank",
+     "x": 58.5,
+     "y": 3.5,
+     "len": 7,
+     "rot": 6
+    },
+    {
+     "id": "star",
+     "type": "duck",
+     "x": 14,
+     "y": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 22,
+     "y": 3,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "bridge",
+     "type": "plank",
+     "x": 19,
+     "y": 13,
+     "len": 10,
+     "rot": 0
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 9,
+     "y": 2,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Drag",
+    "text": "The fan pushed the duck, and the water slowed it down. Water pushes back on anything moving through it. That's called drag."
+   }
+  },
+  {
+   "id": "duck-race-4",
+   "set": "water",
+   "title": "Full Steam Ahead",
+   "goal": "Help the duck reach the star! Put the fan where its breeze will push the duck along the water.",
+   "parts": [
+    {
+     "id": "water",
+     "type": "water",
      "x": 4,
      "y": 0,
      "w": 56,
@@ -11884,14 +11538,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Drag",
-    "text": "The fan pushed the duck, and the water slowed it down. Water pushes back on anything moving through it. That's called drag."
+    "word": "Force",
+    "text": "The air pushed the duck across the water. Something light that floats is easy to push, so a little breeze goes a long way."
    }
   },
   {
-   "id": "duck-race-4",
+   "id": "duck-race-5",
    "set": "water",
-   "title": "Full Steam Ahead",
+   "title": "Quack Attack",
    "goal": "Help the duck reach the star! Put the fan where its breeze will push the duck along the water.",
    "parts": [
     {
@@ -11957,75 +11611,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "slot": 0,
      "x": 53,
      "y": 6,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Force",
-    "text": "The air pushed the duck across the water. Something light that floats is easy to push, so a little breeze goes a long way."
-   }
-  },
-  {
-   "id": "duck-race-5",
-   "set": "water",
-   "title": "Quack Attack",
-   "goal": "Help the duck reach the star! Put the fan where its breeze will push the duck along the water.",
-   "parts": [
-    {
-     "id": "water",
-     "type": "water",
-     "x": 5,
-     "y": 0,
-     "w": 53,
-     "h": 7
-    },
-    {
-     "id": "tankL",
-     "type": "plank",
-     "x": 4.5,
-     "y": 4.5,
-     "len": 9,
-     "rot": 6
-    },
-    {
-     "id": "tankR",
-     "type": "plank",
-     "x": 58.5,
-     "y": 4.5,
-     "len": 9,
-     "rot": 6
-    },
-    {
-     "id": "star",
-     "type": "duck",
-     "x": 10,
-     "y": 8
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 22,
-     "y": 5,
-     "w": 6,
-     "h": 6,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "fan",
-      "dir": 1
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 8,
-     "y": 4,
      "rot": 0
     }
    ],
@@ -12217,264 +11802,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "tap",
      "type": "spout",
-     "x": 15,
-     "y": 27
-    },
-    {
-     "id": "conveyor",
-     "type": "conveyor",
-     "x": 26,
-     "y": 12,
-     "len": 14
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 29,
-     "y": 14,
-     "star": true
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 40,
-     "y": 0,
-     "w": 24,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "belt",
-     "type": "belt",
-     "from": "wheel",
-     "to": "conveyor"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "waterwheel"
-     },
-     "count": 1,
-     "ids": [
-      "wheel"
-     ]
-    }
-   ],
-   "wrong": [
-    [
-     {
-      "slot": 0,
-      "x": 17,
-      "y": 4,
-      "rot": 0
-     }
-    ],
-    [
-     {
-      "slot": 0,
-      "x": 16,
-      "y": 4,
-      "rot": 0
-     }
-    ]
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 13,
-     "y": 4,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Energy",
-    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
-   }
-  },
-  {
-   "id": "paddle-wheel-4",
-   "set": "water",
-   "title": "Mill Pond",
-   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
-   "parts": [
-    {
-     "id": "tap",
-     "type": "spout",
-     "x": 16,
-     "y": 27
-    },
-    {
-     "id": "conveyor",
-     "type": "conveyor",
-     "x": 24,
-     "y": 15,
-     "len": 18
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 27,
-     "y": 17,
-     "star": true
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 42,
-     "y": 0,
-     "w": 22,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "belt",
-     "type": "belt",
-     "from": "wheel",
-     "to": "conveyor"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "waterwheel"
-     },
-     "count": 1,
-     "ids": [
-      "wheel"
-     ]
-    }
-   ],
-   "wrong": [
-    [
-     {
-      "slot": 0,
-      "x": 18,
-      "y": 4,
-      "rot": 0
-     }
-    ],
-    [
-     {
-      "slot": 0,
-      "x": 17,
-      "y": 4,
-      "rot": 0
-     }
-    ]
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 14,
-     "y": 4,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Direction",
-    "text": "Water poured on one side of the wheel pushes that side down, so the wheel turns. Pour on the other side and it turns the other way!"
-   }
-  },
-  {
-   "id": "paddle-wheel-5",
-   "set": "water",
-   "title": "Round and Round",
-   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
-   "parts": [
-    {
-     "id": "tap",
-     "type": "spout",
-     "x": 21,
-     "y": 28
-    },
-    {
-     "id": "conveyor",
-     "type": "conveyor",
-     "x": 30,
-     "y": 14,
-     "len": 17
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 33,
-     "y": 16,
-     "star": true
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 47,
-     "y": 0,
-     "w": 17,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "belt",
-     "type": "belt",
-     "from": "wheel",
-     "to": "conveyor"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "waterwheel"
-     },
-     "count": 1,
-     "ids": [
-      "wheel"
-     ]
-    }
-   ],
-   "wrong": [
-    [
-     {
-      "slot": 0,
-      "x": 23,
-      "y": 4,
-      "rot": 0
-     }
-    ],
-    [
-     {
-      "slot": 0,
-      "x": 22,
-      "y": 4,
-      "rot": 0
-     }
-    ]
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 19,
-     "y": 4,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Energy",
-    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
-   }
-  },
-  {
-   "id": "paddle-wheel-6",
-   "set": "water",
-   "title": "Pour Decision",
-   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
-   "parts": [
-    {
-     "id": "tap",
-     "type": "spout",
      "x": 17,
      "y": 30
     },
@@ -12543,6 +11870,264 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "slot": 0,
      "x": 15,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
+   }
+  },
+  {
+   "id": "paddle-wheel-4",
+   "set": "water",
+   "title": "Mill Pond",
+   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
+   "parts": [
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 11,
+     "y": 24
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 20,
+     "y": 13,
+     "len": 15
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 23,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 35,
+     "y": 0,
+     "w": 29,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 13,
+      "y": 4,
+      "rot": 0
+     }
+    ],
+    [
+     {
+      "slot": 0,
+      "x": 12,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 9,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Direction",
+    "text": "Water poured on one side of the wheel pushes that side down, so the wheel turns. Pour on the other side and it turns the other way!"
+   }
+  },
+  {
+   "id": "paddle-wheel-5",
+   "set": "water",
+   "title": "Round and Round",
+   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
+   "parts": [
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 19,
+     "y": 26
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 30,
+     "y": 14,
+     "len": 15
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 33,
+     "y": 16,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 45,
+     "y": 0,
+     "w": 19,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 21,
+      "y": 4,
+      "rot": 0
+     }
+    ],
+    [
+     {
+      "slot": 0,
+      "x": 20,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 17,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
+   }
+  },
+  {
+   "id": "paddle-wheel-6",
+   "set": "water",
+   "title": "Pour Decision",
+   "goal": "The tap is pouring. Put the paddle wheel where the water will turn it the right way to run the conveyor!",
+   "parts": [
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 12,
+     "y": 29
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 20,
+     "y": 14,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 23,
+     "y": 16,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 0,
+     "w": 27,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "waterwheel"
+     },
+     "count": 1,
+     "ids": [
+      "wheel"
+     ]
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 14,
+      "y": 4,
+      "rot": 0
+     }
+    ],
+    [
+     {
+      "slot": 0,
+      "x": 13,
+      "y": 4,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 10,
      "y": 4,
      "rot": 0
     }
@@ -12658,6 +12243,101 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
+     "x": 7,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 18,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 22,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 29,
+     "y": 30,
+     "startBy": "button"
+    },
+    {
+     "id": "wheel",
+     "type": "waterwheel",
+     "x": 27,
+     "y": 4
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 38,
+     "y": 15,
+     "len": 14
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 41,
+     "y": 17,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 52,
+     "y": 0,
+     "w": 12,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "wheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 11,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Energy",
+    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
+   }
+  },
+  {
+   "id": "tap-switch-3",
+   "set": "water",
+   "title": "Flow Control",
+   "goal": "The button turns on the tap. Roll the ball onto the button and let the water do the work!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
      "x": 3,
      "y": 30,
      "kind": "bowling"
@@ -12740,14 +12420,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Energy",
-    "text": "Falling water has energy. The paddle wheel caught it and turned it into spinning, and the belt carried the spin to the conveyor."
+    "word": "Chain reaction",
+    "text": "The button turned on the tap, the water turned the wheel, and the wheel ran the conveyor. One push started the whole chain!"
    }
   },
   {
-   "id": "tap-switch-3",
+   "id": "tap-switch-4",
    "set": "water",
-   "title": "Flow Control",
+   "title": "Button Bath",
    "goal": "The button turns on the tap. Roll the ball onto the button and let the water do the work!",
    "parts": [
     {
@@ -12832,101 +12512,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "x": 5,
      "y": 10,
      "rot": 20
-    }
-   ],
-   "lesson": {
-    "word": "Chain reaction",
-    "text": "The button turned on the tap, the water turned the wheel, and the wheel ran the conveyor. One push started the whole chain!"
-   }
-  },
-  {
-   "id": "tap-switch-4",
-   "set": "water",
-   "title": "Button Bath",
-   "goal": "The button turns on the tap. Roll the ball onto the button and let the water do the work!",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 4,
-     "y": 29,
-     "kind": "bowling"
-    },
-    {
-     "id": "button",
-     "type": "button",
-     "x": 16,
-     "y": 0
-    },
-    {
-     "id": "stop",
-     "type": "plank",
-     "x": 20,
-     "y": 2,
-     "len": 4,
-     "rot": 6
-    },
-    {
-     "id": "tap",
-     "type": "spout",
-     "x": 28,
-     "y": 27,
-     "startBy": "button"
-    },
-    {
-     "id": "wheel",
-     "type": "waterwheel",
-     "x": 26,
-     "y": 4
-    },
-    {
-     "id": "conveyor",
-     "type": "conveyor",
-     "x": 37,
-     "y": 15,
-     "len": 18
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 40,
-     "y": 17,
-     "star": true
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 55,
-     "y": 0,
-     "w": 9,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "belt",
-     "type": "belt",
-     "from": "wheel",
-     "to": "conveyor"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 14
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 7,
-     "y": 7,
-     "rot": 21
     }
    ],
    "lesson": {
@@ -13257,20 +12842,20 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 3,
+     "x": 5,
      "y": 33,
      "kind": "bowling"
     },
     {
      "id": "button",
      "type": "button",
-     "x": 18,
+     "x": 16,
      "y": 0
     },
     {
      "id": "stop",
      "type": "plank",
-     "x": 22,
+     "x": 20,
      "y": 2,
      "len": 4,
      "rot": 6
@@ -13278,22 +12863,22 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "tap",
      "type": "spout",
-     "x": 29,
-     "y": 26,
+     "x": 30,
+     "y": 24,
      "startBy": "button"
     },
     {
      "id": "conveyor",
      "type": "conveyor",
      "x": 38,
-     "y": 15,
+     "y": 16,
      "len": 17
     },
     {
      "id": "star",
      "type": "crate",
      "x": 41,
-     "y": 17,
+     "y": 18,
      "star": true
     },
     {
@@ -13336,13 +12921,13 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 6,
+     "x": 7,
      "y": 7,
      "rot": 21
     },
     {
      "slot": 1,
-     "x": 27,
+     "x": 28,
      "y": 4,
      "rot": 0
     }
@@ -13853,132 +13438,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "shelf",
      "type": "plank",
-     "x": 58.5,
-     "y": 19,
-     "len": 11,
-     "rot": 0
-    },
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 62,
-     "y": 20.6,
-     "kind": "rubber",
-     "vx": -2.5
-    },
-    {
-     "id": "bell",
-     "type": "bell",
-     "x": 39,
-     "y": 15.25,
-     "note": 4,
-     "hang": 20.65
-    },
-    {
-     "id": "tune",
-     "type": "tune",
-     "x": 64,
-     "y": 0,
-     "notes": [
-      "bell"
-     ],
-     "ordered": false
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "drum"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 47,
-     "y": 0,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Bounce",
-    "text": "The drum skin is stretched tight like a trampoline. It pushed the ball back up, and its wobble made the boom!"
-   }
-  },
-  {
-   "id": "boom-ding-2",
-   "set": "music",
-   "title": "Drum Jump",
-   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 4,
-     "y": 22,
-     "len": 8,
-     "rot": 0
-    },
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 2,
-     "y": 23.6,
-     "kind": "rubber",
-     "vx": 3
-    },
-    {
-     "id": "bell",
-     "type": "bell",
-     "x": 22,
-     "y": 17.25,
-     "note": 3,
-     "hang": 18.65
-    },
-    {
-     "id": "tune",
-     "type": "tune",
-     "x": 0,
-     "y": 0,
-     "notes": [
-      "bell"
-     ],
-     "ordered": false
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "drum"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 15,
-     "y": 0,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Vibration",
-    "text": "A drum's skin wobbles when something hits it. The wobble pushes the air, and the air carries the boom to your ears."
-   }
-  },
-  {
-   "id": "boom-ding-3",
-   "set": "music",
-   "title": "Bounce Up High",
-   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
      "x": 59,
      "y": 20,
      "len": 10,
@@ -14034,72 +13493,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    }
   },
   {
-   "id": "boom-ding-4",
+   "id": "boom-ding-2",
    "set": "music",
-   "title": "Big Boom",
-   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 5.5,
-     "y": 20,
-     "len": 11,
-     "rot": 0
-    },
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 2,
-     "y": 21.6,
-     "kind": "rubber",
-     "vx": 2.5
-    },
-    {
-     "id": "bell",
-     "type": "bell",
-     "x": 21,
-     "y": 16.25,
-     "note": 1,
-     "hang": 19.65
-    },
-    {
-     "id": "tune",
-     "type": "tune",
-     "x": 0,
-     "y": 0,
-     "notes": [
-      "bell"
-     ],
-     "ordered": false
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "drum"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 17,
-     "y": 0,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Vibration",
-    "text": "A drum's skin wobbles when something hits it. The wobble pushes the air, and the air carries the boom to your ears."
-   }
-  },
-  {
-   "id": "boom-ding-5",
-   "set": "music",
-   "title": "Trampoline Drum",
+   "title": "Drum Jump",
    "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
    "parts": [
     {
@@ -14155,38 +13551,38 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Bounce",
-    "text": "The drum skin is stretched tight like a trampoline. It pushed the ball back up, and its wobble made the boom!"
+    "word": "Vibration",
+    "text": "A drum's skin wobbles when something hits it. The wobble pushes the air, and the air carries the boom to your ears."
    }
   },
   {
-   "id": "boom-ding-6",
+   "id": "boom-ding-3",
    "set": "music",
-   "title": "Boom Bap",
+   "title": "Bounce Up High",
    "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
    "parts": [
     {
      "id": "shelf",
      "type": "plank",
-     "x": 59,
-     "y": 23,
-     "len": 10,
+     "x": 58,
+     "y": 24,
+     "len": 12,
      "rot": 0
     },
     {
      "id": "ball",
      "type": "ball",
      "x": 62,
-     "y": 24.6,
+     "y": 25.6,
      "kind": "rubber",
      "vx": -2.5
     },
     {
      "id": "bell",
      "type": "bell",
-     "x": 43,
+     "x": 44,
      "y": 18.25,
-     "note": 5,
+     "note": 1,
      "hang": 17.65
     },
     {
@@ -14212,70 +13608,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 48,
-     "y": 0,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Vibration",
-    "text": "A drum's skin wobbles when something hits it. The wobble pushes the air, and the air carries the boom to your ears."
-   }
-  },
-  {
-   "id": "boom-ding-7",
-   "set": "music",
-   "title": "Rat-a-Tat",
-   "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 58.5,
-     "y": 22,
-     "len": 11,
-     "rot": 0
-    },
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 62,
-     "y": 23.6,
-     "kind": "rubber",
-     "vx": -2.5
-    },
-    {
-     "id": "bell",
-     "type": "bell",
-     "x": 42,
-     "y": 19.25,
-     "note": 0,
-     "hang": 16.65
-    },
-    {
-     "id": "tune",
-     "type": "tune",
-     "x": 64,
-     "y": 0,
-     "notes": [
-      "bell"
-     ],
-     "ordered": false
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "drum"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 47,
+     "x": 46,
      "y": 0,
      "rot": 0
     }
@@ -14286,34 +13619,34 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    }
   },
   {
-   "id": "boom-ding-8",
+   "id": "boom-ding-4",
    "set": "music",
-   "title": "Drum Roll",
+   "title": "Big Boom",
    "goal": "The bell is up high! Put the drum where the ball will bounce off it and up into the bell.",
    "parts": [
     {
      "id": "shelf",
      "type": "plank",
-     "x": 5.5,
-     "y": 21,
-     "len": 11,
+     "x": 6.5,
+     "y": 23,
+     "len": 13,
      "rot": 0
     },
     {
      "id": "ball",
      "type": "ball",
      "x": 2,
-     "y": 22.6,
+     "y": 24.6,
      "kind": "rubber",
      "vx": 2.5
     },
     {
      "id": "bell",
      "type": "bell",
-     "x": 22,
-     "y": 19.25,
-     "note": 0,
-     "hang": 16.65
+     "x": 26,
+     "y": 20.25,
+     "note": 5,
+     "hang": 15.649999999999999
     },
     {
      "id": "tune",
@@ -14338,7 +13671,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 17,
+     "x": 19,
      "y": 0,
      "rot": 0
     }
@@ -14354,6 +13687,89 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "id": "scale-1",
    "set": "music",
    "title": "Do Re Mi",
+   "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 8,
+     "y": 33,
+     "kind": "rubber"
+    },
+    {
+     "id": "bar1",
+     "type": "bar",
+     "x": 12,
+     "y": 29,
+     "len": 12,
+     "rot": 23
+    },
+    {
+     "id": "bar2",
+     "type": "bar",
+     "x": 25,
+     "y": 25,
+     "len": 10,
+     "rot": 23
+    },
+    {
+     "id": "bar3",
+     "type": "bar",
+     "x": 36,
+     "y": 21,
+     "len": 8,
+     "rot": 23
+    },
+    {
+     "id": "bar4",
+     "type": "bar",
+     "x": 52,
+     "y": 15,
+     "len": 6,
+     "rot": 23
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bar1",
+      "bar2",
+      "bar3",
+      "bar4"
+     ],
+     "ordered": true
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 6
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 44,
+     "y": 18,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Pitch",
+    "text": "Short bars wobble fast and sing high notes. Long bars wobble slowly and sing low notes. How high or low a note sounds is called pitch."
+   }
+  },
+  {
+   "id": "scale-2",
+   "set": "music",
+   "title": "Going Down",
    "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
    "parts": [
     {
@@ -14420,14 +13836,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Pitch",
-    "text": "Short bars wobble fast and sing high notes. Long bars wobble slowly and sing low notes. How high or low a note sounds is called pitch."
+    "word": "Melody",
+    "text": "You played the notes one after another, in order. That's all a tune is: notes in a row!"
    }
   },
   {
-   "id": "scale-2",
+   "id": "scale-3",
    "set": "music",
-   "title": "Going Down",
+   "title": "Musical Stairs",
    "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
    "parts": [
     {
@@ -14490,80 +13906,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "slot": 0,
      "x": 28,
      "y": 19,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Melody",
-    "text": "You played the notes one after another, in order. That's all a tune is: notes in a row!"
-   }
-  },
-  {
-   "id": "scale-3",
-   "set": "music",
-   "title": "Musical Stairs",
-   "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 5,
-     "y": 32,
-     "kind": "rubber"
-    },
-    {
-     "id": "bar1",
-     "type": "bar",
-     "x": 9,
-     "y": 28,
-     "len": 12,
-     "rot": 23
-    },
-    {
-     "id": "bar2",
-     "type": "bar",
-     "x": 21,
-     "y": 24,
-     "len": 10,
-     "rot": 23
-    },
-    {
-     "id": "bar3",
-     "type": "bar",
-     "x": 40,
-     "y": 19,
-     "len": 8,
-     "rot": 23
-    },
-    {
-     "id": "tune",
-     "type": "tune",
-     "x": 0,
-     "y": 0,
-     "notes": [
-      "bar1",
-      "bar2",
-      "bar3"
-     ],
-     "ordered": true
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 6
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 29,
-     "y": 21,
      "rot": 0
     }
    ],
@@ -14655,89 +13997,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 5,
-     "y": 33,
-     "kind": "rubber"
-    },
-    {
-     "id": "bar1",
-     "type": "bar",
-     "x": 9,
-     "y": 29,
-     "len": 12,
-     "rot": 23
-    },
-    {
-     "id": "bar2",
-     "type": "bar",
-     "x": 30,
-     "y": 24,
-     "len": 10,
-     "rot": 23
-    },
-    {
-     "id": "bar3",
-     "type": "bar",
-     "x": 41,
-     "y": 19,
-     "len": 8,
-     "rot": 23
-    },
-    {
-     "id": "bar4",
-     "type": "bar",
-     "x": 50,
-     "y": 15,
-     "len": 6,
-     "rot": 23
-    },
-    {
-     "id": "tune",
-     "type": "tune",
-     "x": 0,
-     "y": 0,
-     "notes": [
-      "bar1",
-      "bar2",
-      "bar3",
-      "bar4"
-     ],
-     "ordered": true
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 8
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 18,
-     "y": 23,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Pitch",
-    "text": "Short bars wobble fast and sing high notes. Long bars wobble slowly and sing low notes. How high or low a note sounds is called pitch."
-   }
-  },
-  {
-   "id": "scale-6",
-   "set": "music",
-   "title": "Xylophone",
-   "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
      "x": 7,
      "y": 34,
      "kind": "rubber"
@@ -14804,6 +14063,89 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "slot": 0,
      "x": 19,
      "y": 25,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Pitch",
+    "text": "Short bars wobble fast and sing high notes. Long bars wobble slowly and sing low notes. How high or low a note sounds is called pitch."
+   }
+  },
+  {
+   "id": "scale-6",
+   "set": "music",
+   "title": "Xylophone",
+   "goal": "Play the tune: make the ball roll down every bar in order! One plank will help it across the gap.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 32,
+     "kind": "rubber"
+    },
+    {
+     "id": "bar1",
+     "type": "bar",
+     "x": 8,
+     "y": 28,
+     "len": 12,
+     "rot": 23
+    },
+    {
+     "id": "bar2",
+     "type": "bar",
+     "x": 31,
+     "y": 22,
+     "len": 10,
+     "rot": 23
+    },
+    {
+     "id": "bar3",
+     "type": "bar",
+     "x": 41,
+     "y": 18,
+     "len": 8,
+     "rot": 23
+    },
+    {
+     "id": "bar4",
+     "type": "bar",
+     "x": 50,
+     "y": 12,
+     "len": 6,
+     "rot": 23
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bar1",
+      "bar2",
+      "bar3",
+      "bar4"
+     ],
+     "ordered": true
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 6
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 19,
+     "y": 20,
      "rot": 0
     }
    ],
@@ -14883,6 +14225,77 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "lesson": {
     "word": "Loud and soft",
     "text": "A hard hit makes a big wobble and a loud sound. A gentle tap makes a small wobble and a quiet sound."
+   }
+  },
+  {
+   "id": "two-bells-2",
+   "set": "music",
+   "title": "Double Ding",
+   "goal": "Ring both bells! Use both planks: one for each bell.",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 6,
+     "y": 33,
+     "kind": "rubber"
+    },
+    {
+     "id": "bell1",
+     "type": "bell",
+     "x": 25,
+     "y": 20.25,
+     "note": 5,
+     "hang": 15.649999999999999
+    },
+    {
+     "id": "bell2",
+     "type": "bell",
+     "x": 45,
+     "y": 6.25,
+     "note": 0,
+     "hang": 29.65
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell1",
+      "bell2"
+     ],
+     "ordered": false
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 8
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 4,
+     "y": 30,
+     "rot": 21
+    },
+    {
+     "slot": 0,
+     "x": 26,
+     "y": 3,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Pitch",
+    "text": "The two bells sang different notes. Each bell wobbles at its own speed, and that decides how high or low it sounds."
    }
   }
  ],
@@ -15298,6 +14711,81 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
+     "x": 57,
+     "y": 31,
+     "kind": "steel"
+    },
+    {
+     "id": "socket",
+     "type": "socket",
+     "x": 42,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 7,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 36,
+     "y": 0,
+     "need": true
+    },
+    {
+     "id": "backstop",
+     "type": "plank",
+     "x": 40,
+     "y": 1.5,
+     "len": 3,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 56,
+     "y": 15,
+     "rot": 4
+    }
+   ],
+   "lesson": {
+    "word": "Circuit",
+    "text": "Electricity only flows round a complete loop, called a circuit. The steel ball closed the gap, so the bulb lit up!"
+   }
+  },
+  {
+   "id": "light-it-2",
+   "set": "electric",
+   "title": "Close the Gap",
+   "goal": "The bulb needs a complete circuit. Roll the steel ball into the socket to close the gap!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
      "x": 60,
      "y": 32,
      "kind": "steel"
@@ -15357,81 +14845,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "x": 56,
      "y": 24,
      "rot": 1
-    }
-   ],
-   "lesson": {
-    "word": "Circuit",
-    "text": "Electricity only flows round a complete loop, called a circuit. The steel ball closed the gap, so the bulb lit up!"
-   }
-  },
-  {
-   "id": "light-it-2",
-   "set": "electric",
-   "title": "Close the Gap",
-   "goal": "The bulb needs a complete circuit. Roll the steel ball into the socket to close the gap!",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 3,
-     "y": 32,
-     "kind": "steel"
-    },
-    {
-     "id": "socket",
-     "type": "socket",
-     "x": 29,
-     "y": 0
-    },
-    {
-     "id": "battery",
-     "type": "battery",
-     "x": 58,
-     "y": 0
-    },
-    {
-     "id": "bulb",
-     "type": "bulb",
-     "x": 41,
-     "y": 0,
-     "need": true
-    },
-    {
-     "id": "backstop",
-     "type": "plank",
-     "x": 31,
-     "y": 1.5,
-     "len": 3,
-     "rot": 6
-    }
-   ],
-   "links": [
-    {
-     "id": "w1",
-     "type": "wire",
-     "from": "battery",
-     "to": "bulb",
-     "via": [
-      "socket"
-     ]
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 12
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 7,
-     "y": 21,
-     "rot": 23
     }
    ],
    "lesson": {
@@ -15673,36 +15086,36 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 61,
+     "x": 7,
      "y": 30,
      "kind": "steel"
     },
     {
      "id": "socket",
      "type": "socket",
-     "x": 35,
+     "x": 40,
      "y": 0
     },
     {
      "id": "battery",
      "type": "battery",
-     "x": 8,
+     "x": 57,
      "y": 0
     },
     {
      "id": "bulb",
      "type": "bulb",
-     "x": 23,
+     "x": 48,
      "y": 0,
      "need": true
     },
     {
      "id": "backstop",
      "type": "plank",
-     "x": 33,
+     "x": 42,
      "y": 1.5,
      "len": 3,
-     "rot": 18
+     "rot": 6
     }
    ],
    "links": [
@@ -15729,9 +15142,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 57,
-     "y": 21,
-     "rot": 3
+     "x": 11,
+     "y": 24,
+     "rot": 22
     }
    ],
    "lesson": {
@@ -16378,212 +15791,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "id": "ball",
      "type": "ball",
      "x": 7,
-     "y": 32,
-     "kind": "bowling"
-    },
-    {
-     "id": "button",
-     "type": "button",
-     "x": 17,
-     "y": 0
-    },
-    {
-     "id": "stop",
-     "type": "plank",
-     "x": 21,
-     "y": 2,
-     "len": 4,
-     "rot": 6
-    },
-    {
-     "id": "battery",
-     "type": "battery",
-     "x": 25,
-     "y": 0
-    },
-    {
-     "id": "motor",
-     "type": "motor",
-     "x": 32,
-     "y": 1.2
-    },
-    {
-     "id": "conveyor",
-     "type": "conveyor",
-     "x": 39,
-     "y": 11,
-     "len": 18
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 42,
-     "y": 13,
-     "star": true
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 57,
-     "y": 0,
-     "w": 7,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "belt",
-     "type": "belt",
-     "from": "motor",
-     "to": "conveyor"
-    },
-    {
-     "id": "w1",
-     "type": "wire",
-     "from": "battery",
-     "to": "motor",
-     "via": [
-      "button"
-     ]
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 12
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 6,
-     "y": 6,
-     "rot": 21
-    }
-   ],
-   "lesson": {
-    "word": "Switch",
-    "text": "The button was a switch. Pressing it closed the circuit, so electricity could reach the motor."
-   }
-  },
-  {
-   "id": "motor-run-3",
-   "set": "electric",
-   "title": "Vroom",
-   "goal": "The button switches on the motor. Roll the ball onto the button to run the conveyor!",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 6,
-     "y": 31,
-     "kind": "bowling"
-    },
-    {
-     "id": "button",
-     "type": "button",
-     "x": 19,
-     "y": 0
-    },
-    {
-     "id": "stop",
-     "type": "plank",
-     "x": 23,
-     "y": 2,
-     "len": 4,
-     "rot": 6
-    },
-    {
-     "id": "battery",
-     "type": "battery",
-     "x": 26,
-     "y": 0
-    },
-    {
-     "id": "motor",
-     "type": "motor",
-     "x": 35,
-     "y": 1.2
-    },
-    {
-     "id": "conveyor",
-     "type": "conveyor",
-     "x": 39,
-     "y": 9,
-     "len": 18
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 42,
-     "y": 11,
-     "star": true
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 57,
-     "y": 0,
-     "w": 7,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "belt",
-     "type": "belt",
-     "from": "motor",
-     "to": "conveyor"
-    },
-    {
-     "id": "w1",
-     "type": "wire",
-     "from": "battery",
-     "to": "motor",
-     "via": [
-      "button"
-     ]
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 14
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 7,
-     "y": 7,
-     "rot": 21
-    }
-   ],
-   "lesson": {
-    "word": "Motor",
-    "text": "A motor turns electricity into spinning. Close the circuit, and round it goes!"
-   }
-  },
-  {
-   "id": "motor-run-4",
-   "set": "electric",
-   "title": "Spin Up",
-   "goal": "The button switches on the motor. Roll the ball onto the button to run the conveyor!",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 7,
      "y": 33,
      "kind": "bowling"
     },
@@ -16678,9 +15885,112 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    }
   },
   {
-   "id": "motor-run-5",
+   "id": "motor-run-3",
    "set": "electric",
-   "title": "Electric Belt",
+   "title": "Vroom",
+   "goal": "The button switches on the motor. Roll the ball onto the button to run the conveyor!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 6,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 14,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 18,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 22,
+     "y": 0
+    },
+    {
+     "id": "motor",
+     "type": "motor",
+     "x": 28,
+     "y": 1.2
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 36,
+     "y": 13,
+     "len": 15
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 39,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 51,
+     "y": 0,
+     "w": 13,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "motor",
+     "to": "conveyor"
+    },
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "motor",
+     "via": [
+      "button"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Motor",
+    "text": "A motor turns electricity into spinning. Close the circuit, and round it goes!"
+   }
+  },
+  {
+   "id": "motor-run-4",
+   "set": "electric",
+   "title": "Spin Up",
    "goal": "The button switches on the motor. Roll the ball onto the button to run the conveyor!",
    "parts": [
     {
@@ -16773,6 +16083,109 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "x": 7,
      "y": 3,
      "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Switch",
+    "text": "The button was a switch. Pressing it closed the circuit, so electricity could reach the motor."
+   }
+  },
+  {
+   "id": "motor-run-5",
+   "set": "electric",
+   "title": "Electric Belt",
+   "goal": "The button switches on the motor. Roll the ball onto the button to run the conveyor!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 29,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 14,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 18,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 22,
+     "y": 0
+    },
+    {
+     "id": "motor",
+     "type": "motor",
+     "x": 35,
+     "y": 1.2
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 39,
+     "y": 11,
+     "len": 14
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 42,
+     "y": 13,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 53,
+     "y": 0,
+     "w": 11,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "motor",
+     "to": "conveyor"
+    },
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "motor",
+     "via": [
+      "button"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
     }
    ],
    "lesson": {
@@ -17107,40 +16520,40 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "shelf",
      "type": "plank",
-     "x": 58,
-     "y": 26,
-     "len": 12,
+     "x": 4.5,
+     "y": 19,
+     "len": 9,
      "rot": 0
     },
     {
      "id": "star",
      "type": "ball",
-     "x": 62,
-     "y": 27,
+     "x": 2,
+     "y": 20,
      "kind": "steel",
-     "vx": -2
+     "vx": 1.5
     },
     {
      "id": "wall",
      "type": "plank",
-     "x": 40.5,
-     "y": 2,
-     "len": 4,
-     "rot": 18
+     "x": 19.5,
+     "y": 3,
+     "len": 6,
+     "rot": 6
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 34,
+     "x": 20,
      "y": 0,
-     "w": 6,
+     "w": 9,
      "h": 8,
      "target": "star"
     },
     {
      "id": "battery",
      "type": "battery",
-     "x": 32,
+     "x": 31,
      "y": 0
     }
    ],
@@ -17167,8 +16580,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 45,
-     "y": 20,
+     "x": 14,
+     "y": 24,
      "rot": 0
     }
    ],
@@ -17267,6 +16680,105 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "shelf",
      "type": "plank",
+     "x": 3,
+     "y": 26,
+     "len": 6,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 2,
+     "y": 27,
+     "kind": "steel",
+     "vx": 2
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 30,
+     "y": 0
+    },
+    {
+     "id": "motor",
+     "type": "motor",
+     "x": 36,
+     "y": 1.2
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 41,
+     "y": 13,
+     "len": 16
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 44,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 57,
+     "y": 0,
+     "w": 7,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "motor",
+     "to": "conveyor"
+    },
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "motor",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "socket"
+     },
+     "count": 1,
+     "ids": [
+      "socket"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 12,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Ball, socket, circuit, motor, belt, conveyor! Electricity carried the push all the way across the room."
+   }
+  },
+  {
+   "id": "grand-spark-2",
+   "set": "electric",
+   "title": "Power Station",
+   "goal": "The steel ball will roll off the shelf. Put the socket right where it lands, to run the motor!",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
      "x": 4,
      "y": 17,
      "len": 8,
@@ -17353,6 +16865,105 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
+    "word": "Prediction",
+    "text": "You had to work out where the steel ball would land before you put the socket down. Scientists call a careful guess a prediction."
+   }
+  },
+  {
+   "id": "grand-spark-3",
+   "set": "electric",
+   "title": "Live Wire",
+   "goal": "The steel ball will roll off the shelf. Put the socket right where it lands, to run the motor!",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 3,
+     "y": 19,
+     "len": 6,
+     "rot": 0
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 2,
+     "y": 20,
+     "kind": "steel",
+     "vx": 2
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 27,
+     "y": 0
+    },
+    {
+     "id": "motor",
+     "type": "motor",
+     "x": 34,
+     "y": 1.2
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 41,
+     "y": 13,
+     "len": 15
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 44,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 56,
+     "y": 0,
+     "w": 8,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "motor",
+     "to": "conveyor"
+    },
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "motor",
+     "via": [
+      "socket"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "socket"
+     },
+     "count": 1,
+     "ids": [
+      "socket"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 11,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
     "word": "Chain reaction",
     "text": "Ball, socket, circuit, motor, belt, conveyor! Electricity carried the push all the way across the room."
    }
@@ -17363,6 +16974,111 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "id": "series-1",
    "set": "electric",
    "title": "Two Switches",
+   "goal": "This bulb has two sockets in a row. Steer both steel balls into the sockets to light it!",
+   "parts": [
+    {
+     "id": "shelf1",
+     "type": "plank",
+     "x": 5,
+     "y": 28,
+     "len": 10,
+     "rot": 0
+    },
+    {
+     "id": "shelf2",
+     "type": "plank",
+     "x": 5,
+     "y": 18,
+     "len": 10,
+     "rot": 0
+    },
+    {
+     "id": "ball1",
+     "type": "ball",
+     "x": 2,
+     "y": 29,
+     "kind": "steel",
+     "vx": 1.8
+    },
+    {
+     "id": "ball2",
+     "type": "ball",
+     "x": 2,
+     "y": 19,
+     "kind": "steel",
+     "vx": 1.8
+    },
+    {
+     "id": "socket1",
+     "type": "socket",
+     "x": 20,
+     "y": 0
+    },
+    {
+     "id": "socket2",
+     "type": "socket",
+     "x": 33,
+     "y": 0
+    },
+    {
+     "id": "battery",
+     "type": "battery",
+     "x": 60,
+     "y": 0
+    },
+    {
+     "id": "bulb",
+     "type": "bulb",
+     "x": 50,
+     "y": 0,
+     "need": true
+    }
+   ],
+   "links": [
+    {
+     "id": "w1",
+     "type": "wire",
+     "from": "battery",
+     "to": "bulb",
+     "via": [
+      "socket1",
+      "socket2"
+     ]
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 11,
+     "y": 21,
+     "rot": 23
+    },
+    {
+     "slot": 0,
+     "x": 10,
+     "y": 4,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Series circuit",
+    "text": "When switches are in a row on one wire, every one must be closed for electricity to flow. That's called a series circuit."
+   }
+  },
+  {
+   "id": "series-2",
+   "set": "electric",
+   "title": "Both or Nothing",
    "goal": "This bulb has two sockets in a row. Steer both steel balls into the sockets to light it!",
    "parts": [
     {
@@ -17460,8 +17176,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Series circuit",
-    "text": "When switches are in a row on one wire, every one must be closed for electricity to flow. That's called a series circuit."
+    "word": "Circuit",
+    "text": "Electricity flows out of the battery, along the wires, through the bulb, and back again. Any gap stops it."
    }
   }
  ],
@@ -17547,141 +17263,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "star",
      "type": "leaf",
-     "x": 51,
-     "y": 31
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 40,
-     "y": 0,
-     "w": 7,
-     "h": 7,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "fan",
-      "dir": -1
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 53,
-     "y": 1,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Air resistance",
-    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
-   }
-  },
-  {
-   "id": "leaf-drift-2",
-   "set": "garden",
-   "title": "Autumn Breeze",
-   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
-   "parts": [
-    {
-     "id": "star",
-     "type": "leaf",
-     "x": 48,
-     "y": 30
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 36,
-     "y": 0,
-     "w": 8,
-     "h": 7,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "fan",
-      "dir": -1
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 50,
-     "y": 1,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Wind",
-    "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
-   }
-  },
-  {
-   "id": "leaf-drift-3",
-   "set": "garden",
-   "title": "Drifting Down",
-   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
-   "parts": [
-    {
-     "id": "star",
-     "type": "leaf",
-     "x": 19,
-     "y": 33
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 25,
-     "y": 0,
-     "w": 7,
-     "h": 7,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "fan",
-      "dir": 1
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 13,
-     "y": 3,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Air resistance",
-    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
-   }
-  },
-  {
-   "id": "leaf-drift-4",
-   "set": "garden",
-   "title": "Leaf Glider",
-   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
-   "parts": [
-    {
-     "id": "star",
-     "type": "leaf",
      "x": 47,
      "y": 31
     },
@@ -17714,6 +17295,157 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
+    "word": "Air resistance",
+    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-2",
+   "set": "garden",
+   "title": "Autumn Breeze",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 43,
+     "y": 30
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 29,
+     "y": 0,
+     "w": 8,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 45,
+     "y": 2,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Wind",
+    "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-3",
+   "set": "garden",
+   "title": "Drifting Down",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 46,
+     "y": 30
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 32,
+     "y": 0,
+     "w": 7,
+     "h": 7,
+     "target": "star"
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 39.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 48,
+     "y": 6,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Air resistance",
+    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-4",
+   "set": "garden",
+   "title": "Leaf Glider",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 19,
+     "y": 29
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 26,
+     "y": 0,
+     "w": 7,
+     "h": 7,
+     "target": "star"
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 25.5,
+     "y": 3,
+     "len": 6,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 14,
+     "y": 10,
+     "rot": 0
+    }
+   ],
+   "lesson": {
     "word": "Wind",
     "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
    }
@@ -17722,6 +17454,59 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "id": "leaf-drift-5",
    "set": "garden",
    "title": "Blow the Leaf",
+   "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
+   "parts": [
+    {
+     "id": "star",
+     "type": "leaf",
+     "x": 8,
+     "y": 32
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 16,
+     "y": 0,
+     "w": 7,
+     "h": 7,
+     "target": "star"
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 15.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 6,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Air resistance",
+    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
+   }
+  },
+  {
+   "id": "leaf-drift-6",
+   "set": "garden",
+   "title": "Gone With the Breeze",
    "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
    "parts": [
     {
@@ -17767,14 +17552,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Air resistance",
-    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
+    "word": "Wind",
+    "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
    }
   },
   {
-   "id": "leaf-drift-6",
+   "id": "leaf-drift-7",
    "set": "garden",
-   "title": "Gone With the Breeze",
+   "title": "Floaty Leaf",
    "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
    "parts": [
     {
@@ -17812,14 +17597,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Wind",
-    "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
+    "word": "Air resistance",
+    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
    }
   },
   {
-   "id": "leaf-drift-7",
+   "id": "leaf-drift-8",
    "set": "garden",
-   "title": "Floaty Leaf",
+   "title": "Leaf Landing",
    "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
    "parts": [
     {
@@ -17865,14 +17650,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Air resistance",
-    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
+    "word": "Wind",
+    "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
    }
   },
   {
-   "id": "leaf-drift-8",
+   "id": "leaf-drift-9",
    "set": "garden",
-   "title": "Leaf Landing",
+   "title": "Swoosh",
    "goal": "The leaf will float straight down. Put the fan where its breeze will carry the leaf to the star!",
    "parts": [
     {
@@ -17918,8 +17703,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Wind",
-    "text": "A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly."
+    "word": "Air resistance",
+    "text": "A leaf is light and flat, so the air pushes back on it as it falls. That's air resistance, and it's why leaves float down slowly."
    }
   }
  ],
@@ -18087,28 +17872,28 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 7,
+     "x": 59,
      "y": 31,
      "kind": "bowling"
     },
     {
      "id": "tree",
      "type": "tree",
-     "x": 34,
+     "x": 21,
      "y": 0,
-     "dir": 1
+     "dir": -1
     },
     {
      "id": "star",
      "type": "apple",
-     "x": 37,
+     "x": 19,
      "y": 6.2,
      "on": "tree"
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 35.5,
+     "x": 14.5,
      "y": 0,
      "w": 5,
      "h": 3,
@@ -18117,18 +17902,18 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "basketL",
      "type": "plank",
-     "x": 35,
+     "x": 20,
      "y": 1,
      "len": 2,
-     "rot": 6
+     "rot": 18
     },
     {
      "id": "basketR",
      "type": "plank",
-     "x": 41,
+     "x": 14,
      "y": 1,
      "len": 2,
-     "rot": 6
+     "rot": 18
     }
    ],
    "links": [],
@@ -18145,9 +17930,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 5,
-     "y": 8,
-     "rot": 20
+     "x": 54,
+     "y": 4,
+     "rot": 1
     }
    ],
    "lesson": {
@@ -18164,28 +17949,28 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ball",
      "type": "ball",
-     "x": 59,
-     "y": 30,
+     "x": 60,
+     "y": 32,
      "kind": "bowling"
     },
     {
      "id": "tree",
      "type": "tree",
-     "x": 27,
+     "x": 33,
      "y": 0,
      "dir": -1
     },
     {
      "id": "star",
      "type": "apple",
-     "x": 24,
+     "x": 31,
      "y": 6.2,
      "on": "tree"
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 20.5,
+     "x": 26.5,
      "y": 0,
      "w": 5,
      "h": 3,
@@ -18194,7 +17979,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "basketL",
      "type": "plank",
-     "x": 26,
+     "x": 32,
      "y": 1,
      "len": 2,
      "rot": 18
@@ -18202,7 +17987,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "basketR",
      "type": "plank",
-     "x": 20,
+     "x": 26,
      "y": 1,
      "len": 2,
      "rot": 18
@@ -18214,7 +17999,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "part": {
       "type": "plank",
       "rot": 0,
-      "len": 16
+      "len": 12
      },
      "count": 1
     }
@@ -18222,9 +18007,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 57,
-     "y": 9,
-     "rot": 4
+     "x": 56,
+     "y": 3,
+     "rot": 1
     }
    ],
    "lesson": {
@@ -18236,83 +18021,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "id": "apple-drop-5",
    "set": "garden",
    "title": "Falling Fruit",
-   "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
-   "parts": [
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 4,
-     "y": 29,
-     "kind": "bowling"
-    },
-    {
-     "id": "tree",
-     "type": "tree",
-     "x": 42,
-     "y": 0,
-     "dir": 1
-    },
-    {
-     "id": "star",
-     "type": "apple",
-     "x": 45,
-     "y": 6.2,
-     "on": "tree"
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 43.5,
-     "y": 0,
-     "w": 5,
-     "h": 3,
-     "target": "star"
-    },
-    {
-     "id": "basketL",
-     "type": "plank",
-     "x": 43,
-     "y": 1,
-     "len": 2,
-     "rot": 6
-    },
-    {
-     "id": "basketR",
-     "type": "plank",
-     "x": 49,
-     "y": 1,
-     "len": 2,
-     "rot": 6
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 16
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 7,
-     "y": 7,
-     "rot": 21
-    }
-   ],
-   "lesson": {
-    "word": "Gravity",
-    "text": "Bump! The tree shook, the apple let go, and gravity pulled it straight down. A scientist called Isaac Newton wondered about falling apples, too!"
-   }
-  },
-  {
-   "id": "apple-drop-6",
-   "set": "garden",
-   "title": "Apple a Day",
    "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
    "parts": [
     {
@@ -18383,13 +18091,13 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    ],
    "lesson": {
     "word": "Gravity",
-    "text": "Things fall because the Earth pulls everything towards it. That pull is called gravity."
+    "text": "Bump! The tree shook, the apple let go, and gravity pulled it straight down. A scientist called Isaac Newton wondered about falling apples, too!"
    }
   },
   {
-   "id": "apple-drop-7",
+   "id": "apple-drop-6",
    "set": "garden",
-   "title": "Orchard",
+   "title": "Apple a Day",
    "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
    "parts": [
     {
@@ -18460,40 +18168,40 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    ],
    "lesson": {
     "word": "Gravity",
-    "text": "Bump! The tree shook, the apple let go, and gravity pulled it straight down. A scientist called Isaac Newton wondered about falling apples, too!"
+    "text": "Things fall because the Earth pulls everything towards it. That pull is called gravity."
    }
   },
   {
-   "id": "apple-drop-8",
+   "id": "apple-drop-7",
    "set": "garden",
-   "title": "Newton's Apple",
+   "title": "Orchard",
    "goal": "Get the apple into the star! Send the ball to bump the tree, and the apple will fall.",
    "parts": [
     {
      "id": "ball",
      "type": "ball",
-     "x": 60,
-     "y": 28,
+     "x": 61,
+     "y": 30,
      "kind": "bowling"
     },
     {
      "id": "tree",
      "type": "tree",
-     "x": 33,
+     "x": 36,
      "y": 0,
      "dir": -1
     },
     {
      "id": "star",
      "type": "apple",
-     "x": 30,
+     "x": 34,
      "y": 6.2,
      "on": "tree"
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 26.5,
+     "x": 29.5,
      "y": 0,
      "w": 5,
      "h": 3,
@@ -18502,7 +18210,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "basketL",
      "type": "plank",
-     "x": 32,
+     "x": 35,
      "y": 1,
      "len": 2,
      "rot": 18
@@ -18510,7 +18218,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "basketR",
      "type": "plank",
-     "x": 26,
+     "x": 29,
      "y": 1,
      "len": 2,
      "rot": 18
@@ -18522,7 +18230,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "part": {
       "type": "plank",
       "rot": 0,
-      "len": 12
+      "len": 14
      },
      "count": 1
     }
@@ -18530,14 +18238,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 58,
-     "y": 6,
-     "rot": 3
+     "x": 59,
+     "y": 8,
+     "rot": 4
     }
    ],
    "lesson": {
     "word": "Gravity",
-    "text": "Things fall because the Earth pulls everything towards it. That pull is called gravity."
+    "text": "Bump! The tree shook, the apple let go, and gravity pulled it straight down. A scientist called Isaac Newton wondered about falling apples, too!"
    }
   }
  ],
@@ -18734,87 +18442,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "pot",
      "type": "pot",
-     "x": 33,
-     "y": 0,
-     "grow": 15
-    },
-    {
-     "id": "star",
-     "type": "apple",
-     "x": 33,
-     "y": 2.88
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 30,
-     "y": 16,
-     "w": 6,
-     "h": 4,
-     "target": "star"
-    },
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 5,
-     "y": 32,
-     "kind": "bowling"
-    },
-    {
-     "id": "button",
-     "type": "button",
-     "x": 15,
-     "y": 0
-    },
-    {
-     "id": "stop",
-     "type": "plank",
-     "x": 19,
-     "y": 2,
-     "len": 4,
-     "rot": 6
-    },
-    {
-     "id": "tap",
-     "type": "spout",
-     "x": 34,
-     "y": 32,
-     "startBy": "button"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plank",
-      "rot": 0,
-      "len": 14
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 5,
-     "y": 8,
-     "rot": 20
-    }
-   ],
-   "lesson": {
-    "word": "Plant power",
-    "text": "A growing plant is strong! Roots and stems can push soil, rocks, and even an apple up as they grow."
-   }
-  },
-  {
-   "id": "grow-up-5",
-   "set": "garden",
-   "title": "Green Thumb",
-   "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
-   "parts": [
-    {
-     "id": "pot",
-     "type": "pot",
      "x": 30,
      "y": 0,
      "grow": 15
@@ -18883,14 +18510,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Growing",
-    "text": "Plants need water to grow. The more water the sunflower drank, the taller it grew, all the way up towards the sun!"
+    "word": "Plant power",
+    "text": "A growing plant is strong! Roots and stems can push soil, rocks, and even an apple up as they grow."
    }
   },
   {
-   "id": "grow-up-6",
+   "id": "grow-up-5",
    "set": "garden",
-   "title": "Beanstalk",
+   "title": "Green Thumb",
    "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
    "parts": [
     {
@@ -18964,14 +18591,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Plant power",
-    "text": "A growing plant is strong! Roots and stems can push soil, rocks, and even an apple up as they grow."
+    "word": "Growing",
+    "text": "Plants need water to grow. The more water the sunflower drank, the taller it grew, all the way up towards the sun!"
    }
   },
   {
-   "id": "grow-up-7",
+   "id": "grow-up-6",
    "set": "garden",
-   "title": "Sprout",
+   "title": "Beanstalk",
    "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
    "parts": [
     {
@@ -19022,6 +18649,249 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "type": "spout",
      "x": 44,
      "y": 30,
+     "startBy": "button"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Plant power",
+    "text": "A growing plant is strong! Roots and stems can push soil, rocks, and even an apple up as they grow."
+   }
+  },
+  {
+   "id": "grow-up-7",
+   "set": "garden",
+   "title": "Sprout",
+   "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
+   "parts": [
+    {
+     "id": "pot",
+     "type": "pot",
+     "x": 27,
+     "y": 0,
+     "grow": 11
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 27,
+     "y": 2.88
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 24,
+     "y": 12,
+     "w": 6,
+     "h": 4,
+     "target": "star"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 13,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 17,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 28,
+     "y": 32,
+     "startBy": "button"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Growing",
+    "text": "Plants need water to grow. The more water the sunflower drank, the taller it grew, all the way up towards the sun!"
+   }
+  },
+  {
+   "id": "grow-up-8",
+   "set": "garden",
+   "title": "Thirsty Flower",
+   "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
+   "parts": [
+    {
+     "id": "pot",
+     "type": "pot",
+     "x": 20,
+     "y": 0,
+     "grow": 10
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 20,
+     "y": 2.88
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 17,
+     "y": 11,
+     "w": 6,
+     "h": 4,
+     "target": "star"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 33,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 12,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 16,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 21,
+     "y": 18,
+     "startBy": "button"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Plant power",
+    "text": "A growing plant is strong! Roots and stems can push soil, rocks, and even an apple up as they grow."
+   }
+  },
+  {
+   "id": "grow-up-9",
+   "set": "garden",
+   "title": "Sky High Bloom",
+   "goal": "The button turns on the tap. Water the sunflower, and it will grow and lift the apple to the star!",
+   "parts": [
+    {
+     "id": "pot",
+     "type": "pot",
+     "x": 29,
+     "y": 0,
+     "grow": 10
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 29,
+     "y": 2.88
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 26,
+     "y": 11,
+     "w": 6,
+     "h": 4,
+     "target": "star"
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 29,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 12,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 16,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "tap",
+     "type": "spout",
+     "x": 30,
+     "y": 24,
      "startBy": "button"
     }
    ],
@@ -19142,190 +19012,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     "word": "Chain reaction",
     "text": "Ball, mushroom, tree, apple! The bounce carried the ball's energy up into the tree, and gravity did the rest."
    }
-  },
-  {
-   "id": "bounce-bonk-2",
-   "set": "garden",
-   "title": "Up the Tree",
-   "goal": "Bounce the bowling ball off the mushroom and into the tree, so the apple falls into the star!",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 59.5,
-     "y": 27,
-     "len": 9,
-     "rot": 0
-    },
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 62,
-     "y": 28.8,
-     "kind": "bowling",
-     "vx": -1.5
-    },
-    {
-     "id": "fence",
-     "type": "plank",
-     "x": 45,
-     "y": 3.5,
-     "len": 7,
-     "rot": 18
-    },
-    {
-     "id": "tree",
-     "type": "tree",
-     "x": 41,
-     "y": 0,
-     "dir": -1
-    },
-    {
-     "id": "star",
-     "type": "apple",
-     "x": 39,
-     "y": 6.2,
-     "on": "tree"
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 34.5,
-     "y": 0,
-     "w": 5,
-     "h": 3,
-     "target": "star"
-    },
-    {
-     "id": "basketL",
-     "type": "plank",
-     "x": 40,
-     "y": 1,
-     "len": 2,
-     "rot": 18
-    },
-    {
-     "id": "basketR",
-     "type": "plank",
-     "x": 34,
-     "y": 1,
-     "len": 2,
-     "rot": 18
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "mushroom"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 50,
-     "y": 0,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Springy",
-    "text": "The mushroom cap is soft and springy. It squashed down, then sprang back up and threw the heavy ball high!"
-   }
-  },
-  {
-   "id": "bounce-bonk-3",
-   "set": "garden",
-   "title": "Mushroom Mischief",
-   "goal": "Bounce the bowling ball off the mushroom and into the tree, so the apple falls into the star!",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 59.5,
-     "y": 27,
-     "len": 9,
-     "rot": 0
-    },
-    {
-     "id": "ball",
-     "type": "ball",
-     "x": 62,
-     "y": 28.8,
-     "kind": "bowling",
-     "vx": -1.5
-    },
-    {
-     "id": "fence",
-     "type": "plank",
-     "x": 45,
-     "y": 3.5,
-     "len": 7,
-     "rot": 18
-    },
-    {
-     "id": "tree",
-     "type": "tree",
-     "x": 41,
-     "y": 0,
-     "dir": -1
-    },
-    {
-     "id": "star",
-     "type": "apple",
-     "x": 39,
-     "y": 6.2,
-     "on": "tree"
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 34.5,
-     "y": 0,
-     "w": 5,
-     "h": 3,
-     "target": "star"
-    },
-    {
-     "id": "basketL",
-     "type": "plank",
-     "x": 40,
-     "y": 1,
-     "len": 2,
-     "rot": 18
-    },
-    {
-     "id": "basketR",
-     "type": "plank",
-     "x": 34,
-     "y": 1,
-     "len": 2,
-     "rot": 18
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "mushroom"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 50,
-     "y": 0,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Chain reaction",
-    "text": "Ball, mushroom, tree, apple! The bounce carried the ball's energy up into the tree, and gravity did the rest."
-   }
   }
  ],
  "take-off": [
@@ -19400,71 +19086,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "shelf",
      "type": "plank",
-     "x": 8,
-     "y": 13,
-     "len": 16,
-     "rot": 0
-    },
-    {
-     "id": "star",
-     "type": "plane",
-     "x": 11,
-     "y": 13.6,
-     "dir": 1
-    },
-    {
-     "id": "fence",
-     "type": "plank",
-     "x": 25,
-     "y": 4,
-     "len": 8,
-     "rot": 6
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 26,
-     "y": 0,
-     "w": 38,
-     "h": 6,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "fan",
-      "dir": 1
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 6,
+     "x": 55.5,
      "y": 14,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Gliding",
-    "text": "A glider has no engine. It slides down through the air, slowly, trading a little height for a long way forward."
-   }
-  },
-  {
-   "id": "take-off-3",
-   "set": "wind",
-   "title": "Fly Away",
-   "goal": "The paper plane is ready to fly! Put the fan where it will blow the plane off the shelf, over the fence, to the star.",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 56,
-     "y": 14,
-     "len": 16,
+     "len": 17,
      "rot": 0
     },
     {
@@ -19477,7 +19101,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "fence",
      "type": "plank",
-     "x": 35,
+     "x": 30,
      "y": 2,
      "len": 4,
      "rot": 18
@@ -19487,7 +19111,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "type": "goal",
      "x": 0,
      "y": 0,
-     "w": 34,
+     "w": 29,
      "h": 6,
      "target": "star"
     }
@@ -19511,14 +19135,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Lift",
-    "text": "As the plane rushed forward, the air pushed up under its wings. That push is called lift, and the faster a plane goes, the more lift it gets."
+    "word": "Gliding",
+    "text": "A glider has no engine. It slides down through the air, slowly, trading a little height for a long way forward."
    }
   },
   {
-   "id": "take-off-4",
+   "id": "take-off-3",
    "set": "wind",
-   "title": "Air Mail",
+   "title": "Fly Away",
    "goal": "The paper plane is ready to fly! Put the fan where it will blow the plane off the shelf, over the fence, to the star.",
    "parts": [
     {
@@ -19573,14 +19197,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Gliding",
-    "text": "A glider has no engine. It slides down through the air, slowly, trading a little height for a long way forward."
+    "word": "Lift",
+    "text": "As the plane rushed forward, the air pushed up under its wings. That push is called lift, and the faster a plane goes, the more lift it gets."
    }
   },
   {
-   "id": "take-off-5",
+   "id": "take-off-4",
    "set": "wind",
-   "title": "First Flight",
+   "title": "Paper Post",
    "goal": "The paper plane is ready to fly! Put the fan where it will blow the plane off the shelf, over the fence, to the star.",
    "parts": [
     {
@@ -19635,6 +19259,68 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
+    "word": "Gliding",
+    "text": "A glider has no engine. It slides down through the air, slowly, trading a little height for a long way forward."
+   }
+  },
+  {
+   "id": "take-off-5",
+   "set": "wind",
+   "title": "First Flight",
+   "goal": "The paper plane is ready to fly! Put the fan where it will blow the plane off the shelf, over the fence, to the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 8,
+     "y": 11,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 12,
+     "y": 11.6,
+     "dir": 1
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 35,
+     "y": 2.5,
+     "len": 5,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 36,
+     "y": 0,
+     "w": 28,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 12,
+     "rot": 0
+    }
+   ],
+   "lesson": {
     "word": "Lift",
     "text": "As the plane rushed forward, the air pushed up under its wings. That push is called lift, and the faster a plane goes, the more lift it gets."
    }
@@ -19645,64 +19331,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "id": "hangar-1",
    "set": "wind",
    "title": "Into the Hangar",
-   "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
-   "parts": [
-    {
-     "id": "floor",
-     "type": "plank",
-     "x": 56,
-     "y": 7,
-     "len": 16,
-     "rot": 0
-    },
-    {
-     "id": "roof",
-     "type": "plank",
-     "x": 56,
-     "y": 14,
-     "len": 16,
-     "rot": 0
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 49,
-     "y": 7.5,
-     "w": 14,
-     "h": 6,
-     "target": "plane"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "plane",
-      "dir": 1
-     },
-     "count": 1,
-     "ids": [
-      "plane"
-     ]
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 2,
-     "y": 28,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Gliding",
-    "text": "The plane fell at first, then the air caught its wings and it glided. The higher you let go, the further it flies."
-   }
-  },
-  {
-   "id": "hangar-2",
-   "set": "wind",
-   "title": "Landing Strip",
    "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
    "parts": [
     {
@@ -19753,14 +19381,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Height",
-    "text": "Height is a kind of stored-up energy. A glider spends its height a little at a time to keep flying forward."
+    "word": "Gliding",
+    "text": "The plane fell at first, then the air caught its wings and it glided. The higher you let go, the further it flies."
    }
   },
   {
-   "id": "hangar-3",
+   "id": "hangar-2",
    "set": "wind",
-   "title": "Safe Landing",
+   "title": "Landing Strip",
    "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
    "parts": [
     {
@@ -19811,39 +19439,39 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Gliding",
-    "text": "The plane fell at first, then the air caught its wings and it glided. The higher you let go, the further it flies."
+    "word": "Height",
+    "text": "Height is a kind of stored-up energy. A glider spends its height a little at a time to keep flying forward."
    }
   },
   {
-   "id": "hangar-4",
+   "id": "hangar-3",
    "set": "wind",
-   "title": "Park the Plane",
+   "title": "Safe Landing",
    "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
    "parts": [
     {
      "id": "floor",
      "type": "plank",
-     "x": 56,
-     "y": 7,
-     "len": 16,
+     "x": 58,
+     "y": 15,
+     "len": 12,
      "rot": 0
     },
     {
      "id": "roof",
      "type": "plank",
-     "x": 56,
-     "y": 13,
-     "len": 16,
+     "x": 58,
+     "y": 22,
+     "len": 12,
      "rot": 0
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 49,
-     "y": 7.5,
-     "w": 14,
-     "h": 5,
+     "x": 53,
+     "y": 15.5,
+     "w": 10,
+     "h": 6,
      "target": "plane"
     }
    ],
@@ -19863,20 +19491,20 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 2,
-     "y": 28,
+     "x": 12,
+     "y": 34,
      "rot": 0
     }
    ],
    "lesson": {
-    "word": "Height",
-    "text": "Height is a kind of stored-up energy. A glider spends its height a little at a time to keep flying forward."
+    "word": "Gliding",
+    "text": "The plane fell at first, then the air caught its wings and it glided. The higher you let go, the further it flies."
    }
   },
   {
-   "id": "hangar-5",
+   "id": "hangar-4",
    "set": "wind",
-   "title": "Home Base",
+   "title": "Park the Plane",
    "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
    "parts": [
     {
@@ -19927,40 +19555,48 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Gliding",
-    "text": "The plane fell at first, then the air caught its wings and it glided. The higher you let go, the further it flies."
+    "word": "Height",
+    "text": "Height is a kind of stored-up energy. A glider spends its height a little at a time to keep flying forward."
    }
   },
   {
-   "id": "hangar-6",
+   "id": "hangar-5",
    "set": "wind",
-   "title": "Touchdown",
+   "title": "Home Base",
    "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
    "parts": [
     {
      "id": "floor",
      "type": "plank",
-     "x": 58,
+     "x": 58.5,
      "y": 17,
-     "len": 12,
+     "len": 11,
      "rot": 0
     },
     {
      "id": "roof",
      "type": "plank",
-     "x": 58,
-     "y": 25,
-     "len": 12,
+     "x": 58.5,
+     "y": 24,
+     "len": 11,
      "rot": 0
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 53,
+     "x": 54,
      "y": 17.5,
-     "w": 10,
-     "h": 7,
+     "w": 9,
+     "h": 6,
      "target": "plane"
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 30,
+     "y": 5,
+     "len": 10,
+     "rot": 6
     }
    ],
    "links": [],
@@ -19979,7 +19615,73 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 18,
+     "x": 19,
+     "y": 34,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Gliding",
+    "text": "The plane fell at first, then the air caught its wings and it glided. The higher you let go, the further it flies."
+   }
+  },
+  {
+   "id": "hangar-6",
+   "set": "wind",
+   "title": "Touchdown",
+   "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
+   "parts": [
+    {
+     "id": "floor",
+     "type": "plank",
+     "x": 57,
+     "y": 18,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 57,
+     "y": 24,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 51,
+     "y": 18.5,
+     "w": 12,
+     "h": 5,
+     "target": "plane"
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 30,
+     "y": 10,
+     "len": 20,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plane",
+      "dir": 1
+     },
+     "count": 1,
+     "ids": [
+      "plane"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 19,
      "y": 34,
      "rot": 0
     }
@@ -19995,74 +19697,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "id": "updraft-1",
    "set": "wind",
    "title": "Ride the Breeze",
-   "goal": "The star is up high, higher than the plane can glide! Put the air vent where the rising air will lift the plane up to it.",
-   "parts": [
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 58.5,
-     "y": 12,
-     "len": 11,
-     "rot": 0
-    },
-    {
-     "id": "fan",
-     "type": "fan",
-     "x": 62,
-     "y": 13,
-     "dir": -1
-    },
-    {
-     "id": "star",
-     "type": "plane",
-     "x": 56,
-     "y": 12.6,
-     "dir": -1
-    },
-    {
-     "id": "ledge",
-     "type": "plank",
-     "x": 7,
-     "y": 12,
-     "len": 14,
-     "rot": 0
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 1,
-     "y": 12.5,
-     "w": 12,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "vent"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 20,
-     "y": 0,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Updraft",
-    "text": "Air blowing upwards is called an updraft. Birds and gliders ride updrafts to climb high without flapping or engines."
-   }
-  },
-  {
-   "id": "updraft-2",
-   "set": "wind",
-   "title": "Updraft",
    "goal": "The star is up high, higher than the plane can glide! Put the air vent where the rising air will lift the plane up to it.",
    "parts": [
     {
@@ -20123,14 +19757,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Two pushes",
-    "text": "The rising air pushed the plane up while it kept flying forward. Up plus forward carried it higher than where it started!"
+    "word": "Updraft",
+    "text": "Air blowing upwards is called an updraft. Birds and gliders ride updrafts to climb high without flapping or engines."
    }
   },
   {
-   "id": "updraft-3",
+   "id": "updraft-2",
    "set": "wind",
-   "title": "Air Lift",
+   "title": "Updraft",
    "goal": "The star is up high, higher than the plane can glide! Put the air vent where the rising air will lift the plane up to it.",
    "parts": [
     {
@@ -20191,6 +19825,74 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
+    "word": "Two pushes",
+    "text": "The rising air pushed the plane up while it kept flying forward. Up plus forward carried it higher than where it started!"
+   }
+  },
+  {
+   "id": "updraft-3",
+   "set": "wind",
+   "title": "Lift Off",
+   "goal": "The star is up high, higher than the plane can glide! Put the air vent where the rising air will lift the plane up to it.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 5.5,
+     "y": 14,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "fan",
+     "type": "fan",
+     "x": 2,
+     "y": 15,
+     "dir": 1
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 8,
+     "y": 14.6,
+     "dir": 1
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 56,
+     "y": 15,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 49,
+     "y": 15.5,
+     "w": 14,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "vent"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 38,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
     "word": "Updraft",
     "text": "Air blowing upwards is called an updraft. Birds and gliders ride updrafts to climb high without flapping or engines."
    }
@@ -20204,30 +19906,30 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "shelf",
      "type": "plank",
-     "x": 58.5,
-     "y": 13,
-     "len": 11,
+     "x": 59,
+     "y": 16,
+     "len": 10,
      "rot": 0
     },
     {
      "id": "fan",
      "type": "fan",
      "x": 62,
-     "y": 14,
+     "y": 17,
      "dir": -1
     },
     {
      "id": "star",
      "type": "plane",
-     "x": 56,
-     "y": 13.6,
+     "x": 57,
+     "y": 16.6,
      "dir": -1
     },
     {
      "id": "ledge",
      "type": "plank",
      "x": 6.5,
-     "y": 13,
+     "y": 16,
      "len": 13,
      "rot": 0
     },
@@ -20235,7 +19937,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "id": "goal",
      "type": "goal",
      "x": 1,
-     "y": 13.5,
+     "y": 16.5,
      "w": 11,
      "h": 8,
      "target": "star"
@@ -20434,86 +20136,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "cart",
      "type": "cart",
-     "x": 9,
-     "y": 1
-    },
-    {
-     "id": "button",
-     "type": "button",
-     "x": 44,
-     "y": 0
-    },
-    {
-     "id": "stop",
-     "type": "plank",
-     "x": 48,
-     "y": 1.5,
-     "len": 3,
-     "rot": 6
-    },
-    {
-     "id": "hook",
-     "type": "hook",
-     "x": 56,
-     "y": 34
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 56,
-     "y": 20,
-     "star": true
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 52,
-     "y": 0,
-     "w": 12,
-     "h": 7,
-     "target": "star"
-    }
-   ],
-   "links": [
-    {
-     "id": "rope",
-     "type": "rope",
-     "a": "hook",
-     "b": "star",
-     "cutBy": "button"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "fan",
-      "dir": 1
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 3,
-     "y": 0,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Sails",
-    "text": "The sail is big, so it catches lots of air. The more air pushes on it, the bigger the push on the cart."
-   }
-  },
-  {
-   "id": "sail-away-4",
-   "set": "wind",
-   "title": "Breezy Ride",
-   "goal": "Sail the cart onto the button, and the scissors will drop the star!",
-   "parts": [
-    {
-     "id": "cart",
-     "type": "cart",
      "x": 8,
      "y": 1
     },
@@ -20581,8 +20203,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Wheels",
-    "text": "Wheels roll instead of scraping along, so the cart moves easily. That's why almost everything that travels has wheels!"
+    "word": "Sails",
+    "text": "The sail is big, so it catches lots of air. The more air pushes on it, the bigger the push on the cart."
    }
   }
  ],
@@ -20764,36 +20386,36 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "pinwheel",
      "type": "pinwheel",
-     "x": 21,
+     "x": 17,
      "y": 5
     },
     {
      "id": "conveyor",
      "type": "conveyor",
-     "x": 31,
-     "y": 16,
-     "len": 18
+     "x": 26,
+     "y": 10,
+     "len": 17
     },
     {
      "id": "star",
      "type": "crate",
-     "x": 35,
-     "y": 18,
+     "x": 30,
+     "y": 12,
      "star": true
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 49,
+     "x": 43,
      "y": 0,
-     "w": 15,
+     "w": 21,
      "h": 8,
      "target": "star"
     },
     {
      "id": "stand",
      "type": "plank",
-     "x": 21,
+     "x": 17,
      "y": 0.5999999999999996,
      "len": 6,
      "rot": 0
@@ -20811,7 +20433,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "part": {
       "type": "fan",
-      "dir": 1
+      "dir": -1
      },
      "count": 1
     }
@@ -20820,18 +20442,18 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     [
      {
       "slot": 0,
-      "x": 26,
+      "x": 22,
       "y": 1,
-      "rot": 12
+      "rot": 0
      }
     ]
    ],
    "solution": [
     {
      "slot": 0,
-     "x": 7,
+     "x": 3,
      "y": 2,
-     "rot": 0
+     "rot": 12
     }
    ],
    "lesson": {
@@ -20848,37 +20470,37 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "pinwheel",
      "type": "pinwheel",
-     "x": 19,
-     "y": 7
+     "x": 14,
+     "y": 8
     },
     {
      "id": "conveyor",
      "type": "conveyor",
-     "x": 28,
-     "y": 13,
-     "len": 17
+     "x": 23,
+     "y": 15,
+     "len": 18
     },
     {
      "id": "star",
      "type": "crate",
-     "x": 32,
-     "y": 15,
+     "x": 27,
+     "y": 17,
      "star": true
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 45,
+     "x": 41,
      "y": 0,
-     "w": 19,
+     "w": 23,
      "h": 8,
      "target": "star"
     },
     {
      "id": "stand",
      "type": "plank",
-     "x": 19,
-     "y": 2.5999999999999996,
+     "x": 14,
+     "y": 3.5999999999999996,
      "len": 6,
      "rot": 0
     }
@@ -20904,8 +20526,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     [
      {
       "slot": 0,
-      "x": 24,
-      "y": 3,
+      "x": 19,
+      "y": 4,
       "rot": 12
      }
     ]
@@ -20913,8 +20535,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 5,
-     "y": 4,
+     "x": 3,
+     "y": 5,
      "rot": 0
     }
    ],
@@ -21381,49 +21003,49 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "floorL",
      "type": "plank",
-     "x": 19.5,
-     "y": 12,
-     "len": 39,
+     "x": 47.5,
+     "y": 8,
+     "len": 33,
      "rot": 0
     },
     {
      "id": "floorR",
      "type": "plank",
-     "x": 55.5,
-     "y": 12,
-     "len": 17,
+     "x": 11.5,
+     "y": 8,
+     "len": 23,
      "rot": 0
     },
     {
      "id": "paper",
      "type": "paper",
-     "x": 43,
-     "y": 12.6,
+     "x": 27,
+     "y": 8.6,
      "len": 9,
      "rot": 0
     },
     {
      "id": "star",
      "type": "ball",
-     "x": 43,
-     "y": 14,
+     "x": 27,
+     "y": 10,
      "kind": "rubber"
     },
     {
      "id": "ledge",
      "type": "plank",
-     "x": 45.5,
-     "y": 9.6,
+     "x": 24.5,
+     "y": 5.6,
      "len": 3,
      "rot": 0
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 37,
+     "x": 21,
      "y": 0,
      "w": 12,
-     "h": 9,
+     "h": 5,
      "target": "star"
     }
    ],
@@ -21439,8 +21061,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 45,
-     "y": 10,
+     "x": 25,
+     "y": 6,
      "rot": 0
     }
    ],
@@ -21535,49 +21157,49 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "floorL",
      "type": "plank",
-     "x": 21,
-     "y": 8,
-     "len": 42,
+     "x": 17,
+     "y": 12,
+     "len": 34,
      "rot": 0
     },
     {
      "id": "floorR",
      "type": "plank",
-     "x": 57,
-     "y": 8,
-     "len": 14,
+     "x": 53,
+     "y": 12,
+     "len": 22,
      "rot": 0
     },
     {
      "id": "paper",
      "type": "paper",
-     "x": 46,
-     "y": 8.6,
+     "x": 38,
+     "y": 12.6,
      "len": 9,
      "rot": 0
     },
     {
      "id": "star",
      "type": "ball",
-     "x": 46,
-     "y": 10,
+     "x": 38,
+     "y": 14,
      "kind": "rubber"
     },
     {
      "id": "ledge",
      "type": "plank",
-     "x": 43.5,
-     "y": 5.6,
+     "x": 40.5,
+     "y": 9.6,
      "len": 3,
      "rot": 0
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 40,
+     "x": 32,
      "y": 0,
      "w": 12,
-     "h": 5,
+     "h": 9,
      "target": "star"
     }
    ],
@@ -21593,8 +21215,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 44,
-     "y": 6,
+     "x": 40,
+     "y": 10,
      "rot": 0
     }
    ],
@@ -21938,114 +21560,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "hook",
      "type": "hook",
-     "x": 20,
-     "y": 34
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 20,
-     "y": 10,
-     "star": true
-    },
-    {
-     "id": "fuse",
-     "type": "paper",
-     "x": 27,
-     "y": 9.5,
-     "len": 19,
-     "rot": 18
-    },
-    {
-     "id": "arm",
-     "type": "paper",
-     "x": 23.700000000000003,
-     "y": 19.2,
-     "len": 6.600000000000001,
-     "rot": 0
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 17,
-     "y": 0,
-     "w": 6,
-     "h": 6,
-     "target": "star"
-    },
-    {
-     "id": "basketL",
-     "type": "plank",
-     "x": 23.5,
-     "y": 1,
-     "len": 2,
-     "rot": 18
-    },
-    {
-     "id": "basketR",
-     "type": "plank",
-     "x": 16.5,
-     "y": 1,
-     "len": 2,
-     "rot": 18
-    },
-    {
-     "id": "decoy0",
-     "type": "paper",
-     "x": 35,
-     "y": 4,
-     "len": 8,
-     "rot": 18
-    }
-   ],
-   "links": [
-    {
-     "id": "rope",
-     "type": "rope",
-     "a": "hook",
-     "b": "star"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "candle"
-     },
-     "count": 1
-    }
-   ],
-   "wrong": [
-    [
-     {
-      "slot": 0,
-      "x": 37,
-      "y": 0,
-      "rot": 0
-     }
-    ]
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 25,
-     "y": 0,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Fuse",
-    "text": "A fuse is a long strip that carries fire from one place to another, slowly, so you can light it from far away."
-   }
-  },
-  {
-   "id": "fire-climb-5",
-   "set": "fire",
-   "title": "Which Fuse?",
-   "goal": "Burn through the rope to drop the star! Which paper fuse leads to the rope? Light it with the candle.",
-   "parts": [
-    {
-     "id": "hook",
-     "type": "hook",
      "x": 34,
      "y": 34
     },
@@ -22141,14 +21655,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Heat rises",
-    "text": "Hot air rises, so fire climbs upwards. The flame ran up the paper all the way to the rope and burned right through it."
+    "word": "Fuse",
+    "text": "A fuse is a long strip that carries fire from one place to another, slowly, so you can light it from far away."
    }
   },
   {
-   "id": "fire-climb-6",
+   "id": "fire-climb-5",
    "set": "fire",
-   "title": "Burning Up",
+   "title": "Which Fuse?",
    "goal": "Burn through the rope to drop the star! Which paper fuse leads to the rope? Light it with the candle.",
    "parts": [
     {
@@ -22249,8 +21763,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Fuse",
-    "text": "A fuse is a long strip that carries fire from one place to another, slowly, so you can light it from far away."
+    "word": "Heat rises",
+    "text": "Hot air rises, so fire climbs upwards. The flame ran up the paper all the way to the rope and burned right through it."
    }
   }
  ],
@@ -22378,120 +21892,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "candle",
      "type": "candle",
-     "x": 8,
-     "y": 0
-    },
-    {
-     "id": "log",
-     "type": "log",
-     "x": 14,
-     "y": 2.5,
-     "len": 8,
-     "rot": 0
-    },
-    {
-     "id": "log2",
-     "type": "log",
-     "x": 28.75,
-     "y": 2.5,
-     "len": 5.5,
-     "rot": 0
-    },
-    {
-     "id": "hook",
-     "type": "hook",
-     "x": 44,
-     "y": 34
-    },
-    {
-     "id": "star",
-     "type": "crate",
-     "x": 44,
-     "y": 12,
-     "star": true
-    },
-    {
-     "id": "fuse",
-     "type": "paper",
-     "x": 32,
-     "y": 11,
-     "len": 16,
-     "rot": 6
-    },
-    {
-     "id": "arm",
-     "type": "paper",
-     "x": 37.8,
-     "y": 19.2,
-     "len": 11.600000000000001,
-     "rot": 0
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 41,
-     "y": 0,
-     "w": 6,
-     "h": 6,
-     "target": "star"
-    },
-    {
-     "id": "basketL",
-     "type": "plank",
-     "x": 40.5,
-     "y": 1,
-     "len": 2,
-     "rot": 6
-    },
-    {
-     "id": "basketR",
-     "type": "plank",
-     "x": 47.5,
-     "y": 1,
-     "len": 2,
-     "rot": 6
-    }
-   ],
-   "links": [
-    {
-     "id": "rope",
-     "type": "rope",
-     "a": "hook",
-     "b": "star"
-    }
-   ],
-   "bin": [
-    {
-     "part": {
-      "type": "paper",
-      "len": 12,
-      "rot": 0
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 24,
-     "y": 4,
-     "rot": 1
-    }
-   ],
-   "lesson": {
-    "word": "Fuel",
-    "text": "Things that burn, like paper and wood, are called fuel. No fuel in the way, no fire: that's why the gap stopped it."
-   }
-  },
-  {
-   "id": "fire-relay-3",
-   "set": "fire",
-   "title": "Mind the Gap",
-   "goal": "The fire can't jump the gap! Lay the paper where it will carry the flame from one log to the other.",
-   "parts": [
-    {
-     "id": "candle",
-     "type": "candle",
      "x": 58,
      "y": 0
     },
@@ -22588,6 +21988,120 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "slot": 0,
      "x": 42,
+     "y": 4,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Fuel",
+    "text": "Things that burn, like paper and wood, are called fuel. No fuel in the way, no fire: that's why the gap stopped it."
+   }
+  },
+  {
+   "id": "fire-relay-3",
+   "set": "fire",
+   "title": "Gap Jumper",
+   "goal": "The fire can't jump the gap! Lay the paper where it will carry the flame from one log to the other.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 57,
+     "y": 0
+    },
+    {
+     "id": "log",
+     "type": "log",
+     "x": 50,
+     "y": 2.5,
+     "len": 10,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 35.25,
+     "y": 2.5,
+     "len": 5.5,
+     "rot": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 11,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 11,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 32,
+     "y": 13,
+     "len": 20,
+     "rot": 18
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 21.700000000000003,
+     "y": 23.2,
+     "len": 20.6,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 8,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 14.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 7.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "paper",
+      "len": 11,
+      "rot": 0
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 39,
      "y": 4,
      "rot": 23
     }
@@ -23190,27 +22704,27 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "rocket1",
      "type": "rocket",
-     "x": 9,
+     "x": 50,
      "y": 1
     },
     {
      "id": "rocket2",
      "type": "rocket",
-     "x": 22,
+     "x": 38,
      "y": 1
     },
     {
      "id": "bell",
      "type": "bell",
-     "x": 9,
-     "y": 25.25,
-     "note": 6,
-     "hang": 10.649999999999999
+     "x": 50,
+     "y": 26.25,
+     "note": 5,
+     "hang": 9.649999999999999
     },
     {
      "id": "tune",
      "type": "tune",
-     "x": 0,
+     "x": 64,
      "y": 0,
      "notes": [
       "bell"
@@ -23230,7 +22744,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     [
      {
       "slot": 0,
-      "x": 24,
+      "x": 36,
       "y": 0,
       "rot": 0
      }
@@ -23239,7 +22753,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 6,
+     "x": 47,
      "y": 0,
      "rot": 0
     }
@@ -23334,27 +22848,27 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "candle",
      "type": "candle",
-     "x": 30,
+     "x": 27,
      "y": 0
     },
     {
      "id": "tree",
      "type": "tree",
-     "x": 25,
+     "x": 32,
      "y": 0,
-     "dir": -1
+     "dir": 1
     },
     {
      "id": "star",
      "type": "apple",
-     "x": 22,
+     "x": 34,
      "y": 6.2,
      "on": "tree"
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 18.5,
+     "x": 33.5,
      "y": 0,
      "w": 5,
      "h": 3,
@@ -23363,18 +22877,18 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "basketL",
      "type": "plank",
-     "x": 24,
+     "x": 33,
      "y": 1,
      "len": 2,
-     "rot": 18
+     "rot": 6
     },
     {
      "id": "basketR",
      "type": "plank",
-     "x": 18,
+     "x": 39,
      "y": 1,
      "len": 2,
-     "rot": 18
+     "rot": 6
     }
    ],
    "links": [],
@@ -23389,7 +22903,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 27,
+     "x": 29,
      "y": 2,
      "rot": 0
     }
@@ -23403,80 +22917,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "id": "rocket-apple-3",
    "set": "fire",
    "title": "Orchard Launch",
-   "goal": "Shake the apple out of the tree! Stand the rocket by the candle, right under the leafy top of the tree.",
-   "parts": [
-    {
-     "id": "candle",
-     "type": "candle",
-     "x": 33,
-     "y": 0
-    },
-    {
-     "id": "tree",
-     "type": "tree",
-     "x": 38,
-     "y": 0,
-     "dir": 1
-    },
-    {
-     "id": "star",
-     "type": "apple",
-     "x": 40,
-     "y": 6.2,
-     "on": "tree"
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 39.5,
-     "y": 0,
-     "w": 5,
-     "h": 3,
-     "target": "star"
-    },
-    {
-     "id": "basketL",
-     "type": "plank",
-     "x": 39,
-     "y": 1,
-     "len": 2,
-     "rot": 6
-    },
-    {
-     "id": "basketR",
-     "type": "plank",
-     "x": 45,
-     "y": 1,
-     "len": 2,
-     "rot": 6
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "rocket"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 35,
-     "y": 2,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Thrust",
-    "text": "The rocket's burning fuel blasted hot gas down, and that pushed the rocket up. That push is called thrust."
-   }
-  },
-  {
-   "id": "rocket-apple-4",
-   "set": "fire",
-   "title": "Bump the Tree",
    "goal": "Shake the apple out of the tree! Stand the rocket by the candle, right under the leafy top of the tree.",
    "parts": [
     {
@@ -23543,6 +22983,80 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
+    "word": "Thrust",
+    "text": "The rocket's burning fuel blasted hot gas down, and that pushed the rocket up. That push is called thrust."
+   }
+  },
+  {
+   "id": "rocket-apple-4",
+   "set": "fire",
+   "title": "Bump the Tree",
+   "goal": "Shake the apple out of the tree! Stand the rocket by the candle, right under the leafy top of the tree.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 24,
+     "y": 0
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 28,
+     "y": 0,
+     "dir": 1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 30,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 29.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 29,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 35,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "rocket"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 25,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
     "word": "Chain reaction",
     "text": "Candle, fuse, rocket, tree, apple! Fire started a chain that ended with gravity pulling the apple down."
    }
@@ -23581,31 +23095,31 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "id": "fuse",
      "type": "paper",
      "x": 36,
-     "y": 9.5,
-     "len": 13,
+     "y": 10.5,
+     "len": 15,
      "rot": 6
     },
     {
      "id": "arm",
      "type": "paper",
-     "x": 27.5,
-     "y": 16.2,
-     "len": 17,
+     "x": 27,
+     "y": 18.2,
+     "len": 18,
      "rot": 0
     },
     {
      "id": "drop",
      "type": "ball",
-     "x": 21,
-     "y": 17.9,
+     "x": 20,
+     "y": 19.9,
      "kind": "bowling"
     },
     {
      "id": "saw",
      "type": "seesaw",
-     "x": 23,
+     "x": 22,
      "y": 3,
-     "len": 11,
+     "len": 12,
      "pivot": 3
     },
     {
@@ -23618,16 +23132,16 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "shelf",
      "type": "plank",
-     "x": 8,
-     "y": 17,
-     "len": 16,
+     "x": 7.5,
+     "y": 12,
+     "len": 15,
      "rot": 0
     },
     {
      "id": "lip",
      "type": "plank",
-     "x": 15,
-     "y": 19.5,
+     "x": 14,
+     "y": 14.5,
      "len": 3,
      "rot": 6
     },
@@ -23635,8 +23149,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "id": "goal",
      "type": "goal",
      "x": 0,
-     "y": 18,
-     "w": 14,
+     "y": 13,
+     "w": 13,
      "h": 8,
      "target": "star"
     }
@@ -23669,122 +23183,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "id": "grand-fire-2",
    "set": "fire",
    "title": "Fire Catapult",
-   "goal": "Burn the paper shelf to drop the bowling ball on the seesaw, and fling the ball up to the star. Fill the gap so the fire can get there!",
-   "parts": [
-    {
-     "id": "candle",
-     "type": "candle",
-     "x": 61,
-     "y": 0
-    },
-    {
-     "id": "log",
-     "type": "log",
-     "x": 52.75,
-     "y": 2.5,
-     "len": 12.5,
-     "rot": 0
-    },
-    {
-     "id": "log2",
-     "type": "log",
-     "x": 39,
-     "y": 2.5,
-     "len": 5,
-     "rot": 0
-    },
-    {
-     "id": "fuse",
-     "type": "paper",
-     "x": 36,
-     "y": 10.5,
-     "len": 15,
-     "rot": 6
-    },
-    {
-     "id": "arm",
-     "type": "paper",
-     "x": 27.5,
-     "y": 18.2,
-     "len": 17,
-     "rot": 0
-    },
-    {
-     "id": "drop",
-     "type": "ball",
-     "x": 21,
-     "y": 19.9,
-     "kind": "bowling"
-    },
-    {
-     "id": "saw",
-     "type": "seesaw",
-     "x": 23,
-     "y": 3,
-     "len": 12,
-     "pivot": 3
-    },
-    {
-     "id": "star",
-     "type": "ball",
-     "x": 30,
-     "y": 4,
-     "kind": "rubber"
-    },
-    {
-     "id": "shelf",
-     "type": "plank",
-     "x": 7.5,
-     "y": 14,
-     "len": 15,
-     "rot": 0
-    },
-    {
-     "id": "lip",
-     "type": "plank",
-     "x": 14,
-     "y": 16.5,
-     "len": 3,
-     "rot": 6
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 0,
-     "y": 15,
-     "w": 13,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "paper",
-      "len": 9,
-      "rot": 0
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 46,
-     "y": 4,
-     "rot": 1
-    }
-   ],
-   "lesson": {
-    "word": "Burning",
-    "text": "Burning turns paper and wood into heat, light, smoke and ash. Once it's burnt, it can't hold anything up any more!"
-   }
-  },
-  {
-   "id": "grand-fire-3",
-   "set": "fire",
-   "title": "Burn and Fling",
    "goal": "Burn the paper shelf to drop the bowling ball on the seesaw, and fling the ball up to the star. Fill the gap so the fire can get there!",
    "parts": [
     {
@@ -23893,6 +23291,122 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
+    "word": "Burning",
+    "text": "Burning turns paper and wood into heat, light, smoke and ash. Once it's burnt, it can't hold anything up any more!"
+   }
+  },
+  {
+   "id": "grand-fire-3",
+   "set": "fire",
+   "title": "Burn and Fling",
+   "goal": "Burn the paper shelf to drop the bowling ball on the seesaw, and fling the ball up to the star. Fill the gap so the fire can get there!",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 60,
+     "y": 0
+    },
+    {
+     "id": "log",
+     "type": "log",
+     "x": 55.75,
+     "y": 2.5,
+     "len": 4.5,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 45,
+     "y": 2.5,
+     "len": 5,
+     "rot": 0
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 42,
+     "y": 9,
+     "len": 12,
+     "rot": 6
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 34.5,
+     "y": 15.2,
+     "len": 15,
+     "rot": 0
+    },
+    {
+     "id": "drop",
+     "type": "ball",
+     "x": 29,
+     "y": 16.9,
+     "kind": "bowling"
+    },
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 31,
+     "y": 3,
+     "len": 10,
+     "pivot": 3
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 36,
+     "y": 4,
+     "kind": "rubber"
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 7,
+     "y": 12,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 13,
+     "y": 14.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 13,
+     "w": 12,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "paper",
+      "len": 10,
+      "rot": 0
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 53,
+     "y": 4,
+     "rot": 1
+    }
+   ],
+   "lesson": {
     "word": "Chain reaction",
     "text": "Candle, logs, paper, bowling ball, seesaw! Fire started it, and gravity and a lever did the rest."
    }
@@ -23908,36 +23422,36 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ramp",
      "type": "plank",
-     "x": 11,
-     "y": 6.6966,
-     "len": 21,
-     "rot": 22
+     "x": 52.5,
+     "y": 6.9853000000000005,
+     "len": 22,
+     "rot": 2
     },
     {
      "id": "boulder",
      "type": "ball",
-     "x": 4,
-     "y": 13.0932,
+     "x": 60,
+     "y": 13.6706,
      "kind": "boulder"
     },
     {
      "id": "wall0",
      "type": "block",
-     "x": 25,
+     "x": 38,
      "y": 1,
      "kind": "dirt"
     },
     {
      "id": "wall1",
      "type": "block",
-     "x": 25,
+     "x": 38,
      "y": 3,
      "kind": "dirt"
     },
     {
      "id": "ledge",
      "type": "plank",
-     "x": 30.5,
+     "x": 32.5,
      "y": 5,
      "len": 9,
      "rot": 0
@@ -23945,15 +23459,15 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "candle",
      "type": "candle",
-     "x": 31,
+     "x": 32,
      "y": 5.4
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 33,
+     "x": 7,
      "y": 0,
-     "w": 31,
+     "w": 19,
      "h": 6,
      "target": "boulder"
     }
@@ -23970,7 +23484,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 29,
+     "x": 34,
      "y": 9,
      "rot": 0
     }
@@ -23989,36 +23503,117 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ramp",
      "type": "plank",
-     "x": 9,
-     "y": 5.5418,
-     "len": 16,
-     "rot": 22
+     "x": 58,
+     "y": 3.8096,
+     "len": 9,
+     "rot": 2
     },
     {
      "id": "boulder",
      "type": "ball",
-     "x": 4,
-     "y": 10.7836,
+     "x": 60,
+     "y": 7.3192,
      "kind": "boulder"
     },
     {
      "id": "wall0",
      "type": "block",
-     "x": 22,
+     "x": 48,
      "y": 1,
      "kind": "dirt"
     },
     {
      "id": "wall1",
      "type": "block",
-     "x": 22,
+     "x": 48,
      "y": 3,
      "kind": "dirt"
     },
     {
      "id": "ledge",
      "type": "plank",
-     "x": 27.5,
+     "x": 42.5,
+     "y": 5,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 43,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 24,
+     "y": 0,
+     "w": 12,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 45,
+     "y": 9,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Hard and soft",
+    "text": "Dirt is crumbly, so the blast broke it. Stone is much harder: it holds together even when something pushes it really hard."
+   }
+  },
+  {
+   "id": "blast-wall-3",
+   "set": "mine",
+   "title": "Dirt Wall",
+   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 7.5,
+     "y": 4.6757,
+     "len": 13,
+     "rot": 22
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 4,
+     "y": 9.0514,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 23,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 23,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 28.5,
      "y": 5,
      "len": 9,
      "rot": 0
@@ -24032,9 +23627,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "goal",
      "type": "goal",
-     "x": 30,
+     "x": 31,
      "y": 0,
-     "w": 34,
+     "w": 17,
      "h": 6,
      "target": "boulder"
     }
@@ -24057,332 +23652,8 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Hard and soft",
-    "text": "Dirt is crumbly, so the blast broke it. Stone is much harder: it holds together even when something pushes it really hard."
-   }
-  },
-  {
-   "id": "blast-wall-3",
-   "set": "mine",
-   "title": "Dirt Wall",
-   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
-   "parts": [
-    {
-     "id": "ramp",
-     "type": "plank",
-     "x": 8,
-     "y": 4.9644,
-     "len": 14,
-     "rot": 22
-    },
-    {
-     "id": "boulder",
-     "type": "ball",
-     "x": 4,
-     "y": 9.6288,
-     "kind": "boulder"
-    },
-    {
-     "id": "wall0",
-     "type": "block",
-     "x": 19,
-     "y": 1,
-     "kind": "dirt"
-    },
-    {
-     "id": "wall1",
-     "type": "block",
-     "x": 19,
-     "y": 3,
-     "kind": "dirt"
-    },
-    {
-     "id": "ledge",
-     "type": "plank",
-     "x": 24.5,
-     "y": 5,
-     "len": 9,
-     "rot": 0
-    },
-    {
-     "id": "candle",
-     "type": "candle",
-     "x": 24,
-     "y": 5.4
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 27,
-     "y": 0,
-     "w": 37,
-     "h": 6,
-     "target": "boulder"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "keg"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 22,
-     "y": 9,
-     "rot": 0
-    }
-   ],
-   "lesson": {
     "word": "Explosion",
     "text": "The keg's powder burned all at once and made a big push of hot gas. That sudden push is an explosion, and it smashed the dirt apart."
-   }
-  },
-  {
-   "id": "blast-wall-4",
-   "set": "mine",
-   "title": "Blast Off the Wall",
-   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
-   "parts": [
-    {
-     "id": "ramp",
-     "type": "plank",
-     "x": 8,
-     "y": 4.9644,
-     "len": 14,
-     "rot": 22
-    },
-    {
-     "id": "boulder",
-     "type": "ball",
-     "x": 4,
-     "y": 9.6288,
-     "kind": "boulder"
-    },
-    {
-     "id": "wall0",
-     "type": "block",
-     "x": 19,
-     "y": 1,
-     "kind": "dirt"
-    },
-    {
-     "id": "wall1",
-     "type": "block",
-     "x": 19,
-     "y": 3,
-     "kind": "dirt"
-    },
-    {
-     "id": "ledge",
-     "type": "plank",
-     "x": 24.5,
-     "y": 5,
-     "len": 9,
-     "rot": 0
-    },
-    {
-     "id": "candle",
-     "type": "candle",
-     "x": 25,
-     "y": 5.4
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 27,
-     "y": 0,
-     "w": 37,
-     "h": 6,
-     "target": "boulder"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "keg"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 23,
-     "y": 9,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Hard and soft",
-    "text": "Dirt is crumbly, so the blast broke it. Stone is much harder: it holds together even when something pushes it really hard."
-   }
-  },
-  {
-   "id": "blast-wall-5",
-   "set": "mine",
-   "title": "Open Sesame",
-   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
-   "parts": [
-    {
-     "id": "ramp",
-     "type": "plank",
-     "x": 55.5,
-     "y": 5.2531,
-     "len": 15,
-     "rot": 2
-    },
-    {
-     "id": "boulder",
-     "type": "ball",
-     "x": 60,
-     "y": 10.206199999999999,
-     "kind": "boulder"
-    },
-    {
-     "id": "wall0",
-     "type": "block",
-     "x": 42,
-     "y": 1,
-     "kind": "dirt"
-    },
-    {
-     "id": "wall1",
-     "type": "block",
-     "x": 42,
-     "y": 3,
-     "kind": "dirt"
-    },
-    {
-     "id": "ledge",
-     "type": "plank",
-     "x": 36.5,
-     "y": 5,
-     "len": 9,
-     "rot": 0
-    },
-    {
-     "id": "candle",
-     "type": "candle",
-     "x": 37,
-     "y": 5.4
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 0,
-     "y": 0,
-     "w": 34,
-     "h": 6,
-     "target": "boulder"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "keg"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 39,
-     "y": 9,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Explosion",
-    "text": "The keg's powder burned all at once and made a big push of hot gas. That sudden push is an explosion, and it smashed the dirt apart."
-   }
-  },
-  {
-   "id": "blast-wall-6",
-   "set": "mine",
-   "title": "Tunnel Vision",
-   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
-   "parts": [
-    {
-     "id": "ramp",
-     "type": "plank",
-     "x": 54.5,
-     "y": 5.8305,
-     "len": 17,
-     "rot": 2
-    },
-    {
-     "id": "boulder",
-     "type": "ball",
-     "x": 60,
-     "y": 11.360999999999999,
-     "kind": "boulder"
-    },
-    {
-     "id": "wall0",
-     "type": "block",
-     "x": 42,
-     "y": 1,
-     "kind": "dirt"
-    },
-    {
-     "id": "wall1",
-     "type": "block",
-     "x": 42,
-     "y": 3,
-     "kind": "dirt"
-    },
-    {
-     "id": "ledge",
-     "type": "plank",
-     "x": 36.5,
-     "y": 5,
-     "len": 9,
-     "rot": 0
-    },
-    {
-     "id": "candle",
-     "type": "candle",
-     "x": 37,
-     "y": 5.4
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 0,
-     "y": 0,
-     "w": 34,
-     "h": 6,
-     "target": "boulder"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "keg"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 39,
-     "y": 9,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Hard and soft",
-    "text": "Dirt is crumbly, so the blast broke it. Stone is much harder: it holds together even when something pushes it really hard."
    }
   }
  ],
@@ -24645,7 +23916,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
   {
    "id": "block-bridge-3",
    "set": "mine",
-   "title": "Mind the Gap",
+   "title": "Missing Blocks",
    "goal": "There's a big hole in the path! Fill it with blocks, so the steel ball can roll all the way to the star.",
    "parts": [
     {
@@ -24934,137 +24205,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ramp",
      "type": "plank",
-     "x": 55,
-     "y": 14.075299999999999,
-     "len": 14,
-     "rot": 1
-    },
-    {
-     "id": "boulder",
-     "type": "ball",
-     "x": 60,
-     "y": 16.7506,
-     "kind": "steel"
-    },
-    {
-     "id": "ground0",
-     "type": "block",
-     "x": 47,
-     "y": 11,
-     "kind": "dirt"
-    },
-    {
-     "id": "ground1",
-     "type": "block",
-     "x": 45,
-     "y": 11,
-     "kind": "dirt"
-    },
-    {
-     "id": "ground2",
-     "type": "block",
-     "x": 43,
-     "y": 11,
-     "kind": "dirt"
-    },
-    {
-     "id": "ground3",
-     "type": "block",
-     "x": 41,
-     "y": 11,
-     "kind": "dirt"
-    },
-    {
-     "id": "ground4",
-     "type": "block",
-     "x": 39,
-     "y": 11,
-     "kind": "dirt"
-    },
-    {
-     "id": "ground7",
-     "type": "block",
-     "x": 33,
-     "y": 11,
-     "kind": "dirt"
-    },
-    {
-     "id": "ground8",
-     "type": "block",
-     "x": 31,
-     "y": 11,
-     "kind": "dirt"
-    },
-    {
-     "id": "ground9",
-     "type": "block",
-     "x": 29,
-     "y": 11,
-     "kind": "dirt"
-    },
-    {
-     "id": "ground10",
-     "type": "block",
-     "x": 27,
-     "y": 11,
-     "kind": "dirt"
-    },
-    {
-     "id": "end",
-     "type": "plank",
-     "x": 25.5,
-     "y": 14,
-     "len": 4,
-     "rot": 18
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 26,
-     "y": 12,
-     "w": 8,
-     "h": 6,
-     "target": "boulder"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "block",
-      "kind": "stone"
-     },
-     "count": 2
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 37,
-     "y": 11,
-     "rot": 0
-    },
-    {
-     "slot": 0,
-     "x": 35,
-     "y": 11,
-     "rot": 0
-    }
-   ],
-   "lesson": {
-    "word": "Support",
-    "text": "Your blocks filled the hole and held the ball up. Anything that holds something up is called a support, like the legs of a table."
-   }
-  },
-  {
-   "id": "block-bridge-6",
-   "set": "mine",
-   "title": "Patch the Path",
-   "goal": "There's a big hole in the path! Fill it with blocks, so the steel ball can roll all the way to the star.",
-   "parts": [
-    {
-     "id": "ramp",
-     "type": "plank",
      "x": 56,
      "y": 9.8074,
      "len": 12,
@@ -25199,6 +24339,137 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "slot": 0,
      "x": 31,
+     "y": 7,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Support",
+    "text": "Your blocks filled the hole and held the ball up. Anything that holds something up is called a support, like the legs of a table."
+   }
+  },
+  {
+   "id": "block-bridge-6",
+   "set": "mine",
+   "title": "Patch the Path",
+   "goal": "There's a big hole in the path! Fill it with blocks, so the steel ball can roll all the way to the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 57,
+     "y": 9.5395,
+     "len": 10,
+     "rot": 1
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 60,
+     "y": 11.679,
+     "kind": "steel"
+    },
+    {
+     "id": "ground0",
+     "type": "block",
+     "x": 51,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground1",
+     "type": "block",
+     "x": 49,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground2",
+     "type": "block",
+     "x": 47,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground3",
+     "type": "block",
+     "x": 45,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground4",
+     "type": "block",
+     "x": 43,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground7",
+     "type": "block",
+     "x": 37,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground8",
+     "type": "block",
+     "x": 35,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground9",
+     "type": "block",
+     "x": 33,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground10",
+     "type": "block",
+     "x": 31,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "end",
+     "type": "plank",
+     "x": 29.5,
+     "y": 10,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 30,
+     "y": 8,
+     "w": 8,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 41,
+     "y": 7,
+     "rot": 0
+    },
+    {
+     "slot": 0,
+     "x": 39,
      "y": 7,
      "rot": 0
     }
@@ -25811,6 +25082,103 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "rail",
      "type": "plank",
+     "x": 18,
+     "y": 18.248,
+     "len": 29,
+     "rot": 23,
+     "thin": true
+    },
+    {
+     "id": "cart",
+     "type": "minecart",
+     "x": 9,
+     "y": 22.17
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 9,
+     "y": 23.42,
+     "kind": "crystal"
+    },
+    {
+     "id": "stop",
+     "type": "block",
+     "x": 13,
+     "y": 21.165999999999997,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 14,
+     "y": 15,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 17,
+     "y": 15.4
+    },
+    {
+     "id": "station",
+     "type": "plank",
+     "x": 40,
+     "y": 13,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "buffer",
+     "type": "plank",
+     "x": 47.5,
+     "y": 15.4,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 34,
+     "y": 13,
+     "w": 13,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 15,
+     "y": 23,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Rolling",
+    "text": "Once the block was gone, gravity pulled the cart down the slope. Its wheels let it roll all the way to the bottom."
+   }
+  },
+  {
+   "id": "cart-run-2",
+   "set": "mine",
+   "title": "All Aboard",
+   "goal": "The dirt block is holding the mine cart back. Blast it with the powder keg, and send the crystal down the track!",
+   "parts": [
+    {
+     "id": "rail",
+     "type": "plank",
      "x": 21,
      "y": 15.443999999999999,
      "len": 35,
@@ -25895,14 +25263,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Rolling",
-    "text": "Once the block was gone, gravity pulled the cart down the slope. Its wheels let it roll all the way to the bottom."
+    "word": "Stopper",
+    "text": "The dirt block was a stopper, holding the cart back. Take away what holds something still, and gravity does the rest."
    }
   },
   {
-   "id": "cart-run-2",
+   "id": "cart-run-3",
    "set": "mine",
-   "title": "All Aboard",
+   "title": "Down the Track",
    "goal": "The dirt block is holding the mine cart back. Blast it with the powder keg, and send the crystal down the track!",
    "parts": [
     {
@@ -25992,14 +25360,14 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Stopper",
-    "text": "The dirt block was a stopper, holding the cart back. Take away what holds something still, and gravity does the rest."
+    "word": "Rolling",
+    "text": "Once the block was gone, gravity pulled the cart down the slope. Its wheels let it roll all the way to the bottom."
    }
   },
   {
-   "id": "cart-run-3",
+   "id": "cart-run-4",
    "set": "mine",
-   "title": "Down the Track",
+   "title": "Runaway Cart",
    "goal": "The dirt block is holding the mine cart back. Blast it with the powder keg, and send the crystal down the track!",
    "parts": [
     {
@@ -26089,103 +25457,6 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     }
    ],
    "lesson": {
-    "word": "Rolling",
-    "text": "Once the block was gone, gravity pulled the cart down the slope. Its wheels let it roll all the way to the bottom."
-   }
-  },
-  {
-   "id": "cart-run-4",
-   "set": "mine",
-   "title": "Runaway Cart",
-   "goal": "The dirt block is holding the mine cart back. Blast it with the powder keg, and send the crystal down the track!",
-   "parts": [
-    {
-     "id": "rail",
-     "type": "plank",
-     "x": 19.5,
-     "y": 16.846,
-     "len": 32,
-     "rot": 23,
-     "thin": true
-    },
-    {
-     "id": "cart",
-     "type": "minecart",
-     "x": 9,
-     "y": 21.17
-    },
-    {
-     "id": "star",
-     "type": "block",
-     "x": 9,
-     "y": 22.42,
-     "kind": "crystal"
-    },
-    {
-     "id": "stop",
-     "type": "block",
-     "x": 13,
-     "y": 20.165999999999997,
-     "kind": "dirt"
-    },
-    {
-     "id": "ledge",
-     "type": "plank",
-     "x": 14,
-     "y": 14,
-     "len": 9,
-     "rot": 0
-    },
-    {
-     "id": "candle",
-     "type": "candle",
-     "x": 17,
-     "y": 14.4
-    },
-    {
-     "id": "station",
-     "type": "plank",
-     "x": 43,
-     "y": 11,
-     "len": 16,
-     "rot": 0
-    },
-    {
-     "id": "buffer",
-     "type": "plank",
-     "x": 50.5,
-     "y": 13.4,
-     "len": 4,
-     "rot": 6
-    },
-    {
-     "id": "goal",
-     "type": "goal",
-     "x": 37,
-     "y": 11,
-     "w": 13,
-     "h": 8,
-     "target": "star"
-    }
-   ],
-   "links": [],
-   "bin": [
-    {
-     "part": {
-      "type": "keg"
-     },
-     "count": 1
-    }
-   ],
-   "solution": [
-    {
-     "slot": 0,
-     "x": 16,
-     "y": 21,
-     "rot": 0
-    }
-   ],
-   "lesson": {
     "word": "Stopper",
     "text": "The dirt block was a stopper, holding the cart back. Take away what holds something still, and gravity does the rest."
    }
@@ -26199,9 +25470,9 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "rail",
      "type": "plank",
-     "x": 18.5,
-     "y": 13.114,
-     "len": 30,
+     "x": 21.5,
+     "y": 12.309999999999999,
+     "len": 36,
      "rot": 23,
      "thin": true
     },
@@ -26242,24 +25513,24 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "station",
      "type": "plank",
-     "x": 41,
-     "y": 7,
+     "x": 47,
+     "y": 6,
      "len": 16,
      "rot": 0
     },
     {
      "id": "buffer",
      "type": "plank",
-     "x": 48.5,
-     "y": 9.4,
+     "x": 54.5,
+     "y": 8.4,
      "len": 4,
      "rot": 6
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 35,
-     "y": 7,
+     "x": 41,
+     "y": 6,
      "w": 13,
      "h": 8,
      "target": "star"
@@ -26298,36 +25569,36 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ramp",
      "type": "plank",
-     "x": 9,
-     "y": 5.5418,
-     "len": 16,
+     "x": 10,
+     "y": 6.1192,
+     "len": 18,
      "rot": 22
     },
     {
      "id": "boulder",
      "type": "ball",
      "x": 4,
-     "y": 10.7836,
+     "y": 11.9384,
      "kind": "boulder"
     },
     {
      "id": "wall0",
      "type": "block",
-     "x": 20,
+     "x": 21,
      "y": 1,
      "kind": "dirt"
     },
     {
      "id": "wall1",
      "type": "block",
-     "x": 20,
+     "x": 21,
      "y": 3,
      "kind": "dirt"
     },
     {
      "id": "ledge",
      "type": "plank",
-     "x": 29,
+     "x": 30,
      "y": 5,
      "len": 14,
      "rot": 0
@@ -26335,21 +25606,21 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "keg1",
      "type": "keg",
-     "x": 28,
+     "x": 29,
      "y": 6.4
     },
     {
      "id": "candle",
      "type": "candle",
-     "x": 31,
+     "x": 32,
      "y": 5.4
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 37,
+     "x": 38,
      "y": 0,
-     "w": 26,
+     "w": 25,
      "h": 6,
      "target": "boulder"
     }
@@ -26366,7 +25637,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 23,
+     "x": 25,
      "y": 8,
      "rot": 0
     }
@@ -26385,36 +25656,36 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ramp",
      "type": "plank",
-     "x": 56.5,
-     "y": 4.6757,
-     "len": 13,
+     "x": 58,
+     "y": 3.8096,
+     "len": 9,
      "rot": 2
     },
     {
      "id": "boulder",
      "type": "ball",
      "x": 60,
-     "y": 9.0514,
+     "y": 7.3192,
      "kind": "boulder"
     },
     {
      "id": "wall0",
      "type": "block",
-     "x": 46,
+     "x": 48,
      "y": 1,
      "kind": "dirt"
     },
     {
      "id": "wall1",
      "type": "block",
-     "x": 46,
+     "x": 48,
      "y": 3,
      "kind": "dirt"
     },
     {
      "id": "ledge",
      "type": "plank",
-     "x": 37,
+     "x": 39,
      "y": 5,
      "len": 14,
      "rot": 0
@@ -26422,13 +25693,13 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "keg1",
      "type": "keg",
-     "x": 38,
+     "x": 40,
      "y": 6.4
     },
     {
      "id": "candle",
      "type": "candle",
-     "x": 35,
+     "x": 37,
      "y": 5.4
     },
     {
@@ -26436,7 +25707,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
      "type": "goal",
      "x": 1,
      "y": 0,
-     "w": 28,
+     "w": 30,
      "h": 6,
      "target": "boulder"
     }
@@ -26453,7 +25724,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 42,
+     "x": 44,
      "y": 8,
      "rot": 0
     }
@@ -26472,36 +25743,36 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "ramp",
      "type": "plank",
-     "x": 56,
-     "y": 4.9644,
-     "len": 14,
-     "rot": 2
+     "x": 5,
+     "y": 3.2322,
+     "len": 7,
+     "rot": 22
     },
     {
      "id": "boulder",
      "type": "ball",
-     "x": 60,
-     "y": 9.6288,
+     "x": 4,
+     "y": 6.1644000000000005,
      "kind": "boulder"
     },
     {
      "id": "wall0",
      "type": "block",
-     "x": 46,
+     "x": 12,
      "y": 1,
      "kind": "dirt"
     },
     {
      "id": "wall1",
      "type": "block",
-     "x": 46,
+     "x": 12,
      "y": 3,
      "kind": "dirt"
     },
     {
      "id": "ledge",
      "type": "plank",
-     "x": 37,
+     "x": 21,
      "y": 5,
      "len": 14,
      "rot": 0
@@ -26509,21 +25780,21 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     {
      "id": "keg1",
      "type": "keg",
-     "x": 38,
+     "x": 20,
      "y": 6.4
     },
     {
      "id": "candle",
      "type": "candle",
-     "x": 35,
+     "x": 23,
      "y": 5.4
     },
     {
      "id": "goal",
      "type": "goal",
-     "x": 1,
+     "x": 29,
      "y": 0,
-     "w": 28,
+     "w": 34,
      "h": 6,
      "target": "boulder"
     }
@@ -26540,7 +25811,7 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 42,
+     "x": 15,
      "y": 8,
      "rot": 0
     }
@@ -26549,77 +25820,158 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     "word": "Chain reaction",
     "text": "The first keg set off the second one, and the second one broke the wall. One thing setting off the next is a chain reaction."
    }
-  },
+  }
+ ],
+ "block-stop": [
   {
-   "id": "chain-blast-4",
+   "id": "block-stop-1",
    "set": "mine",
-   "title": "Double Blast",
-   "goal": "The first keg is too far from the dirt wall. Put a second keg where the first blast will set it off!",
+   "title": "Stop Right There",
+   "goal": "The ball will roll right off the end! Put a block on the ledge to stop it on the star.",
    "parts": [
     {
      "id": "ramp",
      "type": "plank",
-     "x": 8,
-     "y": 4.9644,
-     "len": 14,
+     "x": 6,
+     "y": 10.8096,
+     "len": 9,
      "rot": 22
     },
     {
-     "id": "boulder",
+     "id": "ball",
      "type": "ball",
      "x": 4,
-     "y": 9.6288,
+     "y": 14.9192,
      "kind": "boulder"
     },
     {
-     "id": "wall0",
+     "id": "ledge0",
      "type": "block",
-     "x": 20,
-     "y": 1,
-     "kind": "dirt"
+     "x": 11,
+     "y": 7,
+     "kind": "stone"
     },
     {
-     "id": "wall1",
+     "id": "ledge1",
      "type": "block",
-     "x": 20,
-     "y": 3,
-     "kind": "dirt"
+     "x": 13,
+     "y": 7,
+     "kind": "stone"
     },
     {
-     "id": "ledge",
-     "type": "plank",
+     "id": "ledge2",
+     "type": "block",
+     "x": 15,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge3",
+     "type": "block",
+     "x": 17,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge4",
+     "type": "block",
+     "x": 19,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge5",
+     "type": "block",
+     "x": 21,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge6",
+     "type": "block",
+     "x": 23,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge7",
+     "type": "block",
+     "x": 25,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge8",
+     "type": "block",
+     "x": 27,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge9",
+     "type": "block",
      "x": 29,
-     "y": 5,
-     "len": 14,
-     "rot": 0
+     "y": 7,
+     "kind": "stone"
     },
     {
-     "id": "keg1",
-     "type": "keg",
-     "x": 28,
-     "y": 6.4
-    },
-    {
-     "id": "candle",
-     "type": "candle",
+     "id": "ledge10",
+     "type": "block",
      "x": 31,
-     "y": 5.4
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge11",
+     "type": "block",
+     "x": 33,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge12",
+     "type": "block",
+     "x": 35,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge13",
+     "type": "block",
+     "x": 37,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge14",
+     "type": "block",
+     "x": 39,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge15",
+     "type": "block",
+     "x": 41,
+     "y": 7,
+     "kind": "stone"
     },
     {
      "id": "goal",
      "type": "goal",
      "x": 37,
-     "y": 0,
-     "w": 26,
+     "y": 8,
+     "w": 3,
      "h": 6,
-     "target": "boulder"
+     "target": "ball"
     }
    ],
    "links": [],
    "bin": [
     {
      "part": {
-      "type": "keg"
+      "type": "block",
+      "kind": "stone"
      },
      "count": 1
     }
@@ -26627,14 +25979,809 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
    "solution": [
     {
      "slot": 0,
-     "x": 23,
-     "y": 8,
+     "x": 41,
+     "y": 9,
      "rot": 0
     }
    ],
    "lesson": {
-    "word": "Explosion",
-    "text": "An explosion pushes hard in every direction at once, so the blast reached the next keg and lit it too."
+    "word": "Stopping",
+    "text": "A rolling thing keeps rolling until something pushes back on it. Your block pushed back and stopped the ball right on the star."
+   }
+  },
+  {
+   "id": "block-stop-2",
+   "set": "mine",
+   "title": "Doorstop",
+   "goal": "The ball will roll right off the end! Put a block on the ledge to stop it on the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 8,
+     "y": 15.964400000000001,
+     "len": 14,
+     "rot": 22
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 21.228800000000003,
+     "kind": "steel"
+    },
+    {
+     "id": "ledge0",
+     "type": "block",
+     "x": 15,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge1",
+     "type": "block",
+     "x": 17,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge2",
+     "type": "block",
+     "x": 19,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge3",
+     "type": "block",
+     "x": 21,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge4",
+     "type": "block",
+     "x": 23,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge5",
+     "type": "block",
+     "x": 25,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge6",
+     "type": "block",
+     "x": 27,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge7",
+     "type": "block",
+     "x": 29,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge8",
+     "type": "block",
+     "x": 31,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge9",
+     "type": "block",
+     "x": 33,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge10",
+     "type": "block",
+     "x": 35,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge11",
+     "type": "block",
+     "x": 37,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge12",
+     "type": "block",
+     "x": 39,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 35,
+     "y": 12,
+     "w": 3,
+     "h": 6,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 39,
+     "y": 13,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Momentum",
+    "text": "The ball had so much get-up-and-go that it would have rolled right off the edge. Your block soaked up its momentum."
+   }
+  },
+  {
+   "id": "block-stop-3",
+   "set": "mine",
+   "title": "Hold It!",
+   "goal": "The ball will roll right off the end! Put a block on the ledge to stop it on the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 57,
+     "y": 19.387,
+     "len": 12,
+     "rot": 2
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 60,
+     "y": 24.074,
+     "kind": "boulder"
+    },
+    {
+     "id": "ledge0",
+     "type": "block",
+     "x": 51,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge1",
+     "type": "block",
+     "x": 49,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge2",
+     "type": "block",
+     "x": 47,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge3",
+     "type": "block",
+     "x": 45,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge4",
+     "type": "block",
+     "x": 43,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge5",
+     "type": "block",
+     "x": 41,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge6",
+     "type": "block",
+     "x": 39,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge7",
+     "type": "block",
+     "x": 37,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge8",
+     "type": "block",
+     "x": 35,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge9",
+     "type": "block",
+     "x": 33,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge10",
+     "type": "block",
+     "x": 31,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge11",
+     "type": "block",
+     "x": 29,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge12",
+     "type": "block",
+     "x": 27,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge13",
+     "type": "block",
+     "x": 25,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge14",
+     "type": "block",
+     "x": 23,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge15",
+     "type": "block",
+     "x": 21,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "ledge16",
+     "type": "block",
+     "x": 19,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 20,
+     "y": 16,
+     "w": 3,
+     "h": 6,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 19,
+     "y": 17,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Stopping",
+    "text": "A rolling thing keeps rolling until something pushes back on it. Your block pushed back and stopped the ball right on the star."
+   }
+  },
+  {
+   "id": "block-stop-4",
+   "set": "mine",
+   "title": "Brake Block",
+   "goal": "The ball will roll right off the end! Put a block on the ledge to stop it on the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 6,
+     "y": 10.8096,
+     "len": 9,
+     "rot": 22
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 14.9192,
+     "kind": "boulder"
+    },
+    {
+     "id": "ledge0",
+     "type": "block",
+     "x": 11,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge1",
+     "type": "block",
+     "x": 13,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge2",
+     "type": "block",
+     "x": 15,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge3",
+     "type": "block",
+     "x": 17,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge4",
+     "type": "block",
+     "x": 19,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge5",
+     "type": "block",
+     "x": 21,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge6",
+     "type": "block",
+     "x": 23,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge7",
+     "type": "block",
+     "x": 25,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge8",
+     "type": "block",
+     "x": 27,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge9",
+     "type": "block",
+     "x": 29,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge10",
+     "type": "block",
+     "x": 31,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge11",
+     "type": "block",
+     "x": 33,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge12",
+     "type": "block",
+     "x": 35,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge13",
+     "type": "block",
+     "x": 37,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge14",
+     "type": "block",
+     "x": 39,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge15",
+     "type": "block",
+     "x": 41,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge16",
+     "type": "block",
+     "x": 43,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 39,
+     "y": 8,
+     "w": 3,
+     "h": 6,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 43,
+     "y": 9,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Momentum",
+    "text": "The ball had so much get-up-and-go that it would have rolled right off the edge. Your block soaked up its momentum."
+   }
+  },
+  {
+   "id": "block-stop-5",
+   "set": "mine",
+   "title": "End of the Line",
+   "goal": "The ball will roll right off the end! Put a block on the ledge to stop it on the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 56,
+     "y": 11.964400000000001,
+     "len": 14,
+     "rot": 2
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 60,
+     "y": 17.2288,
+     "kind": "steel"
+    },
+    {
+     "id": "ledge0",
+     "type": "block",
+     "x": 49,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge1",
+     "type": "block",
+     "x": 47,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge2",
+     "type": "block",
+     "x": 45,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge3",
+     "type": "block",
+     "x": 43,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge4",
+     "type": "block",
+     "x": 41,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge5",
+     "type": "block",
+     "x": 39,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge6",
+     "type": "block",
+     "x": 37,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge7",
+     "type": "block",
+     "x": 35,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge8",
+     "type": "block",
+     "x": 33,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge9",
+     "type": "block",
+     "x": 31,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge10",
+     "type": "block",
+     "x": 29,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ledge11",
+     "type": "block",
+     "x": 27,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 28,
+     "y": 8,
+     "w": 3,
+     "h": 6,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 25,
+     "y": 9,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Stopping",
+    "text": "A rolling thing keeps rolling until something pushes back on it. Your block pushed back and stopped the ball right on the star."
+   }
+  },
+  {
+   "id": "block-stop-6",
+   "set": "mine",
+   "title": "Catch It",
+   "goal": "The ball will roll right off the end! Put a block on the ledge to stop it on the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 57,
+     "y": 13.387,
+     "len": 12,
+     "rot": 2
+    },
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 60,
+     "y": 18.074,
+     "kind": "steel"
+    },
+    {
+     "id": "ledge0",
+     "type": "block",
+     "x": 51,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge1",
+     "type": "block",
+     "x": 49,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge2",
+     "type": "block",
+     "x": 47,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge3",
+     "type": "block",
+     "x": 45,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge4",
+     "type": "block",
+     "x": 43,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge5",
+     "type": "block",
+     "x": 41,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge6",
+     "type": "block",
+     "x": 39,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge7",
+     "type": "block",
+     "x": 37,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge8",
+     "type": "block",
+     "x": 35,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge9",
+     "type": "block",
+     "x": 33,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge10",
+     "type": "block",
+     "x": 31,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge11",
+     "type": "block",
+     "x": 29,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge12",
+     "type": "block",
+     "x": 27,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge13",
+     "type": "block",
+     "x": 25,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge14",
+     "type": "block",
+     "x": 23,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge15",
+     "type": "block",
+     "x": 21,
+     "y": 9,
+     "kind": "dirt"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 22,
+     "y": 10,
+     "w": 3,
+     "h": 6,
+     "target": "ball"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 19,
+     "y": 11,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Momentum",
+    "text": "The ball had so much get-up-and-go that it would have rolled right off the edge. Your block soaked up its momentum."
    }
   }
  ]

@@ -363,9 +363,20 @@ export function prereqOf(set: string): string | undefined {
   return i <= 0 ? undefined : SETS[i].after ?? SETS[i - 1].id;
 }
 
+/**
+ * A set's generated puzzles, interleaved: each family (idea) starts in turn, in the order the
+ * families are listed (simple ideas first), and then overlaps the next, so new ideas keep
+ * arriving and no idea repeats six times in a row.
+ */
+function interleave(set: string): LevelDef[] {
+  const fams = Object.values(GENERATED).filter((ls) => ls.length && ls[0].set === set);
+  const keyed = fams.flatMap((ls, f) => ls.map((l, i) => ({ l, k: f * 1.5 + i * 1.7 + (i ? 0.5 : 0) })));
+  return keyed.sort((a, b) => a.k - b.k).map((x) => x.l);
+}
+
 export const LEVELS: LevelDef[] = SETS.flatMap((set) => [
   ...HANDMADE.filter((l) => l.set === set.id).map((l) => ({ ...l, lesson: l.lesson ?? HANDMADE_LESSONS[l.id] })),
-  ...Object.values(GENERATED).flat().filter((l) => l.set === set.id),
+  ...interleave(set.id),
 ]);
 
 /** The engineering test bench as a level: everything fixed, the original movable parts draggable. */

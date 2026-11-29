@@ -1,7 +1,7 @@
 // What the machine sounds like: turns physics hits, events and moving parts into sounds.
 
 import type { PartDef } from '../sim/level.ts';
-import type { Sim } from '../sim/sim.ts';
+import type { Hit, Sim } from '../sim/sim.ts';
 import { sound, type LoopHandle, type Sfx } from './sound.ts';
 import { STRIKE, barFreq, bellFreq } from '../sim/geometry.ts';
 
@@ -56,10 +56,10 @@ export class GameSounds {
   private fire: LoopHandle | null = null;
 
   /** Impacts → clunks, boings and clicks, louder for faster hits. */
-  hits(sim: Sim) {
+  hits(sim: Sim, list: Hit[] = sim.drainHits()) {
     const now = performance.now();
     this.recent = this.recent.filter((t) => now - t < 100);
-    for (const h of sim.drainHits()) {
+    for (const h of list) {
       const A = sim.parts.get(h.a)?.def, B = sim.parts.get(h.b)?.def;
       // Instruments play their note (as well as the thing that hit them making its own sound).
       for (const P of [A, B]) {

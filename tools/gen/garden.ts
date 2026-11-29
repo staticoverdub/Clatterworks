@@ -31,8 +31,8 @@ const mushroomHop: Family = {
 };
 
 const leafDrift: Family = {
-  id: 'leaf-drift', set: 'garden', count: 8, seed0: 50500,
-  titles: ['Falling Leaf', 'Autumn Breeze', 'Drifting Down', 'Leaf Glider', 'Blow the Leaf', 'Gone With the Breeze', 'Floaty Leaf', 'Leaf Landing', 'Swoosh'],
+  id: 'leaf-drift', set: 'garden', count: 9, seed0: 50500,
+  titles: ['Falling Leaf', 'Autumn Breeze', 'Drifting Down', 'Leaf Glider', 'Blow the Leaf', 'Gone With the Breeze', 'Floaty Leaf', 'Leaf Landing', 'Swoosh', 'Feather Light'],
   lessons: [
     { word: 'Air resistance', text: 'A leaf is light and flat, so the air pushes back on it as it falls. That\'s air resistance, and it\'s why leaves float down slowly.' },
     { word: 'Wind', text: 'A breeze can push a falling leaf a long way, because the leaf is light and drifts down so slowly.' },
@@ -81,8 +81,8 @@ const appleDrop: Family = {
 };
 
 const growUp: Family = {
-  id: 'grow-up', set: 'garden', count: 7, seed0: 51500,
-  titles: ['Grow, Sunflower!', 'Reach for the Sky', 'Watering Can', 'Up, Up, Up', 'Green Thumb', 'Beanstalk', 'Sprout'],
+  id: 'grow-up', set: 'garden', count: 9, seed0: 51500,
+  titles: ['Grow, Sunflower!', 'Reach for the Sky', 'Watering Can', 'Up, Up, Up', 'Green Thumb', 'Beanstalk', 'Sprout', 'Thirsty Flower', 'Sky High Bloom'],
   lessons: [
     { word: 'Growing', text: 'Plants need water to grow. The more water the sunflower drank, the taller it grew, all the way up towards the sun!' },
     { word: 'Plant power', text: 'A growing plant is strong! Roots and stems can push soil, rocks, and even an apple up as they grow.' },

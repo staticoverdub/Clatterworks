@@ -36,9 +36,9 @@ const blastWall: Family = {
   ],
   make(seed) {
     const R = rng(seed);
-    const rx = R.int(14, 20);
+    const rx = R.int(10, 22);
     const rp = ramp30('ramp', 2, rx, 1.5);
-    const wx = rx + R.int(4, 7);
+    const wx = rx + R.int(3, 10);
     const h = 2;
     const ly = 2 * h + 1; // a ledge above the path, just past the wall
     const parts: PartDef[] = [
@@ -47,8 +47,12 @@ const blastWall: Family = {
       ...column('wall', wx, 0, h, 'dirt'),
       plank('ledge', wx + 5.5, ly, 9, 0),
       { id: 'candle', type: 'candle', x: wx + R.int(5, 6), y: ly + 0.4 },
-      goal(wx + 8, 0, 64 - wx - 8, 6, 'boulder'),
+      goal(wx + R.int(8, 14), 0, R.int(10, 20), 6, 'boulder'),
     ];
+    if (parts[parts.length - 1].type === 'goal') {
+      const g = parts[parts.length - 1] as { x: number; w: number };
+      if (g.x + g.w > 64) g.w = 64 - g.x;
+    }
     // a stone pillar further on: blasting it does nothing
     
     const c = cand(`blast-wall-${seed}`, 'mine', 'The dirt wall is in the boulder\'s way! Put the powder keg where the candle will light it, close enough to blow the wall apart.', parts,
@@ -60,7 +64,7 @@ const blastWall: Family = {
 
 const blockBridge: Family = {
   id: 'block-bridge', set: 'mine', count: 6, seed0: 80500,
-  titles: ['Fill the Hole', 'Block Bridge', 'Mind the Gap', 'Build It', 'One More Block', 'Patch the Path', 'Stepping Stone'],
+  titles: ['Fill the Hole', 'Block Bridge', 'Missing Blocks', 'Build It', 'One More Block', 'Patch the Path', 'Stepping Stone'],
   lessons: [
     { word: 'Support', text: 'Your blocks filled the hole and held the ball up. Anything that holds something up is called a support, like the legs of a table.' },
     { word: 'Building', text: 'Builders fill gaps and stack blocks to make paths, walls and bridges. You just did the same thing!' },
@@ -167,9 +171,10 @@ const chainBlast: Family = {
   make(seed) {
     const R = rng(seed);
     // boulder rolls down a ramp and stops at a dirt wall; the kegs wait on a ledge above the path
-    const rx = R.int(12, 16);
+    const rx = R.int(8, 18);
     const rp = ramp30('ramp', 2, rx, 1.5);
-    const wx = rx + R.int(4, 6);
+    const wx = rx + R.int(3, 8);
+    if (wx + 22 > 62) return null;
     const h = 2;
     const ly = 2 * h + 1; // ledge just above the wall's top
     const k1 = wx + 8;
@@ -190,4 +195,32 @@ const chainBlast: Family = {
   },
 };
 
-export const MINE_FAMILIES: Family[] = [blastWall, blockBridge, sandDrop, cartRun, chainBlast];
+const blockStop: Family = {
+  id: 'block-stop', set: 'mine', count: 6, seed0: 82500,
+  titles: ['Stop Right There', 'Doorstop', 'Hold It!', 'Brake Block', 'End of the Line', 'Catch It', 'Safe Stop'],
+  lessons: [
+    { word: 'Stopping', text: 'A rolling thing keeps rolling until something pushes back on it. Your block pushed back and stopped the ball right on the star.' },
+    { word: 'Momentum', text: 'The ball had so much get-up-and-go that it would have rolled right off the edge. Your block soaked up its momentum.' },
+  ],
+  make(seed) {
+    const R = rng(seed);
+    // a ledge of blocks the ball rolls along; it would roll off the end, so build a stopper
+    const gy = R.int(5, 15) | 1;
+    const x0 = R.int(10, 16) & ~1, n = R.int(12, 18);
+    const x1 = x0 + 2 * n;
+    if (x1 > 58) return null;
+    const rp = ramp30('ramp', 2, x0, gy + 1.5);
+    if (rp.top > 31) return null;
+    const gw = 3; // narrow: a ball rolling straight through doesn't stay long enough to count
+    const c = cand(`block-stop-${seed}`, 'mine', 'The ball will roll right off the end! Put a block on the ledge to stop it on the star.', [
+      rp.part,
+      { id: 'ball', type: 'ball', x: 4, y: rp.top + 1.8, kind: R.pick(['boulder', 'steel'] as const) },
+      ...row('ledge', x0, gy, n, R.pick(['dirt', 'stone', 'wood'] as const)),
+      goal(x1 - 2 - gw, gy + 1, gw, 6, 'ball'),
+    ], [{ part: { type: 'block', kind: 'stone' }, count: 1 }],
+    [{ slot: 0, space: space(1, 63, 1, 35, [0]), hint: { x: x1 - 1, y: gy + 2, rot: 0 } }], { maxRandom: 0.1, minNudge: 0, grid: 2 }); // snapped blocks: one right spot is easy to find
+    return R.chance(0.5) ? mirror(c) : c;
+  },
+};
+
+export const MINE_FAMILIES: Family[] = [blastWall, blockBridge, blockStop, sandDrop, cartRun, chainBlast];

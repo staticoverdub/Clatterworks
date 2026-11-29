@@ -692,7 +692,9 @@ app.ticker.add((t) => {
     if (sim.tick - sim.successTick < 240) sim.step();
   }
   if (running) {
-    sfx.hits(sim);
+    const hs = sim.drainHits();
+    sfx.hits(sim, hs);
+    view.effects(hs);
     sfx.frame(sim);
   }
   while (shownEvents < sim.events.length) {

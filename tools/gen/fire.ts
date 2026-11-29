@@ -88,7 +88,7 @@ const fireClimb: Family = {
 
 const fireRelay: Family = {
   id: 'fire-relay', set: 'fire', count: 5, seed0: 71000,
-  titles: ['Pass the Flame', 'Fire Relay', 'Mind the Gap', 'Bridge the Fire', 'Burning Path', 'Spark Trail', 'Domino Fire'],
+  titles: ['Pass the Flame', 'Fire Relay', 'Gap Jumper', 'Bridge the Fire', 'Burning Path', 'Spark Trail', 'Domino Fire'],
   lessons: [
     { word: 'Spreading', text: 'Fire spreads from one thing that burns to the next one touching it. Your paper filled the gap, so the fire could keep on going.' },
     { word: 'Fuel', text: 'Things that burn, like paper and wood, are called fuel. No fuel in the way, no fire: that\'s why the gap stopped it.' },
