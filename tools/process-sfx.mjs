@@ -40,6 +40,8 @@ const CUTS = {
   fizz: [0, 0.8],
   hiss: [0, 0.53],
   swish: [0.1, 0.75],
+  boom: [0, 0.5],
+  crumble: [0, 0.5],
   'wheel-loop': null, // loops: keep whole (generated as seamless loops)
   'conveyor-loop': null,
   'fan-loop': null,
@@ -47,6 +49,7 @@ const CUTS = {
   'motor-loop': null,
   'fire-loop': null,
   'whirr-loop': null,
+  'rumble-loop': null,
 };
 
 const RAW = 'audio/sfx-raw', OUT = 'public/audio/sfx';

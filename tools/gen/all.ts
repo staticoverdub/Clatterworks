@@ -6,5 +6,6 @@ import { ELECTRIC_FAMILIES } from './electric.ts';
 import { GARDEN_FAMILIES } from './garden.ts';
 import { WIND_FAMILIES } from './wind.ts';
 import { FIRE_FAMILIES } from './fire.ts';
+import { MINE_FAMILIES } from './mine.ts';
 export type { Family, Lesson } from './families.ts';
-export const FAMILIES = [...BASE, ...WATER_FAMILIES, ...MUSIC_FAMILIES, ...ELECTRIC_FAMILIES, ...GARDEN_FAMILIES, ...WIND_FAMILIES, ...FIRE_FAMILIES];
+export const FAMILIES = [...BASE, ...WATER_FAMILIES, ...MUSIC_FAMILIES, ...ELECTRIC_FAMILIES, ...GARDEN_FAMILIES, ...WIND_FAMILIES, ...FIRE_FAMILIES, ...MINE_FAMILIES];

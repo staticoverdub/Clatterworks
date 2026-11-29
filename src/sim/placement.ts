@@ -2,7 +2,7 @@
 // Used by edit mode (no dropping a part inside another) and the debug overlay.
 // Not part of the simulation, so ordinary Math.sin/cos is fine here.
 
-import { planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape, BALLS, BUTTON, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
+import { blockShape, kegShape, minecartShape, MINECART, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape, BALLS, BUTTON, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape, type Prim } from './geometry.ts';
 import { CELL, type Level, type PartDef } from './level.ts';
 import { rotCos, rotSin } from './rot.ts';
@@ -61,6 +61,9 @@ export function partPrims(d: PartDef): Prim[] {
     case 'paper': local = paperShape(d.len * CELL); rot = d.rot; break;
     case 'log': local = logShape(d.len * CELL); rot = d.rot; break;
     case 'rocket': local = rocketShape(); break;
+    case 'block': local = blockShape(); break;
+    case 'keg': local = kegShape(); break;
+    case 'minecart': local = [...minecartShape(), ...[-1, 1].map((k): Prim => ({ k: 'circle', x: k * MINECART.wheel.x, y: MINECART.wheel.y, r: MINECART.wheel.r }))]; break;
     case 'water': case 'tune': return [];
     case 'goal': return [];
   }

@@ -19,6 +19,8 @@ export interface Candidate extends Omit<LevelDef, 'solution'> {
   minNudge?: number;
   /** Multi-piece puzzles: random whole layouts to try before the piece-by-piece search. */
   sample?: number;
+  /** Placement grid in cells (blocks snap to 2): nudges and random spots use it. */
+  grid?: number;
 }
 
 export interface Verdict {
@@ -38,7 +40,7 @@ export function run(b2: any, level: LevelDef, placements: Placement[], seconds =
     sim.step();
     // Everything at rest for a second: nothing more will happen.
     if (i > 60) {
-      still = sim.maxSpeed() < 0.02 ? still + 1 : 0;
+      still = sim.maxSpeed() < 0.02 && !sim.busy() ? still + 1 : 0;
       if (still > 60) break;
     }
   }
@@ -90,6 +92,9 @@ export function judge(b2: any, c: Candidate): Verdict {
   delete (level as any).maxRandom;
   delete (level as any).minNudge;
   delete (level as any).sample;
+  delete (level as any).grid;
+  const G = c.grid ?? 1;
+  const snap = (v: number) => (G === 1 ? v : G * Math.round((v - 1) / G) + 1);
   const tryRun = (pl: Placement[], s = MAX_SECONDS) => { runs++; return run(b2, level, pl, s); };
 
   // Fixed parts must not overlap each other or leave the room.
@@ -107,7 +112,7 @@ export function judge(b2: any, c: Candidate): Verdict {
   if (c.sample && pieces.length > 1) {
     const S = rng(c.id.length * 104729 + c.id.charCodeAt(c.id.length - 1));
     for (let t = 0; t < c.sample; t++) {
-      const trial = c.search.map((s, i) => ({ slot: pieces[i].slot, x: S.int(s.space.x[0], s.space.x[1]), y: S.int(s.space.y[0], s.space.y[1]), rot: S.pick(s.space.rots) }));
+      const trial = c.search.map((s, i) => ({ slot: pieces[i].slot, x: snap(S.int(s.space.x[0], s.space.x[1])), y: snap(S.int(s.space.y[0], s.space.y[1])), rot: S.pick(s.space.rots) }));
       const pl = withN(trial);
       if (!fits(level, pl)) continue;
       if (tryRun(pl).success) { trial.forEach((p, i) => { pieces[i] = p; }); break; }
@@ -159,12 +164,12 @@ export function judge(b2: any, c: Candidate): Verdict {
       let pick = { x: best.x, y: best.y, score: -1 };
       for (let dx = -2; dx <= 2; dx++) {
         for (let dy = -2; dy <= 2; dy++) {
-          const x = best.x + dx, y = best.y + dy;
+          const x = best.x + dx * G, y = best.y + dy * G;
           // stay inside the search space (a domino row must stay on its shelf)
           if (x < sp.x[0] || x > sp.x[1] || y < sp.y[0] || y > sp.y[1]) continue;
           if (!at(x, y)) continue;
           let sc = 0;
-          for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (at(x + ex, y + ey)) sc++;
+          for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (at(x + ex * G, y + ey * G)) sc++;
           if (sc > pick.score) pick = { x, y, score: sc };
           if (sc === 8) break;
         }
@@ -194,7 +199,7 @@ export function judge(b2: any, c: Candidate): Verdict {
   let ok = 0, tried = 0;
   for (let i = 0; i < sol.length; i++) {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
-      const moved = sol.map((p, j) => (j === i ? { ...p, x: p.x + dx, y: p.y + dy } : p));
+      const moved = sol.map((p, j) => (j === i ? { ...p, x: p.x + dx * G, y: p.y + dy * G } : p));
       if (!fits(level, moved)) continue;
       tried++;
       if (tryRun(moved).success) ok++;
@@ -207,7 +212,7 @@ export function judge(b2: any, c: Candidate): Verdict {
   const R = rng(c.id.length * 7919 + 17);
   let rTried = 0, rOk = 0;
   for (let t = 0; t < 40 && rTried < 20; t++) {
-    const trial = c.search.map((s, i) => ({ slot: pieces[i].slot, x: R.int(s.space.x[0], s.space.x[1]), y: R.int(s.space.y[0], s.space.y[1]), rot: R.pick(s.space.rots) }));
+    const trial = c.search.map((s, i) => ({ slot: pieces[i].slot, x: snap(R.int(s.space.x[0], s.space.x[1])), y: snap(R.int(s.space.y[0], s.space.y[1])), rot: R.pick(s.space.rots) }));
     const pl = withN(trial);
     if (!fits(level, pl)) continue;
     rTried++;

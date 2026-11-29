@@ -17,6 +17,7 @@ export const BALLS = {
   bowling: { r: 0.35, density: 5, restitution: 0.05, friction: 0.4, rolling: 0.01 },
   marble: { r: 0.1, density: 3, restitution: 0.4, friction: 0.3, rolling: 0.01 }, // glass
   steel: { r: 0.15, density: 7.8, restitution: 0.3, friction: 0.4, rolling: 0.01 }, // a ball bearing: conducts, and magnets pull it
+  boulder: { r: 0.35, density: 5, restitution: 0.05, friction: 0.4, rolling: 0.01 }, // a round stone: rolls like a bowling ball
 } as const;
 export type BallKind = keyof typeof BALLS;
 
@@ -251,6 +252,21 @@ export const ROCKET = {
   thrust: 2.4, // N
   burnTicks: 80,
   damping: 1.5,
+};
+
+// ---- Block Quarry ----
+// A building block, 0.5 m square. Dirt, stone and wood stay where they're put (even in mid-air);
+// sand and crystal fall. A blast breaks dirt, sand and wood, but not stone. Wood burns. origin = centre.
+export const BLOCK = { hw: 0.25, r: 0.025, sand: 1.6, crystal: 1.2, burn: 150 };
+export type BlockKind = 'dirt' | 'stone' | 'sand' | 'wood' | 'crystal';
+// A powder keg: light it (with a flame) and, after its fuse burns down, boom. origin = centre.
+export const KEG = { hw: 0.2, hh: 0.24, r: 0.08, density: 0.8, fuse: 45, reach: 1.4, push: 1.6, chain: 6 };
+// A mine cart: an iron tub on wheels. origin = centre of its floor.
+export const MINECART = {
+  floor: { y: 0, hw: 0.42, hh: 0.05, r: 0.03 },
+  side: { x: 0.38, y: 0.2, hw: 0.05, hh: 0.22, r: 0.03 },
+  wheel: { x: 0.26, y: -0.13, r: 0.11 },
+  density: 1.5,
 };
 
 // ---------- primitives per part ----------
@@ -500,6 +516,22 @@ export function logShape(lenM: number): Prim[] {
 }
 export function rocketShape(): Prim[] {
   return [{ k: 'rbox', x: 0, ...ROCKET.body }, { k: 'rbox', x: 0, ...ROCKET.fins }];
+}
+
+export function blockShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, hw: BLOCK.hw, hh: BLOCK.hw, r: BLOCK.r }];
+}
+export function kegShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, hw: KEG.hw, hh: KEG.hh, r: KEG.r }];
+}
+/** The tub (floor and two sides); the wheels are separate bodies. */
+export function minecartShape(): Prim[] {
+  const M = MINECART;
+  return [
+    { k: 'rbox', x: 0, ...M.floor },
+    { k: 'rbox', ...M.side, x: -M.side.x },
+    { k: 'rbox', ...M.side },
+  ];
 }
 
 // 45° steps from sqrt (correctly rounded everywhere).

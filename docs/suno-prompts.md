@@ -204,3 +204,10 @@ fireworks (cosy, never scary). Plucky pizzicato strings, campfire acoustic guita
 trumpet melody, woodblock and shaker percussion, warm upright bass, little sparkly celesta
 flourishes like fizzing sparklers. Major key, 112 BPM, light swing. Consistent energy, no
 intro, no outro, no fade out, steady throughout so it loops seamlessly.
+
+## 20. Block Quarry (`set17-mine.mp3`): blocks, powder kegs, mine carts and crystals
+Instrumental chunky, upbeat, chiptune-flavoured music for a kids' game about digging and
+building with blocks in a sunny quarry. Warm square-wave lead (soft, not shrill), plucky
+marimba bass, gentle bit-crushed drums, a pickaxe-like woodblock tick on the off-beat, little
+crystal chime sparkles. Curious and cheerful, never spooky. Major key, 110 BPM. Consistent
+energy, no intro, no outro, no fade out, steady throughout so it loops seamlessly.

@@ -8,7 +8,7 @@ import { GENERATED } from './levels-gen.ts';
 
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 /** Parts a player can place from the bin: loose things and planks. */
-export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' | 'plane' | 'pinwheel' | 'vent' | 'cart' | 'candle' | 'paper' | 'log' | 'rocket' }>;
+export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' | 'plane' | 'pinwheel' | 'vent' | 'cart' | 'candle' | 'paper' | 'log' | 'rocket' | 'block' | 'keg' | 'minecart' }>;
 export type PartTemplate = DistOmit<Placeable, 'id' | 'x' | 'y' | 'movable'>;
 
 export interface BinSlot {
@@ -352,6 +352,8 @@ export const SETS: { id: string; name: string; borrow?: string; after?: string }
   { id: 'garden', name: 'Wild Garden', borrow: 'set:workshop', after: 'grand' },
   { id: 'wind', name: 'Windy Hill', borrow: 'set:pulleys', after: 'grand' },
   { id: 'fire', name: 'Hot Stuff', borrow: 'set:hamster', after: 'grand' },
+  // Builds on Hot Stuff (kegs are lit with candles), so it opens once that is half done.
+  { id: 'mine', name: 'Block Quarry', borrow: 'set:pulleys', after: 'fire' },
 ];
 
 /** Every puzzle in play order: each set's hand-made puzzles, then its generated ones. */

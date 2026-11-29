@@ -1,8 +1,8 @@
 // Level data: the only source of truth. Edit mode changes this; Go builds a fresh
 // physics world from it. Positions are integer grid cells (1 cell = 0.25 m), y up.
 
-import type { BallKind } from './geometry.ts';
-export type { BallKind };
+import type { BallKind, BlockKind } from './geometry.ts';
+export type { BallKind, BlockKind };
 
 export const CELL = 0.25;
 export const WORLD_W = 16; // metres
@@ -90,10 +90,17 @@ export type PartDef =
   // A wooden log, held in place; it burns slowly, and passes the fire on. origin = centre.
   | { id: string; type: 'log'; x: number; y: number; len: number; rot: number; movable?: boolean }
   // A firework rocket: light its fuse and it shoots straight up, then bangs. origin = centre.
-  | { id: string; type: 'rocket'; x: number; y: number; movable?: boolean };
+  | { id: string; type: 'rocket'; x: number; y: number; movable?: boolean }
+  // ---- Block Quarry ----
+  // A 2 × 2-cell block. origin = centre.
+  | { id: string; type: 'block'; x: number; y: number; kind: BlockKind; movable?: boolean }
+  // A powder keg: a flame lights it, and its blast breaks dirt, sand and wood. origin = centre.
+  | { id: string; type: 'keg'; x: number; y: number; movable?: boolean }
+  // A mine cart on wheels. origin = centre of its floor.
+  | { id: string; type: 'minecart'; x: number; y: number; movable?: boolean };
 
 export type LinkDef =
-  | { id: string; type: 'rope'; a: string; b: string; cutBy?: string }
+  | { id: string; type: 'rope'; a: string; b: string; cutBy?: string; chain?: boolean } // chain: iron, so it won't burn
   | { id: string; type: 'pulleyRope'; pulley: string; a: string; b: string }
   | { id: string; type: 'belt'; from: string; to: string }
   | { id: string; type: 'mesh'; from: string; to: string }
@@ -255,4 +262,25 @@ export const SKY_BENCH: Level = {
     { id: 'belt', type: 'belt', from: 'pinwheel', to: 'conveyor' },
     { id: 'rope', type: 'rope', a: 'hook', b: 'weight' },
   ],
+};
+
+// The sixth bench: Block Quarry (blocks of every kind, a candle-lit keg, a chain of kegs, a mine cart).
+export const QUARRY_BENCH: Level = {
+  name: 'Quarry bench',
+  parts: [
+    { id: 'candle', type: 'candle', x: 10, y: 0 },
+    { id: 'keg', type: 'keg', x: 12, y: 1 },
+    { id: 'd1', type: 'block', x: 15, y: 1, kind: 'dirt' },
+    { id: 'd2', type: 'block', x: 15, y: 3, kind: 'dirt' },
+    { id: 's1', type: 'block', x: 17, y: 1, kind: 'stone' },
+    { id: 'sand', type: 'block', x: 15, y: 7, kind: 'sand' },
+    { id: 'gem', type: 'block', x: 19, y: 5, kind: 'crystal' },
+    { id: 'keg2', type: 'keg', x: 20, y: 1 },
+    { id: 'w', type: 'block', x: 25, y: 1, kind: 'wood' },
+    { id: 'boulder', type: 'ball', x: 28, y: 2, kind: 'boulder', vx: -1 },
+    { id: 'rail', type: 'plank', x: 44, y: 6, len: 20, rot: 23, thin: true },
+    { id: 'cart', type: 'minecart', x: 36, y: 10.5 },
+    { id: 'gem2', type: 'block', x: 36, y: 12, kind: 'crystal' },
+  ],
+  links: [],
 };

@@ -11,7 +11,7 @@ const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fa
 function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
   switch (d.type) {
     case 'ball':
-      return d.kind === 'rubber' ? { sfx: 'boing', heavy: 0.3 } : d.kind === 'bowling' ? { sfx: 'impact-heavy', heavy: 1 } : d.kind === 'steel' ? { sfx: 'metal', heavy: 0.4 } : { sfx: 'marble', heavy: 0.1 };
+      return d.kind === 'rubber' ? { sfx: 'boing', heavy: 0.3 } : d.kind === 'bowling' || d.kind === 'boulder' ? { sfx: 'impact-heavy', heavy: 1 } : d.kind === 'steel' ? { sfx: 'metal', heavy: 0.4 } : { sfx: 'marble', heavy: 0.1 };
     case 'crate':
       return { sfx: 'crate', heavy: 0.5 };
     case 'weight':
@@ -32,6 +32,12 @@ function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
       return { sfx: 'crate', heavy: 0.2 };
     case 'rocket':
       return { sfx: 'crate', heavy: 0.1 };
+    case 'block':
+      return { sfx: 'crate', heavy: d.kind === 'sand' ? 0.6 : 0.4 };
+    case 'keg':
+      return { sfx: 'crate', heavy: 0.4 };
+    case 'minecart':
+      return { sfx: 'metal', heavy: 0.6 };
     default:
       return null;
   }
@@ -112,6 +118,8 @@ export class GameSounds {
     else if (text.startsWith('Ssss')) sound.play('fizz');
     else if (text.startsWith('Whoosh! Rocket')) sound.play('rocket', 1, { rate: 0.95 + Math.random() * 0.1 });
     else if (text.startsWith('Bang!')) sound.play('bang', 1, { rate: 0.9 + Math.random() * 0.2 });
+    else if (text.startsWith('Boom!')) sound.play('boom', 1, { rate: 0.9 + Math.random() * 0.2 });
+    else if (text.startsWith('Crumble')) sound.play('crumble', 0.9, { rate: 0.9 + Math.random() * 0.2 });
     else if (text.startsWith('Vent switched')) sound.play('button', 0.5, { rate: 0.8 });
   }
 
@@ -140,6 +148,11 @@ export class GameSounds {
         const [vx, vy] = sim.vel(d.id);
         const fast = vx * vx + vy * vy > 4;
         if (fast && !this.swished.has(d.id)) { this.swished.add(d.id); sound.play('swish', 0.8); }
+      } else if (d.type === 'minecart' || d.type === 'cart') {
+        const [vx] = sim.vel(d.id);
+        const v = Math.abs(vx);
+        if (v > 0.3 && !this.belts.has(d.id)) this.belts.set(d.id, sound.loop(d.type === 'minecart' ? 'rumble-loop' : 'conveyor-loop'));
+        this.belts.get(d.id)?.setVolume(Math.min(1, v / 2.5));
       } else if (d.type === 'motor') {
         const w = Math.abs(sim.omega(d.id));
         if (w > 0.5 && !this.wheels.has(d.id)) this.wheels.set(d.id, sound.loop('motor-loop'));

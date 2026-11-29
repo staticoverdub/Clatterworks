@@ -120,6 +120,7 @@ async function openLevel(lv: LevelDef) {
   for (const p of valid) placedMeta.set(placedPart(def, p).id, { slot: p.slot, n: p.n });
   level = assemble(def, valid);
   // Art for everything in the room and everything in the box.
+  view.setTheme(def.set);
   await loadLevelArt({ ...level, parts: [...level.parts, ...def.bin.map((s, i) => placedPart(def, { slot: i, n: 0, x: 0, y: 0, rot: 0 }))] });
   $('level-title').textContent = def.title;
   $('level-goal').textContent = def.goal;
@@ -469,6 +470,11 @@ window.addEventListener('pointermove', (e) => {
   drag.moved = true;
   nx = clamp(nx, 0, 64);
   ny = clamp(ny, 0, 36);
+  if (d.type === 'block') {
+    // blocks snap to their own 2 × 2 grid, so they line up into neat paths and walls
+    nx = clamp(2 * Math.round((nx - 1) / 2) + 1, 1, 63);
+    ny = clamp(2 * Math.round((ny - 1) / 2) + 1, 1, 35);
+  }
   const overTray = placedMeta.has(d.id) && inside(tray, e.clientX, e.clientY);
   const ghost = overTray ? d.id : null;
   if (nx !== d.x || ny !== d.y || ghost !== view.ghost) {
@@ -666,6 +672,9 @@ const EMOJI: Record<string, string> = {
   'Ssss… the fuse is lit!': '🧨',
   'Whoosh! Rocket away!': '🚀',
   'Bang! Fireworks!': '🎆',
+  'The wood caught fire!': '🔥',
+  'Boom!': '💥',
+  'Crumble! The blocks broke': '🧱',
 };
 
 app.ticker.add((t) => {

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -26 44 52" width="44" height="52"><defs><clipPath id="c"><rect x="-15.2" y="-19.04" width="30.4" height="38.08" rx="3.6799999999999997" fill="#000" /></clipPath></defs>
+    <rect x="-19.2" y="-23.04" width="38.4" height="46.08" rx="7.68" fill="#2B2420" /><rect x="-15.2" y="-19.04" width="30.4" height="38.08" rx="3.6799999999999997" fill="#D9A25B" />
+    <g clip-path="url(#c)">
+      <rect x="-15.2" y="-19.04" width="30.4" height="38.08" fill="#D9A25B"/>
+      <path d="M -8.2 -19.04 Q -10.2 0 -8.2 19.04" stroke="#A8743A" stroke-width="1.4" fill="none"/><path d="M -0.1999999999999993 -19.04 Q -2.1999999999999993 0 -0.1999999999999993 19.04" stroke="#A8743A" stroke-width="1.4" fill="none"/><path d="M 7.800000000000001 -19.04 Q 9.8 0 7.800000000000001 19.04" stroke="#A8743A" stroke-width="1.4" fill="none"/>
+      <rect x="8.2" y="-19.04" width="7" height="38.08" fill="#A8743A" opacity="0.45"/>
+      <rect x="-15.2" y="-11.8048" width="30.4" height="5" fill="#55606E" stroke="#2B2420" stroke-width="1.2"/>
+      <rect x="-15.2" y="6.8048" width="30.4" height="5" fill="#55606E" stroke="#2B2420" stroke-width="1.2"/>
+      <circle cx="0" cy="2" r="7.5" fill="#E8553D" stroke="#2B2420" stroke-width="1.6"/>
+      <path d="M -1 -2 h 2 l -0.6 5 h -0.8 Z M -1 5 h 2 v 1.8 h -2 Z" fill="#FFFBF2"/>
+    </g></svg>

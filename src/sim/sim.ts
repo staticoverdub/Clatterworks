@@ -10,6 +10,7 @@ import { hashFloats } from './determinism-scene.ts';
 import { partPrims } from './placement.ts';
 import {
   BALLS, BALLOON, BOWL, BUTTON, CRATE, DOMINO, FAN, PIN, SEESAW, WEIGHT, CONVEYOR, GEAR, HAMSTER, PULLEY,
+  BLOCK, KEG, MINECART, blockShape, kegShape, minecartShape,
   PLANE, PINWHEEL, VENT, CART, CANDLE, FIRE, PAPER, LOG, ROCKET, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape,
   MUSHROOM, LEAF, APPLE, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape,
   WATER, RAFT, DUCK, SPOUT, WATERWHEEL, DRUM, STRIKE, BULB, MOTOR, MAGNET, SOCKET, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
@@ -115,6 +116,9 @@ function lowReach(d: PartDef): number {
   if (d.type === 'plane') return PLANE.r;
   if (d.type === 'cart') return -(CART.wheel.y - CART.wheel.r);
   if (d.type === 'rocket') return -(ROCKET.fins.y - ROCKET.fins.hh);
+  if (d.type === 'block') return BLOCK.hw;
+  if (d.type === 'keg') return KEG.hh;
+  if (d.type === 'minecart') return -(MINECART.wheel.y - MINECART.wheel.r);
   return 0;
 }
 
@@ -131,6 +135,9 @@ function areaOf(d: PartDef): { area: number; round: boolean } {
   if (d.type === 'plane') return { area: 4 * PLANE.hw * PLANE.r, round: false };
   if (d.type === 'cart') return { area: 4 * CART.deck.hw * CART.deck.hh * 2, round: false };
   if (d.type === 'rocket') return { area: 4 * ROCKET.body.hw * ROCKET.body.hh, round: false };
+  if (d.type === 'block') return { area: 4 * BLOCK.hw * BLOCK.hw, round: false };
+  if (d.type === 'keg') return { area: 4 * KEG.hw * KEG.hh, round: false };
+  if (d.type === 'minecart') return { area: 0.12, round: false };
   return { area: 0, round: true };
 }
 
@@ -148,6 +155,9 @@ function windWidth(d: PartDef): number {
   if (d.type === 'plane') return PLANE.wind;
   if (d.type === 'cart') return CART.wind;
   if (d.type === 'rocket') return 2 * ROCKET.body.hh;
+  if (d.type === 'block') return 2 * BLOCK.hw;
+  if (d.type === 'keg') return 2 * KEG.hh;
+  if (d.type === 'minecart') return 2 * MINECART.side.hh;
   return 0;
 }
 
@@ -374,7 +384,7 @@ export class Sim {
     this.addPrims(right, [{ k: 'rbox', x: 0, y: 0, hw: 0.5, hh: 7, r: 0 }]);
     // A ceiling, wherever the newer parts are (older levels keep their exact behaviour):
     // balloons float up to it and a seesaw can fling a ball that high.
-    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin', 'plane', 'vent', 'pinwheel', 'cart', 'rocket', 'candle', 'paper', 'log'].includes(p.type))) {
+    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin', 'plane', 'vent', 'pinwheel', 'cart', 'rocket', 'candle', 'paper', 'log', 'block', 'keg', 'minecart'].includes(p.type))) {
       const top = this.makeBody('static', 8, 9.5);
       this.addPrims(top, [{ k: 'rbox', x: 0, y: 0, hw: 9, hh: 0.5, r: 0 }]);
     }
@@ -685,6 +695,43 @@ export class Sim {
         rt.shapes = this.addPrims(rt.body, rocketShape(), { density: ROCKET.density, friction: 0.5, restitution: 0.1 });
         this.addLoose(p, rt.body);
         break;
+      case 'block': {
+        const fall = p.kind === 'sand' || p.kind === 'crystal';
+        if (fall) {
+          rt.body = this.makeBody('dynamic', x, y, 0, true);
+          rt.shapes = this.addPrims(rt.body, blockShape(), { density: p.kind === 'sand' ? BLOCK.sand : BLOCK.crystal, friction: 0.7, restitution: 0.05 });
+          this.addLoose(p, rt.body);
+        } else {
+          rt.body = this.makeBody('static', x, y);
+          rt.shapes = this.addPrims(rt.body, blockShape(), { friction: 0.7 });
+          rt.box = primsBox(partPrims(p));
+        }
+        break;
+      }
+      case 'keg':
+        rt.body = this.makeBody('dynamic', x, y, 0, true);
+        rt.shapes = this.addPrims(rt.body, kegShape(), { density: KEG.density, friction: 0.6, restitution: 0.1 });
+        this.addLoose(p, rt.body);
+        break;
+      case 'minecart': {
+        const b2 = this.b2;
+        rt.body = this.makeBody('dynamic', x, y, 0, true);
+        rt.shapes = this.addPrims(rt.body, minecartShape(), { density: MINECART.density, friction: 0.6 });
+        rt.bodies = [];
+        for (const sx of [-1, 1]) {
+          const w = this.makeBody('dynamic', x + sx * MINECART.wheel.x, y + MINECART.wheel.y, 0, true);
+          rt.shapes.push(...this.addPrims(w, [{ k: 'circle', x: 0, y: 0, r: MINECART.wheel.r }], { density: MINECART.density, friction: 0.9, restitution: 0.05, rolling: CART.rolling }));
+          const jd = b2.b2DefaultRevoluteJointDef();
+          jd.base.bodyIdA = rt.body;
+          jd.base.bodyIdB = w;
+          jd.base.localFrameA.p.Set(sx * MINECART.wheel.x, MINECART.wheel.y);
+          b2.b2CreateRevoluteJoint(this.world, jd);
+          jd.delete();
+          rt.bodies.push(w);
+        }
+        this.addLoose(p, rt.body);
+        break;
+      }
       case 'goal':
         break;
     }
@@ -1424,7 +1471,11 @@ export class Sim {
   private burnBox(rt: PartRuntime): [number, number, number, number] | null {
     const d = rt.def;
     if (rt.popped || rt.soaked) return null;
-    if (d.type === 'paper' || d.type === 'log') return rt.box!;
+    if (d.type === 'paper' || d.type === 'log' || (d.type === 'block' && d.kind === 'wood')) return rt.box!;
+    if (d.type === 'keg' && rt.litTick === undefined) {
+      const [px, py] = this.pos(rt.body);
+      return [px - KEG.hw, px + KEG.hw, py - KEG.hh, py + KEG.hh + 0.08];
+    }
     if (d.type === 'plane') {
       const [px, py] = this.pos(rt.body);
       return [px - PLANE.hw, px + PLANE.hw, py - PLANE.r, py + PLANE.r];
@@ -1480,13 +1531,13 @@ export class Sim {
       const d = rt.def;
       const box = this.burnBox(rt);
       if (!box) continue;
-      if (canWet && d.type !== 'rocket' && wetAt(box)) {
+      if (canWet && d.type !== 'rocket' && d.type !== 'keg' && wetAt(box)) {
         if (rt.fireTick !== undefined) this.log('Psssh! The water put the fire out');
         rt.fireTick = undefined;
         rt.soaked = true; // wet things won't burn
         continue;
       }
-      if (d.type === 'rocket') {
+      if (d.type === 'rocket' || d.type === 'keg') {
         if (hot(box)) {
           rt.litTick = this.tick;
           this.log('Ssss… the fuse is lit!');
@@ -1496,16 +1547,16 @@ export class Sim {
       if (rt.fireTick === undefined) {
         if (hot(box)) {
           rt.fireTick = this.tick;
-          this.log(d.type === 'paper' ? 'The paper caught fire!' : d.type === 'log' ? 'The log caught fire!' : 'The plane caught fire!');
+          this.log(d.type === 'paper' ? 'The paper caught fire!' : d.type === 'log' || d.type === 'block' ? 'The wood caught fire!' : 'The plane caught fire!');
         }
         continue;
       }
-      const life = d.type === 'paper' ? PAPER.burn : d.type === 'log' ? LOG.burn : PLANE.burn;
+      const life = d.type === 'paper' ? PAPER.burn : d.type === 'log' ? LOG.burn : d.type === 'block' ? BLOCK.burn : PLANE.burn;
       if (this.tick - rt.fireTick >= life) this.burnAway(rt);
     }
     // Ropes burn through where a flame touches them.
     for (const [id, r] of [...this.ropes].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-      if (r.cut) continue;
+      if (r.cut || r.link.chain) continue;
       const A = this.parts.get(r.link.a)!, B = this.parts.get(r.link.b)!;
       const [ax, ay] = this.worldPoint(A.body, ropePoint(A.def.type));
       const [bx, by] = this.worldPoint(B.body, ropePoint(B.def.type));
@@ -1533,6 +1584,41 @@ export class Sim {
         this.log('Bang! Fireworks!');
       }
     }
+    for (const rt of ordered) {
+      if (rt.def.type === 'keg' && !rt.popped && rt.litTick !== undefined && this.tick - rt.litTick >= KEG.fuse) this.explode(rt);
+    }
+  }
+
+  /** A powder keg goes off: it breaks dirt, sand and wood nearby, shoves loose things away, and sets off other kegs. */
+  private explode(rt: PartRuntime) {
+    const b2 = this.b2;
+    const [kx, ky] = this.pos(rt.body);
+    this.burnAway(rt);
+    this.log('Boom!');
+    const R = KEG.reach;
+    let broke = false;
+    for (const o of [...this.parts.values()].sort((a, b) => (a.def.id < b.def.id ? -1 : 1))) {
+      const d = o.def;
+      if (o.popped || !o.body) continue;
+      const [px, py] = this.pos(o.body);
+      const dx = px - kx, dy = py - ky;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (d.type === 'block' && d.kind !== 'stone' && d.kind !== 'crystal' && dist <= R + 1.4 * BLOCK.hw) { // its nearest corner within reach
+        this.burnAway(o);
+        broke = true;
+        continue;
+      }
+      if (d.type === 'keg' && o.litTick === undefined && dist <= R) {
+        o.litTick = this.tick - KEG.fuse + KEG.chain; // goes off a moment later
+        continue;
+      }
+      if (dist > R || dist < 1e-6) continue;
+      if (!this.loose.some((l) => l.body.index1 === o.body.index1)) continue;
+      const J = KEG.push * (1 - dist / R);
+      this.impulseAt(o.body, (J * dx) / dist, (J * dy) / dist, px, py);
+    }
+    void b2;
+    if (broke) this.log('Crumble! The blocks broke');
   }
 
   /** Burnt up (or exploded): the thing is gone. */
@@ -1662,6 +1748,16 @@ export class Sim {
       v.delete();
     }
     return best;
+  }
+
+  /** Is something still about to happen even though nothing moves (a fire burning, a fuse fizzing)? For tools. */
+  busy(): boolean {
+    for (const rt of this.parts.values()) {
+      if (rt.popped) continue;
+      if (rt.fireTick !== undefined || rt.litTick !== undefined) return true;
+    }
+    for (const r of this.ropes.values()) if (!r.cut && (r as { heat?: number }).heat) return true;
+    return false;
   }
 
   /** Hash of every dynamic body's exact state: identical runs give identical hashes. */

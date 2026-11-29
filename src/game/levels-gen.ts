@@ -23897,5 +23897,2745 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     "text": "Candle, logs, paper, bowling ball, seesaw! Fire started it, and gravity and a lever did the rest."
    }
   }
+ ],
+ "blast-wall": [
+  {
+   "id": "blast-wall-1",
+   "set": "mine",
+   "title": "Kaboom!",
+   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 11,
+     "y": 6.6966,
+     "len": 21,
+     "rot": 22
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 4,
+     "y": 13.0932,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 25,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 25,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 30.5,
+     "y": 5,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 31,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 33,
+     "y": 0,
+     "w": 31,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 29,
+     "y": 9,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Explosion",
+    "text": "The keg's powder burned all at once and made a big push of hot gas. That sudden push is an explosion, and it smashed the dirt apart."
+   }
+  },
+  {
+   "id": "blast-wall-2",
+   "set": "mine",
+   "title": "Break Through",
+   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 9,
+     "y": 5.5418,
+     "len": 16,
+     "rot": 22
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 4,
+     "y": 10.7836,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 22,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 22,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 27.5,
+     "y": 5,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 28,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 30,
+     "y": 0,
+     "w": 34,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 26,
+     "y": 9,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Hard and soft",
+    "text": "Dirt is crumbly, so the blast broke it. Stone is much harder: it holds together even when something pushes it really hard."
+   }
+  },
+  {
+   "id": "blast-wall-3",
+   "set": "mine",
+   "title": "Dirt Wall",
+   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 8,
+     "y": 4.9644,
+     "len": 14,
+     "rot": 22
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 4,
+     "y": 9.6288,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 19,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 19,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 24.5,
+     "y": 5,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 24,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 27,
+     "y": 0,
+     "w": 37,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 22,
+     "y": 9,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Explosion",
+    "text": "The keg's powder burned all at once and made a big push of hot gas. That sudden push is an explosion, and it smashed the dirt apart."
+   }
+  },
+  {
+   "id": "blast-wall-4",
+   "set": "mine",
+   "title": "Blast Off the Wall",
+   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 8,
+     "y": 4.9644,
+     "len": 14,
+     "rot": 22
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 4,
+     "y": 9.6288,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 19,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 19,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 24.5,
+     "y": 5,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 25,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 27,
+     "y": 0,
+     "w": 37,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 23,
+     "y": 9,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Hard and soft",
+    "text": "Dirt is crumbly, so the blast broke it. Stone is much harder: it holds together even when something pushes it really hard."
+   }
+  },
+  {
+   "id": "blast-wall-5",
+   "set": "mine",
+   "title": "Open Sesame",
+   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 55.5,
+     "y": 5.2531,
+     "len": 15,
+     "rot": 2
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 60,
+     "y": 10.206199999999999,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 42,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 42,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 36.5,
+     "y": 5,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 37,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 34,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 39,
+     "y": 9,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Explosion",
+    "text": "The keg's powder burned all at once and made a big push of hot gas. That sudden push is an explosion, and it smashed the dirt apart."
+   }
+  },
+  {
+   "id": "blast-wall-6",
+   "set": "mine",
+   "title": "Tunnel Vision",
+   "goal": "The dirt wall is in the boulder's way! Put the powder keg where the candle will light it, close enough to blow the wall apart.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 54.5,
+     "y": 5.8305,
+     "len": 17,
+     "rot": 2
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 60,
+     "y": 11.360999999999999,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 42,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 42,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 36.5,
+     "y": 5,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 37,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 34,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 39,
+     "y": 9,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Hard and soft",
+    "text": "Dirt is crumbly, so the blast broke it. Stone is much harder: it holds together even when something pushes it really hard."
+   }
+  }
+ ],
+ "block-bridge": [
+  {
+   "id": "block-bridge-1",
+   "set": "mine",
+   "title": "Fill the Hole",
+   "goal": "There's a big hole in the path! Fill it with blocks, so the steel ball can roll all the way to the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 55,
+     "y": 16.0753,
+     "len": 14,
+     "rot": 1
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 60,
+     "y": 18.750600000000002,
+     "kind": "steel"
+    },
+    {
+     "id": "ground0",
+     "type": "block",
+     "x": 47,
+     "y": 13,
+     "kind": "stone"
+    },
+    {
+     "id": "ground1",
+     "type": "block",
+     "x": 45,
+     "y": 13,
+     "kind": "stone"
+    },
+    {
+     "id": "ground2",
+     "type": "block",
+     "x": 43,
+     "y": 13,
+     "kind": "stone"
+    },
+    {
+     "id": "ground3",
+     "type": "block",
+     "x": 41,
+     "y": 13,
+     "kind": "stone"
+    },
+    {
+     "id": "ground4",
+     "type": "block",
+     "x": 39,
+     "y": 13,
+     "kind": "stone"
+    },
+    {
+     "id": "ground5",
+     "type": "block",
+     "x": 37,
+     "y": 13,
+     "kind": "stone"
+    },
+    {
+     "id": "ground8",
+     "type": "block",
+     "x": 31,
+     "y": 13,
+     "kind": "stone"
+    },
+    {
+     "id": "ground9",
+     "type": "block",
+     "x": 29,
+     "y": 13,
+     "kind": "stone"
+    },
+    {
+     "id": "ground10",
+     "type": "block",
+     "x": 27,
+     "y": 13,
+     "kind": "stone"
+    },
+    {
+     "id": "end",
+     "type": "plank",
+     "x": 25.5,
+     "y": 16,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 26,
+     "y": 14,
+     "w": 8,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 35,
+     "y": 13,
+     "rot": 0
+    },
+    {
+     "slot": 0,
+     "x": 33,
+     "y": 13,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Support",
+    "text": "Your blocks filled the hole and held the ball up. Anything that holds something up is called a support, like the legs of a table."
+   }
+  },
+  {
+   "id": "block-bridge-2",
+   "set": "mine",
+   "title": "Block Bridge",
+   "goal": "There's a big hole in the path! Fill it with blocks, so the steel ball can roll all the way to the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 57,
+     "y": 13.5395,
+     "len": 10,
+     "rot": 1
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 60,
+     "y": 15.679,
+     "kind": "steel"
+    },
+    {
+     "id": "ground0",
+     "type": "block",
+     "x": 51,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground1",
+     "type": "block",
+     "x": 49,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground2",
+     "type": "block",
+     "x": 47,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground3",
+     "type": "block",
+     "x": 45,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground4",
+     "type": "block",
+     "x": 43,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground7",
+     "type": "block",
+     "x": 37,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground8",
+     "type": "block",
+     "x": 35,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground9",
+     "type": "block",
+     "x": 33,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "end",
+     "type": "plank",
+     "x": 31.5,
+     "y": 14,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 32,
+     "y": 12,
+     "w": 8,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 41,
+     "y": 11,
+     "rot": 0
+    },
+    {
+     "slot": 0,
+     "x": 39,
+     "y": 11,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Building",
+    "text": "Builders fill gaps and stack blocks to make paths, walls and bridges. You just did the same thing!"
+   }
+  },
+  {
+   "id": "block-bridge-3",
+   "set": "mine",
+   "title": "Mind the Gap",
+   "goal": "There's a big hole in the path! Fill it with blocks, so the steel ball can roll all the way to the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 8,
+     "y": 9.8074,
+     "len": 12,
+     "rot": 23
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 4,
+     "y": 12.2148,
+     "kind": "steel"
+    },
+    {
+     "id": "ground0",
+     "type": "block",
+     "x": 15,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground1",
+     "type": "block",
+     "x": 17,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground2",
+     "type": "block",
+     "x": 19,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground3",
+     "type": "block",
+     "x": 21,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground4",
+     "type": "block",
+     "x": 23,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground5",
+     "type": "block",
+     "x": 25,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground6",
+     "type": "block",
+     "x": 27,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground9",
+     "type": "block",
+     "x": 33,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground10",
+     "type": "block",
+     "x": 35,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground11",
+     "type": "block",
+     "x": 37,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "end",
+     "type": "plank",
+     "x": 38.5,
+     "y": 10,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 30,
+     "y": 8,
+     "w": 8,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 29,
+     "y": 7,
+     "rot": 0
+    },
+    {
+     "slot": 0,
+     "x": 31,
+     "y": 7,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Support",
+    "text": "Your blocks filled the hole and held the ball up. Anything that holds something up is called a support, like the legs of a table."
+   }
+  },
+  {
+   "id": "block-bridge-4",
+   "set": "mine",
+   "title": "Build It",
+   "goal": "There's a big hole in the path! Fill it with blocks, so the steel ball can roll all the way to the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 7,
+     "y": 17.5395,
+     "len": 10,
+     "rot": 23
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 4,
+     "y": 19.679,
+     "kind": "steel"
+    },
+    {
+     "id": "ground0",
+     "type": "block",
+     "x": 13,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "ground1",
+     "type": "block",
+     "x": 15,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "ground2",
+     "type": "block",
+     "x": 17,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "ground3",
+     "type": "block",
+     "x": 19,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "ground4",
+     "type": "block",
+     "x": 21,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "ground5",
+     "type": "block",
+     "x": 23,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "ground6",
+     "type": "block",
+     "x": 25,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "ground7",
+     "type": "block",
+     "x": 27,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "ground10",
+     "type": "block",
+     "x": 33,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "ground11",
+     "type": "block",
+     "x": 35,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "ground12",
+     "type": "block",
+     "x": 37,
+     "y": 15,
+     "kind": "stone"
+    },
+    {
+     "id": "end",
+     "type": "plank",
+     "x": 38.5,
+     "y": 18,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 30,
+     "y": 16,
+     "w": 8,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 29,
+     "y": 15,
+     "rot": 0
+    },
+    {
+     "slot": 0,
+     "x": 31,
+     "y": 15,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Building",
+    "text": "Builders fill gaps and stack blocks to make paths, walls and bridges. You just did the same thing!"
+   }
+  },
+  {
+   "id": "block-bridge-5",
+   "set": "mine",
+   "title": "One More Block",
+   "goal": "There's a big hole in the path! Fill it with blocks, so the steel ball can roll all the way to the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 55,
+     "y": 14.075299999999999,
+     "len": 14,
+     "rot": 1
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 60,
+     "y": 16.7506,
+     "kind": "steel"
+    },
+    {
+     "id": "ground0",
+     "type": "block",
+     "x": 47,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground1",
+     "type": "block",
+     "x": 45,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground2",
+     "type": "block",
+     "x": 43,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground3",
+     "type": "block",
+     "x": 41,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground4",
+     "type": "block",
+     "x": 39,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground7",
+     "type": "block",
+     "x": 33,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground8",
+     "type": "block",
+     "x": 31,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground9",
+     "type": "block",
+     "x": 29,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "ground10",
+     "type": "block",
+     "x": 27,
+     "y": 11,
+     "kind": "dirt"
+    },
+    {
+     "id": "end",
+     "type": "plank",
+     "x": 25.5,
+     "y": 14,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 26,
+     "y": 12,
+     "w": 8,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 37,
+     "y": 11,
+     "rot": 0
+    },
+    {
+     "slot": 0,
+     "x": 35,
+     "y": 11,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Support",
+    "text": "Your blocks filled the hole and held the ball up. Anything that holds something up is called a support, like the legs of a table."
+   }
+  },
+  {
+   "id": "block-bridge-6",
+   "set": "mine",
+   "title": "Patch the Path",
+   "goal": "There's a big hole in the path! Fill it with blocks, so the steel ball can roll all the way to the star.",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 56,
+     "y": 9.8074,
+     "len": 12,
+     "rot": 1
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 60,
+     "y": 12.2148,
+     "kind": "steel"
+    },
+    {
+     "id": "ground0",
+     "type": "block",
+     "x": 49,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground1",
+     "type": "block",
+     "x": 47,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground2",
+     "type": "block",
+     "x": 45,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground3",
+     "type": "block",
+     "x": 43,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground4",
+     "type": "block",
+     "x": 41,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground5",
+     "type": "block",
+     "x": 39,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground6",
+     "type": "block",
+     "x": 37,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground7",
+     "type": "block",
+     "x": 35,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground10",
+     "type": "block",
+     "x": 29,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground11",
+     "type": "block",
+     "x": 27,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground12",
+     "type": "block",
+     "x": 25,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "ground13",
+     "type": "block",
+     "x": 23,
+     "y": 7,
+     "kind": "stone"
+    },
+    {
+     "id": "end",
+     "type": "plank",
+     "x": 21.5,
+     "y": 10,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 22,
+     "y": 8,
+     "w": 8,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "block",
+      "kind": "stone"
+     },
+     "count": 2
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 33,
+     "y": 7,
+     "rot": 0
+    },
+    {
+     "slot": 0,
+     "x": 31,
+     "y": 7,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Building",
+    "text": "Builders fill gaps and stack blocks to make paths, walls and bridges. You just did the same thing!"
+   }
+  }
+ ],
+ "sand-drop": [
+  {
+   "id": "sand-drop-1",
+   "set": "mine",
+   "title": "Sand Slide",
+   "goal": "Burn the wooden blocks with the candle, so the sand falls on the button and the cutters snip the chain!",
+   "parts": [
+    {
+     "id": "floor0",
+     "type": "block",
+     "x": 17,
+     "y": 11,
+     "kind": "wood"
+    },
+    {
+     "id": "floor1",
+     "type": "block",
+     "x": 19,
+     "y": 11,
+     "kind": "wood"
+    },
+    {
+     "id": "floor2",
+     "type": "block",
+     "x": 21,
+     "y": 11,
+     "kind": "wood"
+    },
+    {
+     "id": "sand0",
+     "type": "block",
+     "x": 19,
+     "y": 13,
+     "kind": "sand"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 14,
+     "y": 7.4,
+     "len": 5,
+     "rot": 0
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 19,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 39,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 39,
+     "y": 21,
+     "kind": "crystal"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 35,
+     "y": 0,
+     "w": 8,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "cartL",
+     "type": "plank",
+     "x": 34.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "cartR",
+     "type": "plank",
+     "x": 43.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button",
+     "chain": true
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 23,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Burning",
+    "text": "The wooden blocks burned away, and with nothing holding it up, gravity pulled the sand down onto the button."
+   }
+  },
+  {
+   "id": "sand-drop-2",
+   "set": "mine",
+   "title": "Burn the Floor",
+   "goal": "Burn the wooden blocks with the candle, so the sand falls on the button and the cutters snip the chain!",
+   "parts": [
+    {
+     "id": "floor0",
+     "type": "block",
+     "x": 16,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "floor1",
+     "type": "block",
+     "x": 18,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "floor2",
+     "type": "block",
+     "x": 20,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "sand0",
+     "type": "block",
+     "x": 18,
+     "y": 17,
+     "kind": "sand"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 13,
+     "y": 11.4,
+     "len": 5,
+     "rot": 0
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 18,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 42,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 42,
+     "y": 22,
+     "kind": "crystal"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 38,
+     "y": 0,
+     "w": 8,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "cartL",
+     "type": "plank",
+     "x": 37.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "cartR",
+     "type": "plank",
+     "x": 46.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button",
+     "chain": true
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 22,
+     "y": 12,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Weight",
+    "text": "The sand was heavy enough to push the button down. Weight is how hard gravity pulls something towards the ground."
+   }
+  },
+  {
+   "id": "sand-drop-3",
+   "set": "mine",
+   "title": "Falling Sand",
+   "goal": "Burn the wooden blocks with the candle, so the sand falls on the button and the cutters snip the chain!",
+   "parts": [
+    {
+     "id": "floor0",
+     "type": "block",
+     "x": 10,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "floor1",
+     "type": "block",
+     "x": 12,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "floor2",
+     "type": "block",
+     "x": 14,
+     "y": 15,
+     "kind": "wood"
+    },
+    {
+     "id": "sand0",
+     "type": "block",
+     "x": 12,
+     "y": 17,
+     "kind": "sand"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 7,
+     "y": 11.4,
+     "len": 5,
+     "rot": 0
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 12,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 26,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 26,
+     "y": 22,
+     "kind": "crystal"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 22,
+     "y": 0,
+     "w": 8,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "cartL",
+     "type": "plank",
+     "x": 21.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "cartR",
+     "type": "plank",
+     "x": 30.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button",
+     "chain": true
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 8,
+     "y": 13,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Burning",
+    "text": "The wooden blocks burned away, and with nothing holding it up, gravity pulled the sand down onto the button."
+   }
+  },
+  {
+   "id": "sand-drop-4",
+   "set": "mine",
+   "title": "Hourglass",
+   "goal": "Burn the wooden blocks with the candle, so the sand falls on the button and the cutters snip the chain!",
+   "parts": [
+    {
+     "id": "floor0",
+     "type": "block",
+     "x": 46,
+     "y": 17,
+     "kind": "wood"
+    },
+    {
+     "id": "floor1",
+     "type": "block",
+     "x": 44,
+     "y": 17,
+     "kind": "wood"
+    },
+    {
+     "id": "floor2",
+     "type": "block",
+     "x": 42,
+     "y": 17,
+     "kind": "wood"
+    },
+    {
+     "id": "sand0",
+     "type": "block",
+     "x": 44,
+     "y": 19,
+     "kind": "sand"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 49,
+     "y": 13.4,
+     "len": 5,
+     "rot": 0
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 44,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 24,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 24,
+     "y": 17,
+     "kind": "crystal"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 20,
+     "y": 0,
+     "w": 8,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "cartL",
+     "type": "plank",
+     "x": 28.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 18
+    },
+    {
+     "id": "cartR",
+     "type": "plank",
+     "x": 19.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button",
+     "chain": true
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 40,
+     "y": 14,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Weight",
+    "text": "The sand was heavy enough to push the button down. Weight is how hard gravity pulls something towards the ground."
+   }
+  },
+  {
+   "id": "sand-drop-5",
+   "set": "mine",
+   "title": "Heavy Sand",
+   "goal": "Burn the wooden blocks with the candle, so the sand falls on the button and the cutters snip the chain!",
+   "parts": [
+    {
+     "id": "floor0",
+     "type": "block",
+     "x": 10,
+     "y": 13,
+     "kind": "wood"
+    },
+    {
+     "id": "floor1",
+     "type": "block",
+     "x": 12,
+     "y": 13,
+     "kind": "wood"
+    },
+    {
+     "id": "floor2",
+     "type": "block",
+     "x": 14,
+     "y": 13,
+     "kind": "wood"
+    },
+    {
+     "id": "sand0",
+     "type": "block",
+     "x": 12,
+     "y": 15,
+     "kind": "sand"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 7,
+     "y": 9.4,
+     "len": 5,
+     "rot": 0
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 12,
+     "y": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 31,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 31,
+     "y": 21,
+     "kind": "crystal"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 27,
+     "y": 0,
+     "w": 8,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "cartL",
+     "type": "plank",
+     "x": 26.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "cartR",
+     "type": "plank",
+     "x": 35.5,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button",
+     "chain": true
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 8,
+     "y": 11,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Burning",
+    "text": "The wooden blocks burned away, and with nothing holding it up, gravity pulled the sand down onto the button."
+   }
+  }
+ ],
+ "cart-run": [
+  {
+   "id": "cart-run-1",
+   "set": "mine",
+   "title": "Mine Cart Run",
+   "goal": "The dirt block is holding the mine cart back. Blast it with the powder keg, and send the crystal down the track!",
+   "parts": [
+    {
+     "id": "rail",
+     "type": "plank",
+     "x": 21,
+     "y": 15.443999999999999,
+     "len": 35,
+     "rot": 23,
+     "thin": true
+    },
+    {
+     "id": "cart",
+     "type": "minecart",
+     "x": 9,
+     "y": 20.17
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 9,
+     "y": 21.42,
+     "kind": "crystal"
+    },
+    {
+     "id": "stop",
+     "type": "block",
+     "x": 13,
+     "y": 19.165999999999997,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 14,
+     "y": 13,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 17,
+     "y": 13.4
+    },
+    {
+     "id": "station",
+     "type": "plank",
+     "x": 46,
+     "y": 9,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "buffer",
+     "type": "plank",
+     "x": 53.5,
+     "y": 11.4,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 40,
+     "y": 9,
+     "w": 13,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 15,
+     "y": 21,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Rolling",
+    "text": "Once the block was gone, gravity pulled the cart down the slope. Its wheels let it roll all the way to the bottom."
+   }
+  },
+  {
+   "id": "cart-run-2",
+   "set": "mine",
+   "title": "All Aboard",
+   "goal": "The dirt block is holding the mine cart back. Blast it with the powder keg, and send the crystal down the track!",
+   "parts": [
+    {
+     "id": "rail",
+     "type": "plank",
+     "x": 18,
+     "y": 15.248,
+     "len": 29,
+     "rot": 23,
+     "thin": true
+    },
+    {
+     "id": "cart",
+     "type": "minecart",
+     "x": 9,
+     "y": 19.17
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 9,
+     "y": 20.42,
+     "kind": "crystal"
+    },
+    {
+     "id": "stop",
+     "type": "block",
+     "x": 13,
+     "y": 18.165999999999997,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 14,
+     "y": 12,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 17,
+     "y": 12.4
+    },
+    {
+     "id": "station",
+     "type": "plank",
+     "x": 40,
+     "y": 10,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "buffer",
+     "type": "plank",
+     "x": 47.5,
+     "y": 12.4,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 34,
+     "y": 10,
+     "w": 13,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 16,
+     "y": 19,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Stopper",
+    "text": "The dirt block was a stopper, holding the cart back. Take away what holds something still, and gravity does the rest."
+   }
+  },
+  {
+   "id": "cart-run-3",
+   "set": "mine",
+   "title": "Down the Track",
+   "goal": "The dirt block is holding the mine cart back. Blast it with the powder keg, and send the crystal down the track!",
+   "parts": [
+    {
+     "id": "rail",
+     "type": "plank",
+     "x": 19.5,
+     "y": 12.846,
+     "len": 32,
+     "rot": 23,
+     "thin": true
+    },
+    {
+     "id": "cart",
+     "type": "minecart",
+     "x": 9,
+     "y": 17.17
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 9,
+     "y": 18.42,
+     "kind": "crystal"
+    },
+    {
+     "id": "stop",
+     "type": "block",
+     "x": 13,
+     "y": 16.166,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 14,
+     "y": 10,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 17,
+     "y": 10.4
+    },
+    {
+     "id": "station",
+     "type": "plank",
+     "x": 43,
+     "y": 7,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "buffer",
+     "type": "plank",
+     "x": 50.5,
+     "y": 9.4,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 7,
+     "w": 13,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 16,
+     "y": 17,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Rolling",
+    "text": "Once the block was gone, gravity pulled the cart down the slope. Its wheels let it roll all the way to the bottom."
+   }
+  },
+  {
+   "id": "cart-run-4",
+   "set": "mine",
+   "title": "Runaway Cart",
+   "goal": "The dirt block is holding the mine cart back. Blast it with the powder keg, and send the crystal down the track!",
+   "parts": [
+    {
+     "id": "rail",
+     "type": "plank",
+     "x": 19.5,
+     "y": 16.846,
+     "len": 32,
+     "rot": 23,
+     "thin": true
+    },
+    {
+     "id": "cart",
+     "type": "minecart",
+     "x": 9,
+     "y": 21.17
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 9,
+     "y": 22.42,
+     "kind": "crystal"
+    },
+    {
+     "id": "stop",
+     "type": "block",
+     "x": 13,
+     "y": 20.165999999999997,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 14,
+     "y": 14,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 17,
+     "y": 14.4
+    },
+    {
+     "id": "station",
+     "type": "plank",
+     "x": 43,
+     "y": 11,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "buffer",
+     "type": "plank",
+     "x": 50.5,
+     "y": 13.4,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 11,
+     "w": 13,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 16,
+     "y": 21,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Stopper",
+    "text": "The dirt block was a stopper, holding the cart back. Take away what holds something still, and gravity does the rest."
+   }
+  },
+  {
+   "id": "cart-run-5",
+   "set": "mine",
+   "title": "Rail Rider",
+   "goal": "The dirt block is holding the mine cart back. Blast it with the powder keg, and send the crystal down the track!",
+   "parts": [
+    {
+     "id": "rail",
+     "type": "plank",
+     "x": 18.5,
+     "y": 13.114,
+     "len": 30,
+     "rot": 23,
+     "thin": true
+    },
+    {
+     "id": "cart",
+     "type": "minecart",
+     "x": 9,
+     "y": 17.17
+    },
+    {
+     "id": "star",
+     "type": "block",
+     "x": 9,
+     "y": 18.42,
+     "kind": "crystal"
+    },
+    {
+     "id": "stop",
+     "type": "block",
+     "x": 13,
+     "y": 16.166,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 14,
+     "y": 10,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 17,
+     "y": 10.4
+    },
+    {
+     "id": "station",
+     "type": "plank",
+     "x": 41,
+     "y": 7,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "buffer",
+     "type": "plank",
+     "x": 48.5,
+     "y": 9.4,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 35,
+     "y": 7,
+     "w": 13,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 16,
+     "y": 17,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Rolling",
+    "text": "Once the block was gone, gravity pulled the cart down the slope. Its wheels let it roll all the way to the bottom."
+   }
+  }
+ ],
+ "chain-blast": [
+  {
+   "id": "chain-blast-1",
+   "set": "mine",
+   "title": "Chain Reaction",
+   "goal": "The first keg is too far from the dirt wall. Put a second keg where the first blast will set it off!",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 9,
+     "y": 5.5418,
+     "len": 16,
+     "rot": 22
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 4,
+     "y": 10.7836,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 20,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 20,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 29,
+     "y": 5,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "keg1",
+     "type": "keg",
+     "x": 28,
+     "y": 6.4
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 31,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 0,
+     "w": 26,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 23,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "The first keg set off the second one, and the second one broke the wall. One thing setting off the next is a chain reaction."
+   }
+  },
+  {
+   "id": "chain-blast-2",
+   "set": "mine",
+   "title": "Boom Boom",
+   "goal": "The first keg is too far from the dirt wall. Put a second keg where the first blast will set it off!",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 56.5,
+     "y": 4.6757,
+     "len": 13,
+     "rot": 2
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 60,
+     "y": 9.0514,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 46,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 46,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 37,
+     "y": 5,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "keg1",
+     "type": "keg",
+     "x": 38,
+     "y": 6.4
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 35,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 1,
+     "y": 0,
+     "w": 28,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 42,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Explosion",
+    "text": "An explosion pushes hard in every direction at once, so the blast reached the next keg and lit it too."
+   }
+  },
+  {
+   "id": "chain-blast-3",
+   "set": "mine",
+   "title": "Pass the Boom",
+   "goal": "The first keg is too far from the dirt wall. Put a second keg where the first blast will set it off!",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 56,
+     "y": 4.9644,
+     "len": 14,
+     "rot": 2
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 60,
+     "y": 9.6288,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 46,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 46,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 37,
+     "y": 5,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "keg1",
+     "type": "keg",
+     "x": 38,
+     "y": 6.4
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 35,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 1,
+     "y": 0,
+     "w": 28,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 42,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "The first keg set off the second one, and the second one broke the wall. One thing setting off the next is a chain reaction."
+   }
+  },
+  {
+   "id": "chain-blast-4",
+   "set": "mine",
+   "title": "Double Blast",
+   "goal": "The first keg is too far from the dirt wall. Put a second keg where the first blast will set it off!",
+   "parts": [
+    {
+     "id": "ramp",
+     "type": "plank",
+     "x": 8,
+     "y": 4.9644,
+     "len": 14,
+     "rot": 22
+    },
+    {
+     "id": "boulder",
+     "type": "ball",
+     "x": 4,
+     "y": 9.6288,
+     "kind": "boulder"
+    },
+    {
+     "id": "wall0",
+     "type": "block",
+     "x": 20,
+     "y": 1,
+     "kind": "dirt"
+    },
+    {
+     "id": "wall1",
+     "type": "block",
+     "x": 20,
+     "y": 3,
+     "kind": "dirt"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 29,
+     "y": 5,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "keg1",
+     "type": "keg",
+     "x": 28,
+     "y": 6.4
+    },
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 31,
+     "y": 5.4
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 0,
+     "w": 26,
+     "h": 6,
+     "target": "boulder"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "keg"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 23,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Explosion",
+    "text": "An explosion pushes hard in every direction at once, so the blast reached the next keg and lit it too."
+   }
+  }
  ]
 }/*END*/ as unknown as Record<string, LevelDef[]>;

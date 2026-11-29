@@ -13,6 +13,7 @@ import {
   BALLS, BALLOON, BOWL, BUTTON, CONVEYOR, CRATE, DOMINO, FAN, GEAR, HAMSTER, HOOK, PIN, PLANK, PULLEY, SEESAW, WEIGHT,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape,
+  BLOCK, KEG, MINECART, blockShape, kegShape, minecartShape, type BlockKind,
   PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape,
   MUSHROOM, LEAF, TREE, APPLE, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape,
   BATTERY, BULB, MOTOR, MAGNET, SOCKET, batteryShape, bulbShape, motorShape, magnetShape, socketShape,
@@ -141,6 +142,17 @@ export function ballArt(kind: BallKind): Art {
         <ellipse cx="${ri * 0.36}" cy="${-ri * 0.32}" rx="4" ry="5" fill="${PAL.ink}"/>
         <ellipse cx="${ri * 0.28}" cy="${ri * 0.12}" rx="5" ry="6.5" fill="${PAL.ink}"/>
         <ellipse cx="${-ri * 0.48}" cy="${-ri * 0.52}" rx="${ri * 0.2}" ry="${ri * 0.11}" fill="#fff" opacity="0.55" transform="rotate(-35 ${-ri * 0.48} ${-ri * 0.52})"/>
+      </g>`, 'c', clipOf(prims));
+  }
+  if (kind === 'boulder') {
+    const ri = r - 4;
+    return doc(box, `
+      ${base(prims, '#9C9C98')}
+      <g clip-path="url(#c)">
+        <circle cx="${ri * 0.3}" cy="${ri * 0.35}" r="${ri}" fill="#6E6E69" opacity="0.5"/>
+        <path d="M ${-ri * 0.5} ${-ri * 0.2} l ${ri * 0.3} ${ri * 0.15} l ${ri * 0.1} ${ri * 0.35} M ${ri * 0.2} ${-ri * 0.6} l ${ri * 0.15} ${ri * 0.3} l ${ri * 0.3} 0 M ${-ri * 0.1} ${ri * 0.5} l ${ri * 0.35} ${-ri * 0.1}" stroke="#5A5A55" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="${-ri * 0.6}" y="${-ri * 0.65}" width="${ri * 0.28}" height="${ri * 0.2}" fill="#C4C4BE"/>
+        <rect x="${ri * 0.35}" y="${ri * 0.1}" width="${ri * 0.2}" height="${ri * 0.2}" fill="#85857F"/>
       </g>`, 'c', clipOf(prims));
   }
   if (kind === 'steel') {
@@ -1212,6 +1224,82 @@ export function rocketArt(): Art {
     </g>`, 'c', clipOf([prims[0]]));
 }
 
+
+// ---------- Block Quarry: blocks, powder keg, mine cart ----------
+
+/** Each block is an 8 × 8 grid of chunky pixels inside its ink outline. Our own textures and colours. */
+const BLOCK_TEX: Record<BlockKind, { cols: string[]; map: string }> = {
+  dirt: { cols: ['#9A6A44', '#7E5434', '#B5845A', '#6A4429'], map: '01002100|10010030|00210001|02000120|00130002|10020010|02001003|00100210' },
+  stone: { cols: ['#9C9C98', '#85857F', '#B4B4AE', '#6E6E69'], map: '00010020|01200100|00001300|20100002|01003100|00020010|13000201|00100020' },
+  sand: { cols: ['#F0D58C', '#E2C274', '#FAE6AE', '#D4AE5E'], map: '00200100|01000020|20003000|00100002|00020100|30000020|00102000|02000013' },
+  wood: { cols: ['#C8925A', '#A8743A', '#DDAE76', '#8C5A30'], map: '22222222|00010000|00000100|33333333|22222222|01000001|00000100|33333333' },
+  crystal: { cols: ['#8E8E8A', '#787873', '#E86FB0', '#7FE0E0'], map: '00100010|02210130|00221330|10022300|00332210|03312200|03100120|00010000' },
+};
+
+export function blockArt(kind: BlockKind): Art {
+  const prims = blockShape();
+  const box = bounds(prims);
+  const T = BLOCK_TEX[kind];
+  const n = 8, s0 = m(BLOCK.hw) - 4, px = (2 * s0) / n;
+  let cells = '';
+  T.map.split('|').forEach((row, j) => {
+    for (let i = 0; i < n; i++) {
+      const c = T.cols[+row[i]];
+      cells += `<rect x="${(-s0 + i * px).toFixed(2)}" y="${(-s0 + j * px).toFixed(2)}" width="${(px + 0.3).toFixed(2)}" height="${(px + 0.3).toFixed(2)}" fill="${c}"/>`;
+    }
+  });
+  const glint = kind === 'crystal' ? `<rect x="${(-s0 + 3 * px).toFixed(2)}" y="${(-s0 + 2 * px).toFixed(2)}" width="${(px * 0.5).toFixed(2)}" height="${(px * 0.5).toFixed(2)}" fill="#fff" opacity="0.9"/>` : '';
+  return doc(box, `
+    ${base(prims, T.cols[0])}
+    <g clip-path="url(#c)">${cells}${glint}
+      <rect x="${-s0}" y="${-s0}" width="${2 * s0}" height="2.5" fill="#fff" opacity="0.18"/>
+      <rect x="${-s0}" y="${s0 - 2.5}" width="${2 * s0}" height="2.5" fill="#000" opacity="0.15"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/** A wooden powder keg with iron hoops and a short fuse. origin = centre. */
+export function kegArt(): Art {
+  const prims = kegShape();
+  const box = bounds(prims);
+  const hw = m(KEG.hw) - 4, hh = m(KEG.hh) - 4;
+  let staves = '';
+  for (let x = -hw + 7; x < hw - 3; x += 8) staves += `<path d="M ${x} ${-hh} Q ${x + (x < 0 ? -2 : 2)} 0 ${x} ${hh}" stroke="${PAL.woodDk}" stroke-width="1.4" fill="none"/>`;
+  return doc(box, `
+    ${base(prims, PAL.wood)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${2 * hh}" fill="${PAL.wood}"/>
+      ${staves}
+      <rect x="${hw - 7}" y="${-hh}" width="7" height="${2 * hh}" fill="${PAL.woodDk}" opacity="0.45"/>
+      <rect x="${-hw}" y="${-hh * 0.62}" width="${2 * hw}" height="5" fill="${PAL.iron}" stroke="${PAL.ink}" stroke-width="1.2"/>
+      <rect x="${-hw}" y="${hh * 0.62 - 5}" width="${2 * hw}" height="5" fill="${PAL.iron}" stroke="${PAL.ink}" stroke-width="1.2"/>
+      <circle cx="0" cy="2" r="7.5" fill="${PAL.tomato}" stroke="${PAL.ink}" stroke-width="1.6"/>
+      <path d="M -1 -2 h 2 l -0.6 5 h -0.8 Z M -1 5 h 2 v 1.8 h -2 Z" fill="${PAL.cream}"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/** An iron mine cart tub (its wheels are drawn separately). origin = centre of its floor. */
+export function minecartArt(): Art {
+  const prims = minecartShape();
+  const box = bounds(prims);
+  return doc(box, `
+    ${base(prims, PAL.iron)}
+    ${prims.map(px).map((p) => p.k === 'rbox' ? `<rect x="${p.x - p.hw + 4}" y="${p.y - p.hh + 4}" width="${Math.max(0, 2 * p.hw - 8)}" height="2" fill="${PAL.ironLt}"/>` : '').join('')}
+    <circle cx="${-m(MINECART.side.x)}" cy="${-m(MINECART.side.y + 0.12)}" r="1.8" fill="${PAL.ink}"/><circle cx="${m(MINECART.side.x)}" cy="${-m(MINECART.side.y + 0.12)}" r="1.8" fill="${PAL.ink}"/>
+    <circle cx="${-m(MINECART.side.x)}" cy="${-m(MINECART.side.y - 0.08)}" r="1.8" fill="${PAL.ink}"/><circle cx="${m(MINECART.side.x)}" cy="${-m(MINECART.side.y - 0.08)}" r="1.8" fill="${PAL.ink}"/>`);
+}
+
+export function minecartWheelArt(): Art {
+  const r = MINECART.wheel.r;
+  const prims: Prim[] = [{ k: 'circle', x: 0, y: 0, r }];
+  const box = bounds(prims);
+  const R = m(r) - 4;
+  return doc(box, `
+    ${base(prims, PAL.ironDk, 3.5)}
+    <circle r="${R - 3}" fill="${PAL.steelDk}"/>
+    <path d="M ${-R + 3} 0 H ${R - 3} M 0 ${-R + 3} V ${R - 3}" stroke="${PAL.ironDk}" stroke-width="2.6"/>
+    <circle r="3" fill="${PAL.steelLt}" stroke="${PAL.ink}" stroke-width="1.5"/>`);
+}
+
 // ---------- composite icons (parts box) ----------
 
 /** Several drawings in one picture (for the parts box). Each gets its own clip ids. */
@@ -1323,6 +1411,7 @@ export function catalogue(): CatalogueEntry[] {
     { id: 'duck', name: 'Rubber duck', note: 'Floats high. Get it to the star!', art: duckArt(), shape: duckShape() },
     { id: 'spout', name: 'Tap', note: 'Pours water straight down.', art: spoutArt(), shape: spoutShape() },
     { id: 'waterwheel-stand', name: 'Paddle wheel stand', note: '', art: waterwheelStandArt(), shape: waterwheelStandShape() },
+    { id: 'boulder', name: 'Boulder', note: 'A round stone: heavy, and it rolls.', art: ballArt('boulder'), shape: [{ k: 'circle', x: 0, y: 0, r: BALLS.boulder.r }] },
     { id: 'steel', name: 'Steel ball', note: 'Metal: it carries electricity, and magnets pull it.', art: ballArt('steel'), shape: [{ k: 'circle', x: 0, y: 0, r: BALLS.steel.r }] },
     { id: 'battery', name: 'Battery', note: 'Pushes electricity round the wires.', art: batteryArt(), shape: batteryShape() },
     { id: 'bulb-off', name: 'Light bulb', note: 'Lights up when its circuit is complete.', art: bulbArt(false), shape: bulbShape() },
@@ -1353,5 +1442,9 @@ export function catalogue(): CatalogueEntry[] {
     { id: 'paper', name: 'Paper (2 m)', note: 'Holds things up, until it burns away.', art: paperArt(2), shape: paperShape(2) },
     { id: 'log', name: 'Log (2 m)', note: 'Burns slowly, and passes the fire on.', art: logArt(2), shape: logShape(2) },
     { id: 'rocket', name: 'Firework rocket', note: 'Light the fuse: whoosh, straight up!', art: rocketArt(), shape: rocketShape() },
+    ...(['dirt', 'stone', 'sand', 'wood', 'crystal'] as const).map((k) => ({ id: `block-${k}`, name: `${k[0].toUpperCase()}${k.slice(1)} block`, note: k === 'dirt' ? 'Stays put, even in mid-air. A blast breaks it.' : k === 'stone' ? 'Too hard for a blast to break.' : k === 'sand' ? 'Falls! A blast breaks it.' : k === 'wood' ? 'Stays put, and burns.' : 'The treasure: get it to the star!', art: blockArt(k), shape: blockShape() })),
+    { id: 'keg', name: 'Powder keg', note: 'Light it with a flame: boom! Breaks dirt, sand and wood.', art: kegArt(), shape: kegShape() },
+    { id: 'minecart', name: 'Mine cart', note: 'Rolls on its wheels; carries things.', art: minecartArt(), shape: minecartShape() },
+    { id: 'minecart-wheel', name: 'Mine cart wheel', note: '', art: minecartWheelArt(), shape: [{ k: 'circle', x: 0, y: 0, r: MINECART.wheel.r }] },
   ];
 }

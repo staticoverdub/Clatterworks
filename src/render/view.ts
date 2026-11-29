@@ -4,7 +4,7 @@
 
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { CELL, WORLD_H, WORLD_W, type Level, type PartDef } from '../sim/level.ts';
-import { cartShape, PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, SPOUT, WATERWHEEL, MOTOR, BULB, MAGNET, BATTERY, POT, potHeadShape, balloonShape, dominoShape, seesawBeamShape, waterwheelShape, type Prim } from '../sim/geometry.ts';
+import { BLOCK, KEG, MINECART, minecartShape, cartShape, PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, SPOUT, WATERWHEEL, MOTOR, BULB, MAGNET, BATTERY, POT, potHeadShape, balloonShape, dominoShape, seesawBeamShape, waterwheelShape, type Prim } from '../sim/geometry.ts';
 import { partPrims } from '../sim/placement.ts';
 import type { Sim } from '../sim/sim.ts';
 import {
@@ -13,6 +13,7 @@ import {
   scissorsArt, weightArt, type Art,
   balloonArt, dominoArt, dominoesIconArt, fanBladesArt, fanBodyArt, fanIconArt, pinArt, popArt, seesawBeamArt, seesawFrameArt, seesawIconArt,
   raftArt, duckArt, spoutArt, waterwheelArt, waterwheelStandArt, composite, bellArt, drumArt, barArt, barColour, BAR_COLOURS, batteryArt, bulbArt, motorArt, motorPulleyArt, magnetArt, socketArt, mushroomArt, leafArt, treeArt, appleArt, potArt, potHeadArt,
+  blockArt, kegArt, minecartArt, minecartWheelArt,
   planeArt, pinwheelStandArt, pinwheelBladesArt, ventArt, cartArt, cartWheelArt, candleArt, paperArt, logArt, rocketArt,
 } from '../art/parts.ts';
 
@@ -34,7 +35,7 @@ const pending = new Map<string, Promise<void>>();
 function artFor(key: string): Art {
   const [kind, a, b] = key.split(':');
   switch (kind) {
-    case 'ball': return ballArt(a as 'rubber' | 'bowling' | 'marble' | 'steel');
+    case 'ball': return ballArt(a as 'rubber' | 'bowling' | 'marble' | 'steel' | 'boulder');
     case 'crate': return crateArt(a === 'star');
     case 'weight': return weightArt();
     case 'plank': return plankArt(Number(a) * CELL, b === 'thin');
@@ -89,6 +90,10 @@ function artFor(key: string): Art {
     case 'paper': return paperArt(Number(a) * CELL);
     case 'log': return logArt(Number(a) * CELL);
     case 'rocket': return rocketArt();
+    case 'block': return blockArt(a as 'dirt');
+    case 'keg': return kegArt();
+    case 'minecart': return minecartArt();
+    case 'mcwheel': return minecartWheelArt();
   }
   throw new Error(`no art for ${key}`);
 }
@@ -158,6 +163,9 @@ function keysFor(d: PartDef): string[] {
     case 'paper': return [`paper:${d.len}`];
     case 'log': return [`log:${d.len}`];
     case 'rocket': return ['rocket'];
+    case 'block': return [`block:${d.kind}`];
+    case 'keg': return ['keg'];
+    case 'minecart': return ['minecart', 'mcwheel'];
   }
 }
 
@@ -178,6 +186,7 @@ export function artForPart(d: PartDef): Art {
   if (d.type === 'waterwheel') return composite([{ art: waterwheelStandArt() }, { art: waterwheelArt() }]);
   if (d.type === 'pinwheel') return composite([{ art: pinwheelStandArt() }, { art: pinwheelBladesArt() }]);
   if (d.type === 'cart') return composite([{ art: cartArt() }, { art: cartWheelArt(), dx: -m(CART.wheel.x), dy: -m(CART.wheel.y) }, { art: cartWheelArt(), dx: m(CART.wheel.x), dy: -m(CART.wheel.y) }]);
+  if (d.type === 'minecart') return composite([{ art: minecartArt() }, { art: minecartWheelArt(), dx: -m(MINECART.wheel.x), dy: -m(MINECART.wheel.y) }, { art: minecartWheelArt(), dx: m(MINECART.wheel.x), dy: -m(MINECART.wheel.y) }]);
   if (d.type === 'plane' && d.dir === -1) return composite([{ art: planeArt(), rot: 180 }]);
   return artFor(keysFor(d)[0]);
 }
@@ -194,6 +203,120 @@ function setTex(s: Sprite, key: string) {
   const c = cache.get(key)!;
   if (s.texture !== c.tex) s.texture = c.tex;
 }
+
+// ---------- backdrops ----------
+
+type Wall = (g: Graphics, W: number, H: number) => void;
+/** A tiny deterministic hash (backdrops look the same every time). */
+const h01 = (i: number) => {
+  let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
+  x ^= x >>> 13;
+  x = Math.imul(x, 0xc2b2ae35);
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+};
+const stripes = (base: string, stripe: string): Wall => (g, W, H) => {
+  g.rect(0, 0, W, H).fill(hex(base));
+  for (let x = 0; x <= W; x += PPM) {
+    g.rect(x, 0, PPM / 2, H).fill({ color: hex(stripe), alpha: 0.7 });
+    g.moveTo(x, 0).lineTo(x, H);
+  }
+  g.stroke({ width: 1.5, color: hex(PAL.ink), alpha: 0.06 });
+};
+const sky = (top: string, bottom: string, extra?: Wall): Wall => (g, W, H) => {
+  const n = 12;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const mix = (a: string, b: string) => {
+      const A = hex(a), B = hex(b);
+      const c = (sh: number) => Math.round(((A >> sh) & 255) * (1 - t) + ((B >> sh) & 255) * t);
+      return (c(16) << 16) | (c(8) << 8) | c(0);
+    };
+    g.rect(0, (H * i) / n, W, H / n + 1).fill(mix(top, bottom));
+  }
+  extra?.(g, W, H);
+};
+const cloud = (g: Graphics, x: number, y: number, s: number, a = 0.55) => {
+  for (const [dx, dy, r] of [[0, 0, 26], [28, -10, 32], [60, 0, 24], [30, 10, 26]]) g.circle(x + dx * s, y + dy * s, r * s).fill({ color: 0xffffff, alpha: a });
+};
+export const THEMES: Record<string, { wall: Wall; floor: [string, string, string]; blocky?: boolean }> = {
+  workshop: { wall: stripes('#FBF1DE', '#F6E8CF'), floor: [PAL.wood, PAL.woodLt, PAL.woodDk] },
+  water: {
+    wall: (g, W, H) => {
+      g.rect(0, 0, W, H).fill(hex('#EEF7F8'));
+      for (let x = 0; x <= W; x += 64) g.moveTo(x, 0).lineTo(x, H);
+      for (let y = H; y >= 0; y -= 64) g.moveTo(0, y).lineTo(W, y);
+      g.stroke({ width: 2, color: hex(PAL.skyDk), alpha: 0.12 });
+    },
+    floor: ['#9CC6CF', '#C4E2E7', '#6FA3AE'],
+  },
+  music: {
+    wall: (g, W, H) => {
+      stripes('#F8F0F6', '#F1E4EE')(g, W, H);
+      for (let i = 0; i < 14; i++) {
+        const x = h01(i) * W, y = h01(i + 50) * H * 0.85;
+        g.circle(x, y, 7).fill({ color: hex('#C9A6C9'), alpha: 0.25 });
+        g.rect(x + 5, y - 26, 3, 26).fill({ color: hex('#C9A6C9'), alpha: 0.25 });
+      }
+    },
+    floor: ['#B88A6A', '#D4AA88', '#8E644A'],
+  },
+  electric: {
+    wall: (g, W, H) => {
+      g.rect(0, 0, W, H).fill(hex('#EDF1F8'));
+      for (let x = 0; x <= W; x += 24) g.moveTo(x, 0).lineTo(x, H);
+      for (let y = H; y >= 0; y -= 24) g.moveTo(0, y).lineTo(W, y);
+      g.stroke({ width: 1, color: hex(PAL.navyLt), alpha: 0.1 });
+      for (let x = 0; x <= W; x += 96) g.moveTo(x, 0).lineTo(x, H);
+      for (let y = H; y >= 0; y -= 96) g.moveTo(0, y).lineTo(W, y);
+      g.stroke({ width: 1.5, color: hex(PAL.navyLt), alpha: 0.16 });
+    },
+    floor: [PAL.iron, PAL.ironLt, PAL.ironDk],
+  },
+  garden: {
+    wall: sky('#CDEBF5', '#F4FAEA', (g, W, H) => {
+      cloud(g, W * 0.12, H * 0.16, 1);
+      cloud(g, W * 0.62, H * 0.1, 0.8);
+      g.moveTo(0, H).bezierCurveTo(W * 0.25, H * 0.72, W * 0.45, H * 0.8, W * 0.6, H * 0.86).bezierCurveTo(W * 0.78, H * 0.76, W * 0.9, H * 0.8, W, H * 0.74).lineTo(W, H).closePath();
+      g.fill({ color: hex('#D7ECC4'), alpha: 0.9 });
+    }),
+    floor: ['#8CB86A', '#A9D186', '#6A9A4C'],
+  },
+  wind: {
+    wall: sky('#BFE2F2', '#F5FAFC', (g, W, H) => {
+      cloud(g, W * 0.08, H * 0.2, 0.9);
+      cloud(g, W * 0.45, H * 0.12, 1.1);
+      cloud(g, W * 0.78, H * 0.28, 0.75);
+    }),
+    floor: ['#A7C98A', '#C2DDA8', '#86A96A'],
+  },
+  fire: {
+    wall: (g, W, H) => {
+      g.rect(0, 0, W, H).fill(hex('#FBEFE6'));
+      for (let y = H, r = 0; y > 0; y -= 36, r++) {
+        for (let x = (r % 2) * -40; x < W; x += 80) g.roundRect(x + 3, y - 33, 74, 30, 4).fill({ color: hex('#F2DCCB'), alpha: 0.8 });
+      }
+    },
+    floor: ['#B7A08E', '#CDBAA8', '#8E7A6A'],
+  },
+  mine: {
+    wall: (g, W, H) => {
+      g.rect(0, 0, W, H).fill(hex('#E9E4DC'));
+      // big pale stone tiles, one shade off each other
+      for (let y = 0, j = 0; y < H; y += 48, j++) {
+        for (let x = 0, i = 0; x < W; x += 48, i++) {
+          const v = h01(i * 97 + j * 13);
+          g.rect(x, y, 48, 48).fill({ color: hex(v < 0.33 ? '#E5E0D8' : v < 0.66 ? '#ECE8E1' : '#E8E3DB') });
+          if (v > 0.965) g.rect(x + 12, y + 18, 12, 12).fill({ color: hex('#E8B7CF'), alpha: 0.6 }); // a fleck of crystal
+        }
+      }
+      for (let x = 0; x <= W; x += 48) g.moveTo(x, 0).lineTo(x, H);
+      for (let y = 0; y <= H; y += 48) g.moveTo(0, y).lineTo(W, y);
+      g.stroke({ width: 1.5, color: hex(PAL.ink), alpha: 0.05 });
+    },
+    floor: ['#8C8C86', '#A9A9A2', '#6E6E69'],
+    blocky: true,
+  },
+};
 
 // ---------- view ----------
 
@@ -243,21 +366,34 @@ export class View {
     this.drawRoom();
   }
 
+  private theme = '';
+
+  /** Each themed pack has its own quiet backdrop (kept pale, so the parts always stand out). */
+  setTheme(set: string) {
+    const t = THEMES[set] ? set : 'workshop';
+    if (t === this.theme) return;
+    this.theme = t;
+    this.bg.clear();
+    this.grid.clear();
+    this.drawRoom();
+  }
+
   private drawRoom() {
     const g = this.bg;
     const W = STAGE_W, floorY = sy(0);
-    // Workshop wall: warm boards with soft seams.
-    g.rect(0, 0, W, floorY).fill(hex('#FBF1DE'));
-    for (let x = 0; x <= W; x += PPM) {
-      g.rect(x, 0, PPM / 2, floorY).fill({ color: hex('#F6E8CF'), alpha: 0.7 });
-      g.moveTo(x, 0).lineTo(x, floorY);
+    const T = THEMES[this.theme] ?? THEMES.workshop;
+    T.wall(g, W, floorY);
+    // Floor (y < 0).
+    g.rect(0, floorY, W, FLOOR_M * PPM).fill(hex(T.floor[0]));
+    g.rect(0, floorY, W, 6).fill(hex(T.floor[1]));
+    if (T.blocky) {
+      for (let x = 0, i = 0; x < W; x += 24, i++) {
+        g.rect(x, floorY + 6 + (i % 2) * 6, 24, FLOOR_M * PPM).fill({ color: hex(i % 3 ? T.floor[2] : T.floor[0]), alpha: 0.5 });
+      }
+    } else {
+      for (let x = 40, i = 0; x < W; x += 150 + (i % 3) * 40, i++) g.moveTo(x, floorY + 8).lineTo(x, floorY + FLOOR_M * PPM);
+      g.stroke({ width: 2.5, color: hex(T.floor[2]) });
     }
-    g.stroke({ width: 1.5, color: hex(PAL.ink), alpha: 0.06 });
-    // Floor: wooden boards (y < 0).
-    g.rect(0, floorY, W, FLOOR_M * PPM).fill(hex(PAL.wood));
-    g.rect(0, floorY, W, 6).fill(hex(PAL.woodLt));
-    for (let x = 40, i = 0; x < W; x += 150 + (i % 3) * 40, i++) g.moveTo(x, floorY + 8).lineTo(x, floorY + FLOOR_M * PPM);
-    g.stroke({ width: 2.5, color: hex(PAL.woodDk) });
     g.moveTo(0, floorY).lineTo(W, floorY).stroke({ width: 4, color: hex(PAL.ink) });
     // Edit grid (shown only while building).
     const cell = CELL * PPM;
@@ -273,7 +409,7 @@ export class View {
     this.scissors.forEach((s) => s.destroy());
     this.scissors.clear();
     this.pulleyStart.clear();
-    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'vent', 'pinwheel', 'candle', 'log', 'paper', 'tree', 'pot', 'mushroom', 'battery', 'bulb', 'motor', 'magnet', 'socket', 'bell', 'bar', 'drum', 'hook', 'pulley', 'spout', 'waterwheel', 'fan', 'plank', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'weight', 'crate', 'ball', 'apple', 'leaf', 'duck', 'balloon', 'cart', 'rocket', 'plane'];
+    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'vent', 'pinwheel', 'candle', 'log', 'paper', 'tree', 'pot', 'mushroom', 'battery', 'bulb', 'motor', 'magnet', 'socket', 'bell', 'bar', 'drum', 'hook', 'pulley', 'spout', 'waterwheel', 'fan', 'plank', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'weight', 'crate', 'ball', 'apple', 'leaf', 'duck', 'balloon', 'cart', 'rocket', 'plane', 'block', 'keg', 'minecart'];
     const defs = [...sim.level.parts].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
     for (const d of defs) {
       const it = this.makeItem(d);
@@ -377,6 +513,12 @@ export class View {
         it.many = [add('cartwheel'), add('cartwheel')];
         it.many[0].position.set(-m(CART.wheel.x), -m(CART.wheel.y));
         it.many[1].position.set(m(CART.wheel.x), -m(CART.wheel.y));
+        break;
+      case 'minecart':
+        it.many = [add('mcwheel'), add('mcwheel')];
+        it.many[0].position.set(-m(MINECART.wheel.x), -m(MINECART.wheel.y));
+        it.many[1].position.set(m(MINECART.wheel.x), -m(MINECART.wheel.y));
+        it.main = add('minecart');
         break;
       case 'plane':
         it.main = add('plane');
@@ -583,7 +725,22 @@ export class View {
           it.spin!.rotation = -sim.poseOf(rt.rotor).a;
           break;
         }
-        case 'cart': {
+        case 'block': case 'keg': {
+          if (rt.popped) { it.node.visible = false; break; }
+          it.node.visible = true;
+          const p = sim.pose(d.id)!;
+          it.node.position.set(sx(p.x), sy(p.y));
+          it.node.rotation = -p.a;
+          if (d.type === 'keg' && rt.litTick !== undefined) {
+            // swelling and flashing as the fuse burns down
+            const q = Math.min(1, (sim.tick - rt.litTick) / KEG.fuse);
+            const k = 1 + q * 0.12 + Math.sin(sim.tick * (0.5 + q)) * 0.03 * q;
+            it.main!.scale.set(k / RES, k / RES);
+            it.main!.tint = Math.floor(sim.tick / Math.max(2, 8 - q * 6)) % 2 && q > 0.4 ? 0xffd0c0 : 0xffffff;
+          } else if (d.type === 'block' && d.kind === 'wood') burnTint(it, rt, BLOCK.burn, sim.tick);
+          break;
+        }
+        case 'cart': case 'minecart': {
           const p = sim.pose(d.id)!;
           it.node.position.set(sx(p.x), sy(p.y));
           it.node.rotation = -p.a;
@@ -749,8 +906,39 @@ export class View {
           dashedRect(g, sx(d.x * CELL - H.hw), sy(d.y * CELL + CANDLE.flame + H.above), 2 * H.hw * PPM, (H.above + H.below) * PPM, 6, 6);
           g.stroke({ width: 2, color: hex(PAL.tomato), alpha: 0.35 });
         }
-      } else if ((d.type === 'paper' || d.type === 'log' || d.type === 'plane') && rt.fireTick !== undefined) {
-        const life = d.type === 'paper' ? PAPER.burn : d.type === 'log' ? LOG.burn : PLANE.burn;
+      } else if (d.type === 'keg') {
+        if (!rt.popped && rt.litTick !== undefined) {
+          const p = sim.pose(d.id)!;
+          const fx = sx(p.x), fy = sy(p.y + KEG.hh) - 2;
+          for (let i = 0; i < 6; i++) {
+            const a = t * 0.9 + i * 1.1;
+            g.moveTo(fx, fy).lineTo(fx + Math.cos(a) * 10, fy + Math.sin(a) * 10 - 4);
+          }
+          g.stroke({ width: 2, color: hex(PAL.flameLt), alpha: 0.95, cap: 'round' });
+        } else if (rt.popped && rt.popTick !== undefined && rt.lastPose && t - rt.popTick < 40) {
+          // the blast: a flash, a ring, and a puff of smoke
+          const q = (t - rt.popTick) / 40;
+          const cx = sx(rt.lastPose.x), cy = sy(rt.lastPose.y);
+          if (q < 0.2) g.circle(cx, cy, 30 + q * 300).fill({ color: 0xffffff, alpha: 0.9 * (1 - q * 5) });
+          g.circle(cx, cy, KEG.reach * PPM * Math.min(1, q * 2.5)).stroke({ width: 10 * (1 - q), color: hex(PAL.flame), alpha: 0.8 * (1 - q) });
+          for (let i = 0; i < 7; i++) {
+            const a = (i / 7) * Math.PI * 2 + 0.4;
+            g.circle(cx + Math.cos(a) * 40 * q * 1.6, cy + Math.sin(a) * 30 * q * 1.6 - q * 30, 16 + q * 22).fill({ color: hex(PAL.steel), alpha: 0.45 * (1 - q) });
+          }
+        }
+      } else if (d.type === 'block' && rt.popped && rt.popTick !== undefined && rt.lastPose && t - rt.popTick < 45) {
+        // broken: chunky pixel bits tumble away
+        const q = (t - rt.popTick) / 45;
+        const cx = sx(rt.lastPose.x), cy = sy(rt.lastPose.y);
+        const cols = d.kind === 'sand' ? ['#F0D58C', '#D4AE5E'] : d.kind === 'wood' ? ['#C8925A', '#8C5A30'] : ['#9A6A44', '#6A4429'];
+        for (let i = 0; i < 10; i++) {
+          const a = i * 2.4 + d.x;
+          const vx = Math.cos(a) * (40 + (i % 3) * 25), vy = -60 - (i % 4) * 30;
+          const x = cx + vx * q * 1.5, y = cy + vy * q * 1.5 + 260 * q * q;
+          g.rect(x - 5, y - 5, 10, 10).fill({ color: hex(cols[i % 2]), alpha: 1 - q });
+        }
+      } else if ((d.type === 'paper' || d.type === 'log' || d.type === 'plane' || (d.type === 'block' && d.kind === 'wood')) && rt.fireTick !== undefined) {
+        const life = d.type === 'paper' ? PAPER.burn : d.type === 'log' ? LOG.burn : d.type === 'block' ? BLOCK.burn : PLANE.burn;
         const age = t - rt.fireTick;
         if (!rt.popped) {
           // flames along the thing, growing as it catches, shrinking as it burns out
@@ -768,7 +956,7 @@ export class View {
           }
         } else if (rt.popTick !== undefined && t - rt.popTick < 50) {
           // a few flakes of ash drifting down
-          const b = partBoundsPx(d.type === 'plane' && rt.lastPose ? { ...d, x: rt.lastPose.x / CELL, y: rt.lastPose.y / CELL } : d);
+          const b = partBoundsPx((d.type === 'plane') && rt.lastPose ? { ...d, x: rt.lastPose.x / CELL, y: rt.lastPose.y / CELL } : d);
           const q = (t - rt.popTick) / 50;
           for (let i = 0; i < Math.max(3, b.w / 20); i++) {
             const ax = b.x + ((i * 37) % Math.max(1, b.w)) + Math.sin(q * 8 + i) * 8;
@@ -928,13 +1116,17 @@ export class View {
     const stroke = () => {
       g.stroke({ width: 6.5, color: hex(PAL.ink), cap: 'round', join: 'round' });
     };
+    let chain = false;
     const ropePath = (fn: () => void) => {
       fn();
       stroke();
       fn();
-      g.stroke({ width: 3.2, color: hex('#C9955A'), cap: 'round', join: 'round' });
+      if (chain) g.stroke({ width: 3.2, color: hex(PAL.steel), cap: 'butt', join: 'round' });
+      else g.stroke({ width: 3.2, color: hex('#C9955A'), cap: 'round', join: 'round' });
     };
     for (const r of this.sim.ropeViews()) {
+      const lk = this.sim.level.links.find((l) => l.id === r.id);
+      chain = lk?.type === 'rope' && !!lk.chain;
       const sc = this.scissors.get(r.id);
       const ax = sx(r.ax), ay = sy(r.ay), bx = sx(r.bx), by = sy(r.by);
       const [mx, my] = this.snipAt.get(r.id)!;
@@ -1206,6 +1398,7 @@ function livePrims(sim: Sim, d: PartDef): Prim[] {
   if (d.type === 'seesaw') return [...partPrims(d).slice(0, 3), ...at(rt.beam, seesawBeamShape(d.len * CELL, d.pivot * CELL))];
   if (d.type === 'dominoes') return rt.bodies!.flatMap((b: unknown) => at(b, dominoShape()));
   if (d.type === 'balloon') return at(rt.body, balloonShape());
+  if (d.type === 'minecart') return [...at(rt.body, minecartShape()), ...rt.bodies!.flatMap((b: unknown) => at(b, [{ k: 'circle', x: 0, y: 0, r: MINECART.wheel.r }]))];
   if (d.type === 'cart') { const [deck, , , mast, sail] = cartShape(); return [...at(rt.body, [deck, mast, sail]), ...rt.bodies!.flatMap((b: unknown) => at(b, [{ k: 'circle', x: 0, y: 0, r: CART.wheel.r }]))]; }
   if (d.type === 'pin' || d.type === 'fan' || d.type === 'spout' || d.type === 'bell' || d.type === 'drum' || d.type === 'bar' || d.type === 'battery' || d.type === 'bulb' || d.type === 'magnet' || d.type === 'socket' || d.type === 'motor' || d.type === 'tree' || d.type === 'mushroom' || d.type === 'candle' || d.type === 'vent' || d.type === 'pinwheel' || d.type === 'paper' || d.type === 'log') return partPrims(d);
   if (d.type === 'pot') return [...partPrims(d).slice(0, 1), ...at(rt.head, potHeadShape())];

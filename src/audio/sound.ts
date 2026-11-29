@@ -46,6 +46,9 @@ export const SFX = {
   swish: 0.35,
   'fire-loop': 0.35,
   'whirr-loop': 0.25,
+  boom: 0.6,
+  crumble: 0.5,
+  'rumble-loop': 0.3,
 } as const;
 export type Sfx = keyof typeof SFX;
 
