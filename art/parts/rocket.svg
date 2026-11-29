@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -36 44 63" width="44" height="63"><defs><clipPath id="c"><rect x="-7.52" y="-29.6" width="15.04" height="47.68" rx="4.640000000000001" fill="#000" /></clipPath></defs>
+    <rect x="-19.2" y="10.560000000000002" width="38.4" height="13.44" rx="3.36" fill="#2B2420" /><rect x="-16.2" y="13.560000000000002" width="32.4" height="7.4399999999999995" rx="0.3599999999999999" fill="#2F3A5C" />
+    <rect x="-11.52" y="-33.6" width="23.04" height="55.68" rx="8.64" fill="#2B2420" /><rect x="-7.52" y="-29.6" width="15.04" height="47.68" rx="4.640000000000001" fill="#FFFBF2" />
+    <g clip-path="url(#c)">
+      <path d="M -7.52 -15.600000000000001 Q 0 -35.6 7.52 -15.600000000000001 V -33.6 H -7.52 Z" fill="#F2B33D"/>
+      <rect x="-7.52" y="-9.600000000000001" width="15.04" height="7" fill="#E8553D"/>
+      <rect x="-7.52" y="3.3999999999999986" width="15.04" height="7" fill="#E8553D"/>
+      <rect x="3.5199999999999996" y="-29.6" width="4" height="47.68" fill="#9AA0A8" opacity="0.5"/>
+      <path d="M 0.00 17.40 L 1.29 20.62 L 4.76 20.85 L 2.09 23.08 L 2.94 26.45 L 0.00 24.60 L -2.94 26.45 L -2.09 23.08 L -4.76 20.85 L -1.29 20.62 Z" fill="#F2B33D" stroke="#2B2420" stroke-width="1"/>
+    </g></svg>

@@ -38,6 +38,14 @@ export const SFX = {
   zap: 0.5,
   grow: 0.5,
   'motor-loop': 0.3,
+  ignite: 0.45,
+  rocket: 0.5,
+  bang: 0.55,
+  fizz: 0.35,
+  hiss: 0.45,
+  swish: 0.35,
+  'fire-loop': 0.35,
+  'whirr-loop': 0.25,
 } as const;
 export type Sfx = keyof typeof SFX;
 

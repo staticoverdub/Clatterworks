@@ -187,6 +187,72 @@ export const POT = {
   wetTicks: 3, // keeps growing this long after the water stops
 };
 
+// ---- Windy Hill ----
+// A paper plane. origin = centre. It never turns over: its nose follows its flight (drawn so),
+// and the air holds it up in proportion to its speed squared (lift), as real wings do.
+export const PLANE = {
+  hw: 0.22, r: 0.045, density: 0.5, friction: 0.35,
+  lift: 0.027, // N per (m/s)² of airspeed
+  drag: 0.009, // N per (m/s)²: lift ÷ drag is the glide ratio (about 3 to 1)
+  maxLift: 1.3, // lift never beats this many times its weight (so it climbs gently, never loops)
+  wind: 0.1, // what a fan's air pushes on, side-on (m)
+  planform: 0.03, // N per (m/s)² of air rising past the flat of its wings
+  fanSlack: 0.3, // a fan's air reaches it this much further above or below the stream
+  burn: 45,
+};
+// A pinwheel on a stick. origin = the hub; the base is 1 m below. Wind turns it; belt it to a conveyor.
+export const PINWHEEL = {
+  disk: 0.34, // the solid round face (its petals are drawn inside)
+  hubR: 0.1, // the belt pulley
+  stick: { y1: -0.3, y2: -0.92, r: 0.035 },
+  base: { y: -0.96, hw: 0.3, hh: 0.04, r: 0.02 },
+  speed: 12, // rad/s in a full-strength breeze
+  torque: 60,
+  friction: 0.3,
+};
+// A floor vent that blows air straight up; the column of air spreads out as it rises. origin = bottom centre.
+export const VENT = { grate: { y: 0.06, hw: 0.4, hh: 0.06, r: 0.02 }, halfW: 0.42, spread: 0.25, reach: 6, push: 2.0, spinUp: 20, rise: 6.5 }; // rise: m/s of the rising air (planes fly in it)
+// A little sail cart on wheels. origin = centre of its deck; the wheels' bottoms are 0.25 m below.
+export const CART = {
+  deck: { y: 0, hw: 0.45, hh: 0.07, r: 0.03 },
+  wheel: { x: 0.3, y: -0.13, r: 0.12 },
+  mast: { y1: 0.07, y2: 0.88, r: 0.025 },
+  sail: { x: 0.04, y: 0.5, hw: 0.2, hh: 0.32, r: 0.05 },
+  density: 0.4, rolling: 0.005,
+  wind: 0.8, // the sail catches the breeze
+};
+
+// ---- Hot Stuff ----
+// A candle on a saucer. origin = bottom centre. Its flame lights anything that burns.
+export const CANDLE = {
+  saucer: { y: 0.03, hw: 0.21, hh: 0.03, r: 0.015 },
+  wax: { y: 0.27, hw: 0.1, hh: 0.21, r: 0.04 },
+  flame: 0.6, // height of the flame's middle
+  heat: { hw: 0.6, below: 0.5, above: 0.3 }, // the hot zone round the candle (generous: heat spreads)
+};
+// Burning: things catch when they touch a flame or something already burning.
+export const FIRE = {
+  margin: 0.3, // a burning thing lights what's this close to it…
+  rise: 0.3, // …and more above it (heat rises)
+  spreadAfter: 12, // ticks a thing burns before it can light its neighbours
+  rope: 24, // ticks for a flame to burn through a rope
+};
+// A sheet of paper (static, like a thin shelf). It burns away fast. origin = centre.
+export const PAPER = { hh: 0.05, r: 0.025, burn: 50 };
+// A wooden log (static). It burns slowly. origin = centre.
+export const LOG = { hh: 0.12, r: 0.11, burn: 240 };
+// A firework rocket. origin = centre. Light its fuse and, after a moment, whoosh: straight up.
+export const ROCKET = {
+  body: { y: 0.06, hw: 0.12, hh: 0.29, r: 0.09 },
+  fins: { y: -0.18, hw: 0.2, hh: 0.07, r: 0.035 },
+  fuse: { x: 0.26, y: -0.1 }, // the fuse's tip, curling out from the fins
+  density: 0.6,
+  delay: 40, // ticks from lighting to lift-off
+  thrust: 2.4, // N
+  burnTicks: 80,
+  damping: 1.5,
+};
+
 // ---------- primitives per part ----------
 
 export function crateShape(): Prim[] {
@@ -397,6 +463,43 @@ export function potShape(): Prim[] {
 }
 export function potHeadShape(): Prim[] {
   return [{ k: 'rbox', x: 0, y: 0, ...POT.head }];
+}
+
+export function planeShape(): Prim[] {
+  return [{ k: 'capsule', x1: -(PLANE.hw - PLANE.r), y1: 0, x2: PLANE.hw - PLANE.r, y2: 0, r: PLANE.r }];
+}
+export function pinwheelShape(): Prim[] {
+  const P = PINWHEEL;
+  return [
+    { k: 'circle', x: 0, y: 0, r: P.disk },
+    { k: 'capsule', x1: 0, y1: P.stick.y1, x2: 0, y2: P.stick.y2, r: P.stick.r },
+    { k: 'rbox', x: 0, ...P.base },
+  ];
+}
+export function ventShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...VENT.grate }];
+}
+export function cartShape(): Prim[] {
+  const C = CART;
+  return [
+    { k: 'rbox', x: 0, ...C.deck },
+    { k: 'circle', x: -C.wheel.x, y: C.wheel.y, r: C.wheel.r },
+    { k: 'circle', x: C.wheel.x, y: C.wheel.y, r: C.wheel.r },
+    { k: 'capsule', x1: 0, y1: C.mast.y1, x2: 0, y2: C.mast.y2, r: C.mast.r },
+    { k: 'rbox', ...C.sail },
+  ];
+}
+export function candleShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...CANDLE.saucer }, { k: 'rbox', x: 0, ...CANDLE.wax }];
+}
+export function paperShape(lenM: number): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, hw: lenM / 2, hh: PAPER.hh, r: PAPER.r }];
+}
+export function logShape(lenM: number): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, hw: lenM / 2, hh: LOG.hh, r: LOG.r }];
+}
+export function rocketShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...ROCKET.body }, { k: 'rbox', x: 0, ...ROCKET.fins }];
 }
 
 // 45° steps from sqrt (correctly rounded everywhere).

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-98 -14 197 29" width="197" height="29"><defs><clipPath id="c"><rect x="-92" y="-7.52" width="184" height="15.04" rx="1.7599999999999998" fill="#000" /></clipPath></defs>
+    <rect x="-96" y="-11.52" width="192" height="23.04" rx="5.76" fill="#2B2420" /><rect x="-92" y="-7.52" width="184" height="15.04" rx="1.7599999999999998" fill="#D9A25B" />
+    <g clip-path="url(#c)">
+      <rect x="-92" y="-7.52" width="184" height="4.136" fill="#EBC283"/>
+      <rect x="-92" y="2.6319999999999997" width="184" height="7.52" fill="#A8743A"/>
+      <path d="M -92 0 H 92" stroke="#2B2420" stroke-width="2"/>
+      <path d="M -78 -3.76 q 18 -3 36 0 M 32 4.136 q 16 2 30 0" fill="none" stroke="#A8743A" stroke-width="1.4" stroke-linecap="round"/>
+      <rect x="-65.33333333333333" y="-7.52" width="8" height="15.04" fill="#FFD77A"/><path d="M -65.33333333333333 -7.52 l 8 5.263999999999999 M -65.33333333333333 -1.504 l 8 5.263999999999999 M -65.33333333333333 4.512 l 8 3.76" stroke="#C98A1C" stroke-width="1.4"/><rect x="-4" y="-7.52" width="8" height="15.04" fill="#FFD77A"/><path d="M -4 -7.52 l 8 5.263999999999999 M -4 -1.504 l 8 5.263999999999999 M -4 4.512 l 8 3.76" stroke="#C98A1C" stroke-width="1.4"/><rect x="57.33333333333334" y="-7.52" width="8" height="15.04" fill="#FFD77A"/><path d="M 57.33333333333334 -7.52 l 8 5.263999999999999 M 57.33333333333334 -1.504 l 8 5.263999999999999 M 57.33333333333334 4.512 l 8 3.76" stroke="#C98A1C" stroke-width="1.4"/>
+      <ellipse cx="-89" cy="-3.384" rx="4" ry="3.384" fill="#EBC283" stroke="#A8743A" stroke-width="1.2"/>
+      <ellipse cx="-89" cy="3.76" rx="4" ry="3.384" fill="#EBC283" stroke="#A8743A" stroke-width="1.2"/>
+    </g></svg>

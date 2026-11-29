@@ -4,7 +4,7 @@
 
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { CELL, WORLD_H, WORLD_W, type Level, type PartDef } from '../sim/level.ts';
-import { BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, SPOUT, WATERWHEEL, MOTOR, BULB, MAGNET, BATTERY, POT, potHeadShape, balloonShape, dominoShape, seesawBeamShape, waterwheelShape, type Prim } from '../sim/geometry.ts';
+import { cartShape, PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, SPOUT, WATERWHEEL, MOTOR, BULB, MAGNET, BATTERY, POT, potHeadShape, balloonShape, dominoShape, seesawBeamShape, waterwheelShape, type Prim } from '../sim/geometry.ts';
 import { partPrims } from '../sim/placement.ts';
 import type { Sim } from '../sim/sim.ts';
 import {
@@ -13,6 +13,7 @@ import {
   scissorsArt, weightArt, type Art,
   balloonArt, dominoArt, dominoesIconArt, fanBladesArt, fanBodyArt, fanIconArt, pinArt, popArt, seesawBeamArt, seesawFrameArt, seesawIconArt,
   raftArt, duckArt, spoutArt, waterwheelArt, waterwheelStandArt, composite, bellArt, drumArt, barArt, barColour, BAR_COLOURS, batteryArt, bulbArt, motorArt, motorPulleyArt, magnetArt, socketArt, mushroomArt, leafArt, treeArt, appleArt, potArt, potHeadArt,
+  planeArt, pinwheelStandArt, pinwheelBladesArt, ventArt, cartArt, cartWheelArt, candleArt, paperArt, logArt, rocketArt,
 } from '../art/parts.ts';
 
 export const PPM = 96;
@@ -78,6 +79,16 @@ function artFor(key: string): Art {
     case 'apple': return appleArt();
     case 'pot': return potArt();
     case 'pothead': return potHeadArt();
+    case 'plane': return planeArt();
+    case 'pwstand': return pinwheelStandArt();
+    case 'pwblades': return pinwheelBladesArt();
+    case 'vent': return ventArt();
+    case 'cart': return cartArt();
+    case 'cartwheel': return cartWheelArt();
+    case 'candle': return candleArt();
+    case 'paper': return paperArt(Number(a) * CELL);
+    case 'log': return logArt(Number(a) * CELL);
+    case 'rocket': return rocketArt();
   }
   throw new Error(`no art for ${key}`);
 }
@@ -139,6 +150,14 @@ function keysFor(d: PartDef): string[] {
     case 'tree': return [`tree:${d.dir === -1 ? 'l' : 'r'}`];
     case 'apple': return ['apple'];
     case 'pot': return ['pot', 'pothead'];
+    case 'plane': return ['plane'];
+    case 'pinwheel': return ['pwstand', 'pwblades'];
+    case 'vent': return ['vent'];
+    case 'cart': return ['cart', 'cartwheel'];
+    case 'candle': return ['candle'];
+    case 'paper': return [`paper:${d.len}`];
+    case 'log': return [`log:${d.len}`];
+    case 'rocket': return ['rocket'];
   }
 }
 
@@ -157,6 +176,9 @@ export function artForPart(d: PartDef): Art {
   if (d.type === 'motor') return composite([{ art: motorArt() }, { art: motorPulleyArt() }]);
   if (d.type === 'pot') return composite([{ art: potArt() }, { art: potHeadArt(), dy: -m(POT.start) }]);
   if (d.type === 'waterwheel') return composite([{ art: waterwheelStandArt() }, { art: waterwheelArt() }]);
+  if (d.type === 'pinwheel') return composite([{ art: pinwheelStandArt() }, { art: pinwheelBladesArt() }]);
+  if (d.type === 'cart') return composite([{ art: cartArt() }, { art: cartWheelArt(), dx: -m(CART.wheel.x), dy: -m(CART.wheel.y) }, { art: cartWheelArt(), dx: m(CART.wheel.x), dy: -m(CART.wheel.y) }]);
+  if (d.type === 'plane' && d.dir === -1) return composite([{ art: planeArt(), rot: 180 }]);
   return artFor(keysFor(d)[0]);
 }
 
@@ -186,6 +208,8 @@ interface Item {
   zone?: Graphics;
   many?: Sprite[]; // dominoes
   wind?: Graphics; // fan
+  heading?: number; // plane: how its nose is tipped (drawn only)
+  trail?: [number, number, number][]; // rocket: smoke puffs (x, y, tick)
 }
 
 export class View {
@@ -198,6 +222,7 @@ export class View {
   private beltG = new Graphics();
   private windG = new Graphics();
   private waterG = new Graphics(); // pools and pouring taps, over the parts so things in the water look wet
+  private fireG = new Graphics(); // flames, smoke, sparks
   private ropeG = new Graphics();
   private wireG = new Graphics();
   private selG = new Graphics();
@@ -214,7 +239,7 @@ export class View {
   constructor() {
     this.root.addChild(this.bg, this.grid, this.back, this.parts, this.front);
     this.back.addChild(this.beltG, this.windG);
-    this.front.addChild(this.waterG, this.wireG, this.ropeG, this.selG, this.debugG);
+    this.front.addChild(this.waterG, this.fireG, this.wireG, this.ropeG, this.selG, this.debugG);
     this.drawRoom();
   }
 
@@ -248,7 +273,7 @@ export class View {
     this.scissors.forEach((s) => s.destroy());
     this.scissors.clear();
     this.pulleyStart.clear();
-    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'tree', 'pot', 'mushroom', 'battery', 'bulb', 'motor', 'magnet', 'socket', 'bell', 'bar', 'drum', 'hook', 'pulley', 'spout', 'waterwheel', 'fan', 'plank', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'weight', 'crate', 'ball', 'apple', 'leaf', 'duck', 'balloon'];
+    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'vent', 'pinwheel', 'candle', 'log', 'paper', 'tree', 'pot', 'mushroom', 'battery', 'bulb', 'motor', 'magnet', 'socket', 'bell', 'bar', 'drum', 'hook', 'pulley', 'spout', 'waterwheel', 'fan', 'plank', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'weight', 'crate', 'ball', 'apple', 'leaf', 'duck', 'balloon', 'cart', 'rocket', 'plane'];
     const defs = [...sim.level.parts].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
     for (const d of defs) {
       const it = this.makeItem(d);
@@ -342,6 +367,24 @@ export class View {
       case 'waterwheel':
         it.main = add('wwstand');
         it.spin = add('wwheel');
+        break;
+      case 'pinwheel':
+        it.main = add('pwstand');
+        it.spin = add('pwblades');
+        break;
+      case 'cart':
+        it.main = add('cart');
+        it.many = [add('cartwheel'), add('cartwheel')];
+        it.many[0].position.set(-m(CART.wheel.x), -m(CART.wheel.y));
+        it.many[1].position.set(m(CART.wheel.x), -m(CART.wheel.y));
+        break;
+      case 'plane':
+        it.main = add('plane');
+        it.heading = 0;
+        break;
+      case 'rocket':
+        it.main = add('rocket');
+        it.trail = [];
         break;
       case 'fan':
         it.main = add('fanbody');
@@ -535,6 +578,50 @@ export class View {
           }
           break;
         }
+        case 'pinwheel': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          it.spin!.rotation = -sim.poseOf(rt.rotor).a;
+          break;
+        }
+        case 'cart': {
+          const p = sim.pose(d.id)!;
+          it.node.position.set(sx(p.x), sy(p.y));
+          it.node.rotation = -p.a;
+          rt.bodies!.forEach((b: unknown, i: number) => { it.many![i].rotation = -sim.poseOf(b).a + p.a; });
+          break;
+        }
+        case 'plane': {
+          if (rt.popped) { it.node.visible = false; break; }
+          it.node.visible = true;
+          const p = sim.pose(d.id)!;
+          it.node.position.set(sx(p.x), sy(p.y));
+          const [vx, vy] = sim.vel(d.id);
+          const sp = Math.hypot(vx, vy);
+          let a = sp > 0.05 ? Math.atan2(vy, d.dir * vx) : 0;
+          a = Math.max(-0.7, Math.min(0.7, a)) * Math.min(1, sp / 1.2);
+          it.heading = (it.heading ?? 0) + (a - (it.heading ?? 0)) * 0.3;
+          if (!sim.tick) it.heading = 0;
+          it.main!.scale.x = d.dir / RES;
+          it.node.rotation = -d.dir * it.heading;
+          burnTint(it, rt, PLANE.burn, sim.tick);
+          break;
+        }
+        case 'rocket': {
+          if (rt.popped) { it.node.visible = false; break; }
+          it.node.visible = true;
+          const p = sim.pose(d.id)!;
+          it.node.position.set(sx(p.x), sy(p.y));
+          const t = rt.litTick === undefined ? -1 : sim.tick - rt.litTick;
+          it.main!.x = t >= 0 && t < ROCKET.delay ? Math.sin(sim.tick * 2.3) * 0.8 : 0; // fizzing on its fins
+          break;
+        }
+        case 'paper': case 'log': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          it.node.rotation = -d.rot * (Math.PI / 12);
+          it.node.visible = !rt.popped;
+          burnTint(it, rt, d.type === 'paper' ? PAPER.burn : LOG.burn, sim.tick);
+          break;
+        }
         case 'fan': {
           it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
           it.main!.scale.x = d.dir / RES;
@@ -549,11 +636,12 @@ export class View {
         }
       }
       it.node.alpha = this.ghost === d.id ? 0.35 : blocked === d.id ? 0.55 : 1;
-      if (it.main) it.main.tint = blocked === d.id ? 0xff8080 : 0xffffff;
+      if (it.main && rt.fireTick === undefined) it.main.tint = blocked === d.id ? 0xff8080 : 0xffffff;
     }
     this.drawBelts();
     this.drawWind(editing);
     this.drawWater(editing);
+    this.drawFire(editing);
     this.drawRopes();
     this.drawSelection(selected, editing, blocked);
     this.drawDebug();
@@ -582,10 +670,36 @@ export class View {
     }
   }
 
-  /** Moving wind streaks in front of every fan that's on. */
+  /** Moving wind streaks in front of every fan that's on (and rising above every vent). */
   private drawWind(editing: boolean) {
     const g = this.windG;
     g.clear();
+    for (const d of this.sim.level.parts) {
+      if (d.type !== 'vent') continue;
+      const rt = this.sim.parts.get(d.id)!;
+      const xc = sx(d.x * CELL), y0 = sy(d.y * CELL + 2 * VENT.grate.hh), H = VENT.reach * PPM, W = VENT.halfW * PPM;
+      if (editing) {
+        const Wt = W + VENT.spread * H;
+        g.poly([xc - W, y0, xc - Wt, y0 - H, xc + Wt, y0 - H, xc + W, y0]).fill({ color: hex(PAL.sky), alpha: 0.1 });
+        for (let k = 1; k <= 3; k++) {
+          const cy = y0 - H * (k / 4);
+          g.moveTo(xc - 12, cy + 9).lineTo(xc, cy - 3).lineTo(xc + 12, cy + 9);
+        }
+        g.stroke({ width: 4, color: hex(PAL.skyDk), alpha: 0.35, cap: 'round', join: 'round' });
+        continue;
+      }
+      if (!rt.on) continue;
+      const ramp = Math.min(1, (this.sim.tick - (rt.onTick ?? 0)) / VENT.spinUp);
+      for (let k = 0; k < 4; k++) {
+        const phase = ((this.sim.tick * 5 + k * 53) % H) / H;
+        const lane = (k - 1.5) * (W + VENT.spread * phase * H) * 0.5;
+        const len = 40 * (1 - phase * 0.5);
+        const ya = y0 - phase * H, yb = ya - len;
+        const wob = Math.sin(phase * 9 + k) * 4;
+        g.moveTo(xc + lane + wob, ya).quadraticCurveTo(xc + lane - wob, (ya + yb) / 2, xc + lane + wob, yb);
+        g.stroke({ width: 3, color: hex(PAL.skyDk), alpha: ramp * 0.5 * (1 - phase), cap: 'round' });
+      }
+    }
     for (const d of this.sim.level.parts) {
       if (d.type !== 'fan') continue;
       const rt = this.sim.parts.get(d.id)!;
@@ -614,6 +728,115 @@ export class View {
         g.moveTo(xa, y0 + lane + wob).quadraticCurveTo((xa + xb) / 2, y0 + lane - wob, xb, y0 + lane + wob);
         g.stroke({ width: 3, color: hex(PAL.skyDk), alpha: ramp * 0.55 * (1 - phase), cap: 'round' });
       }
+    }
+  }
+
+  /** Candle flames, burning things, smoke and ash, rocket exhaust and fireworks. */
+  private drawFire(editing: boolean) {
+    const g = this.fireG;
+    g.clear();
+    const sim = this.sim, t = sim.tick;
+    for (const it of this.items.values()) {
+      const d = it.def;
+      const rt = sim.parts.get(d.id)!;
+      if (d.type === 'candle') {
+        const x = sx(d.x * CELL), y = sy(d.y * CELL + CANDLE.flame);
+        g.circle(x, y, 26 + Math.sin(t * 0.21 + d.x) * 2).fill({ color: hex(PAL.flameLt), alpha: 0.14 });
+        g.moveTo(x, sy(d.y * CELL + CANDLE.wax.y + CANDLE.wax.hh) + 2).lineTo(x + 1, y + 6).stroke({ width: 2.4, color: hex(PAL.ink), cap: 'round' });
+        flame(g, x, y + 10, 1, t, d.x);
+        if (editing) {
+          const H = CANDLE.heat;
+          dashedRect(g, sx(d.x * CELL - H.hw), sy(d.y * CELL + CANDLE.flame + H.above), 2 * H.hw * PPM, (H.above + H.below) * PPM, 6, 6);
+          g.stroke({ width: 2, color: hex(PAL.tomato), alpha: 0.35 });
+        }
+      } else if ((d.type === 'paper' || d.type === 'log' || d.type === 'plane') && rt.fireTick !== undefined) {
+        const life = d.type === 'paper' ? PAPER.burn : d.type === 'log' ? LOG.burn : PLANE.burn;
+        const age = t - rt.fireTick;
+        if (!rt.popped) {
+          // flames along the thing, growing as it catches, shrinking as it burns out
+          const k = Math.min(1, age / 10) * Math.min(1, (life - age) / 12 + 0.3);
+          const b = partBoundsPx(d.type === 'plane' ? { ...d, ...posCells(sim, d.id) } : d);
+          const n = Math.max(1, Math.round(b.w / 26));
+          for (let i = 0; i < n; i++) {
+            const fx = b.x + ((i + 0.5) * b.w) / n;
+            flame(g, fx, b.y + 6, (d.type === 'log' ? 1.3 : 0.9) * k * (0.8 + 0.3 * Math.sin(i * 2.1 + d.x)), t, i * 3.7 + d.x);
+          }
+          // smoke
+          for (let i = 0; i < 3; i++) {
+            const ph = ((t * 0.8 + i * 40) % 120) / 120;
+            g.circle(b.x + b.w * ((i + 1) / 4) + Math.sin(ph * 6 + i) * 10, b.y - 20 - ph * 110, 8 + ph * 16).fill({ color: hex(PAL.steel), alpha: 0.18 * (1 - ph) * k });
+          }
+        } else if (rt.popTick !== undefined && t - rt.popTick < 50) {
+          // a few flakes of ash drifting down
+          const b = partBoundsPx(d.type === 'plane' && rt.lastPose ? { ...d, x: rt.lastPose.x / CELL, y: rt.lastPose.y / CELL } : d);
+          const q = (t - rt.popTick) / 50;
+          for (let i = 0; i < Math.max(3, b.w / 20); i++) {
+            const ax = b.x + ((i * 37) % Math.max(1, b.w)) + Math.sin(q * 8 + i) * 8;
+            g.rect(ax, b.y + q * 60 + (i % 3) * 6, 5, 3).fill({ color: hex(PAL.char), alpha: 0.7 * (1 - q) });
+          }
+        }
+      } else if (d.type === 'rocket') {
+        if (!it.trail) continue;
+        if (!rt.popped && rt.litTick === undefined) {
+          // the fuse, curling out from the fins
+          const p = sim.pose(d.id)!;
+          const x0 = sx(p.x + ROCKET.fins.hw - 0.03), y0 = sy(p.y + ROCKET.fins.y);
+          g.moveTo(x0, y0).quadraticCurveTo(x0 + 8, y0 - 2, sx(p.x + ROCKET.fuse.x), sy(p.y + ROCKET.fuse.y)).stroke({ width: 2.4, color: hex(PAL.ink), cap: 'round' });
+        }
+        if (!rt.popped && rt.litTick !== undefined) {
+          const p = sim.pose(d.id)!;
+          const age = t - rt.litTick;
+          const bx = sx(p.x), by = sy(p.y + ROCKET.fins.y - ROCKET.fins.hh);
+          if (age < ROCKET.delay) {
+            // the fuse fizzing down
+            const q = age / ROCKET.delay;
+            const fx = sx(p.x + ROCKET.fuse.x + (ROCKET.fins.hw - ROCKET.fuse.x) * q), fy = sy(p.y + ROCKET.fuse.y + (ROCKET.fins.y - ROCKET.fuse.y) * q);
+            for (let i = 0; i < 5; i++) {
+              const a = t * 0.9 + i * 1.3;
+              g.moveTo(fx, fy).lineTo(fx + Math.cos(a) * 9, fy + Math.sin(a) * 9);
+            }
+            g.stroke({ width: 2, color: hex(PAL.flameLt), alpha: 0.9, cap: 'round' });
+          } else {
+            const k = Math.min(1, (age - ROCKET.delay) / 6);
+            flame(g, bx, by + 30 * k, -1.4 * k, t, 1);
+            if (t % 3 === 0) it.trail.push([p.x, p.y + ROCKET.fins.y, t]);
+          }
+        }
+        it.trail = it.trail.filter((q) => t - q[2] < 60 && t >= q[2]);
+        for (const [x, y, t0] of it.trail) {
+          const ph = (t - t0) / 60;
+          g.circle(sx(x) + Math.sin(t0) * 6 * ph, sy(y) + ph * 10, 7 + ph * 14).fill({ color: hex(PAL.steelLt), alpha: 0.4 * (1 - ph) });
+        }
+        if (rt.popped && rt.popTick !== undefined && rt.lastPose && t - rt.popTick < 50) {
+          // fireworks!
+          const q = (t - rt.popTick) / 50;
+          const cx = sx(rt.lastPose.x), cy = sy(rt.lastPose.y);
+          const cols = [PAL.tomato, PAL.mustard, PAL.teal, '#8E6FC9', PAL.pink];
+          for (let i = 0; i < 18; i++) {
+            const a = (i / 18) * Math.PI * 2;
+            const r = 20 + q * 120, r0 = Math.max(0, r - 28);
+            g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 + q * q * 40).lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r + q * q * 40);
+            g.stroke({ width: 4 * (1 - q) + 1, color: hex(cols[i % cols.length]), alpha: 1 - q, cap: 'round' });
+          }
+          if (q < 0.25) g.circle(cx, cy, 40 * (1 - q * 4) + 10).fill({ color: 0xffffff, alpha: 0.8 * (1 - q * 4) });
+        }
+      }
+    }
+    // Ropes smouldering where a flame touches them.
+    for (const r of sim.ropeViews()) {
+      if (r.cut || !r.heat) continue;
+      let best: [number, number] = [(r.ax + r.bx) / 2, (r.ay + r.by) / 2], bd = Infinity;
+      for (const q of sim.level.parts) {
+        if (q.type !== 'candle') continue;
+        for (let k = 0; k <= 8; k++) {
+          const x = r.ax + ((r.bx - r.ax) * k) / 8, y = r.ay + ((r.by - r.ay) * k) / 8;
+          const dd = (x - q.x * CELL) ** 2 + (y - q.y * CELL - CANDLE.flame) ** 2;
+          if (dd < bd) { bd = dd; best = [x, y]; }
+        }
+      }
+      const k = Math.min(1, r.heat / 24);
+      g.circle(sx(best[0]), sy(best[1]), 6 + 6 * k).fill({ color: hex(PAL.flame), alpha: 0.5 + 0.3 * Math.sin(t * 0.7) });
+      flame(g, sx(best[0]), sy(best[1]) + 4, 0.6 * k + 0.2, t, 5);
     }
   }
 
@@ -722,6 +945,15 @@ export class View {
         const bIsBalloon = link?.type === 'rope' && this.sim.parts.get(link.b)?.popped;
         const [fx, fy] = bIsBalloon ? [ax, ay] : [bx, by];
         ropePath(() => g.moveTo(fx, fy).quadraticCurveTo(fx + 6, fy + 20, fx + 2, fy + 34 * t + 6));
+        continue;
+      }
+      if (r.burnt || (!sc && r.cut)) {
+        // Burned through: two singed ends dangle.
+        const t = Math.min(1, (this.sim.tick - (r.cutTick ?? 0)) / 18);
+        const ease = 1 - (1 - t) * (1 - t);
+        ropePath(() => g.moveTo(ax, ay).quadraticCurveTo(ax + (mx - ax) * 0.3, ay + 30 * ease, ax + (mx - ax) * (1 - 0.7 * ease), ay + (my - ay) * (1 - 0.7 * ease) + 40 * ease));
+        ropePath(() => g.moveTo(bx, by).quadraticCurveTo(bx + (mx - bx) * 0.3, by - 10 * ease, bx + (mx - bx) * (1 - 0.8 * ease), by + (my - by) * (1 - 0.8 * ease) + 18 * ease));
+        if (sc) sc.visible = false;
         continue;
       }
       if (!sc) {
@@ -852,7 +1084,40 @@ function beltR(d: PartDef): number {
   if (d.type === 'conveyor') return CONVEYOR.r;
   if (d.type === 'waterwheel') return WATERWHEEL.hubR;
   if (d.type === 'motor') return MOTOR.pulleyR;
+  if (d.type === 'pinwheel') return PINWHEEL.hubR;
   return 0.25;
+}
+
+/** A licking flame with its base at (x, y). size < 0 points it down (rocket exhaust). */
+function flame(g: Graphics, x: number, y: number, size: number, t: number, seed: number) {
+  if (Math.abs(size) < 0.05) return;
+  const s = size, f = 1 + Math.sin(t * 0.55 + seed * 1.7) * 0.12 + Math.sin(t * 1.3 + seed) * 0.06;
+  const h = 26 * s * f, w = 9 * Math.abs(s), lean = Math.sin(t * 0.3 + seed) * 3 * Math.abs(s);
+  const shape = (k: number) => {
+    g.moveTo(x - w * k, y).bezierCurveTo(x - w * k * 1.1, y - h * k * 0.5, x + lean - w * 0.2 * k, y - h * k * 0.75, x + lean, y - h * k)
+      .bezierCurveTo(x + lean + w * 0.3 * k, y - h * k * 0.7, x + w * k * 1.1, y - h * k * 0.45, x + w * k, y)
+      .quadraticCurveTo(x, y + w * k * 0.7 * Math.sign(s), x - w * k, y);
+  };
+  shape(1);
+  g.fill({ color: hex(PAL.flame), alpha: 0.95 });
+  shape(0.55);
+  g.fill({ color: hex(PAL.flameLt), alpha: 0.95 });
+}
+
+/** Burning things char (go dark) and fade as they burn up. */
+function burnTint(it: Item, rt: { fireTick?: number }, life: number, tick: number) {
+  if (!it.main) return;
+  if (rt.fireTick === undefined) { it.main.tint = 0xffffff; it.main.alpha = 1; return; }
+  const q = Math.min(1, (tick - rt.fireTick) / life);
+  const c = Math.round(255 - q * 175);
+  it.main.tint = (c << 16) | (Math.round(c * 0.92) << 8) | Math.round(c * 0.85);
+  it.main.alpha = q > 0.7 ? 1 - (q - 0.7) / 0.35 : 1;
+}
+
+/** Where a loose part is now, in cells (for bounds). */
+function posCells(sim: Sim, id: string): { x: number; y: number } {
+  const p = sim.pose(id);
+  return p ? { x: p.x / CELL, y: p.y / CELL } : { x: 0, y: 0 };
 }
 
 function drawTreads(g: Graphics, lenM: number, dist: number) {
@@ -941,7 +1206,8 @@ function livePrims(sim: Sim, d: PartDef): Prim[] {
   if (d.type === 'seesaw') return [...partPrims(d).slice(0, 3), ...at(rt.beam, seesawBeamShape(d.len * CELL, d.pivot * CELL))];
   if (d.type === 'dominoes') return rt.bodies!.flatMap((b: unknown) => at(b, dominoShape()));
   if (d.type === 'balloon') return at(rt.body, balloonShape());
-  if (d.type === 'pin' || d.type === 'fan' || d.type === 'spout' || d.type === 'bell' || d.type === 'drum' || d.type === 'bar' || d.type === 'battery' || d.type === 'bulb' || d.type === 'magnet' || d.type === 'socket' || d.type === 'motor' || d.type === 'tree' || d.type === 'mushroom') return partPrims(d);
+  if (d.type === 'cart') { const [deck, , , mast, sail] = cartShape(); return [...at(rt.body, [deck, mast, sail]), ...rt.bodies!.flatMap((b: unknown) => at(b, [{ k: 'circle', x: 0, y: 0, r: CART.wheel.r }]))]; }
+  if (d.type === 'pin' || d.type === 'fan' || d.type === 'spout' || d.type === 'bell' || d.type === 'drum' || d.type === 'bar' || d.type === 'battery' || d.type === 'bulb' || d.type === 'magnet' || d.type === 'socket' || d.type === 'motor' || d.type === 'tree' || d.type === 'mushroom' || d.type === 'candle' || d.type === 'vent' || d.type === 'pinwheel' || d.type === 'paper' || d.type === 'log') return partPrims(d);
   if (d.type === 'pot') return [...partPrims(d).slice(0, 1), ...at(rt.head, potHeadShape())];
   if (d.type === 'waterwheel') return [...partPrims(d).slice(0, 3), ...at(rt.rotor, waterwheelShape())];
   const start = partPrims(d);

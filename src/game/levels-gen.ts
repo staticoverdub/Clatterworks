@@ -19327,5 +19327,4575 @@ export const GENERATED: Record<string, LevelDef[]> = /*DATA*/{
     "text": "Ball, mushroom, tree, apple! The bounce carried the ball's energy up into the tree, and gravity did the rest."
    }
   }
+ ],
+ "take-off": [
+  {
+   "id": "take-off-1",
+   "set": "wind",
+   "title": "Take Off!",
+   "goal": "The paper plane is ready to fly! Put the fan where it will blow the plane off the shelf, over the fence, to the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 57.5,
+     "y": 18,
+     "len": 13,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 55,
+     "y": 18.6,
+     "dir": -1
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 32,
+     "y": 3,
+     "len": 6,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 31,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 58,
+     "y": 19,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Lift",
+    "text": "As the plane rushed forward, the air pushed up under its wings. That push is called lift, and the faster a plane goes, the more lift it gets."
+   }
+  },
+  {
+   "id": "take-off-2",
+   "set": "wind",
+   "title": "Paper Pilot",
+   "goal": "The paper plane is ready to fly! Put the fan where it will blow the plane off the shelf, over the fence, to the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 8,
+     "y": 13,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 11,
+     "y": 13.6,
+     "dir": 1
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 25,
+     "y": 4,
+     "len": 8,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 26,
+     "y": 0,
+     "w": 38,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 14,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Gliding",
+    "text": "A glider has no engine. It slides down through the air, slowly, trading a little height for a long way forward."
+   }
+  },
+  {
+   "id": "take-off-3",
+   "set": "wind",
+   "title": "Fly Away",
+   "goal": "The paper plane is ready to fly! Put the fan where it will blow the plane off the shelf, over the fence, to the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 56,
+     "y": 14,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 51,
+     "y": 14.6,
+     "dir": -1
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 35,
+     "y": 2,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 34,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 54,
+     "y": 15,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Lift",
+    "text": "As the plane rushed forward, the air pushed up under its wings. That push is called lift, and the faster a plane goes, the more lift it gets."
+   }
+  },
+  {
+   "id": "take-off-4",
+   "set": "wind",
+   "title": "Air Mail",
+   "goal": "The paper plane is ready to fly! Put the fan where it will blow the plane off the shelf, over the fence, to the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 8.5,
+     "y": 16,
+     "len": 17,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 12,
+     "y": 16.6,
+     "dir": 1
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 27,
+     "y": 3.5,
+     "len": 7,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 28,
+     "y": 0,
+     "w": 36,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 17,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Gliding",
+    "text": "A glider has no engine. It slides down through the air, slowly, trading a little height for a long way forward."
+   }
+  },
+  {
+   "id": "take-off-5",
+   "set": "wind",
+   "title": "First Flight",
+   "goal": "The paper plane is ready to fly! Put the fan where it will blow the plane off the shelf, over the fence, to the star.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 58,
+     "y": 13,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 56,
+     "y": 13.6,
+     "dir": -1
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 33,
+     "y": 2,
+     "len": 4,
+     "rot": 18
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 0,
+     "w": 32,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 59,
+     "y": 14,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Lift",
+    "text": "As the plane rushed forward, the air pushed up under its wings. That push is called lift, and the faster a plane goes, the more lift it gets."
+   }
+  }
+ ],
+ "hangar": [
+  {
+   "id": "hangar-1",
+   "set": "wind",
+   "title": "Into the Hangar",
+   "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
+   "parts": [
+    {
+     "id": "floor",
+     "type": "plank",
+     "x": 56,
+     "y": 7,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 56,
+     "y": 14,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 49,
+     "y": 7.5,
+     "w": 14,
+     "h": 6,
+     "target": "plane"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plane",
+      "dir": 1
+     },
+     "count": 1,
+     "ids": [
+      "plane"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 2,
+     "y": 28,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Gliding",
+    "text": "The plane fell at first, then the air caught its wings and it glided. The higher you let go, the further it flies."
+   }
+  },
+  {
+   "id": "hangar-2",
+   "set": "wind",
+   "title": "Landing Strip",
+   "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
+   "parts": [
+    {
+     "id": "floor",
+     "type": "plank",
+     "x": 6,
+     "y": 8,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 6,
+     "y": 15,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 1,
+     "y": 8.5,
+     "w": 10,
+     "h": 6,
+     "target": "plane"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plane",
+      "dir": -1
+     },
+     "count": 1,
+     "ids": [
+      "plane"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 42,
+     "y": 24,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Height",
+    "text": "Height is a kind of stored-up energy. A glider spends its height a little at a time to keep flying forward."
+   }
+  },
+  {
+   "id": "hangar-3",
+   "set": "wind",
+   "title": "Safe Landing",
+   "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
+   "parts": [
+    {
+     "id": "floor",
+     "type": "plank",
+     "x": 58.5,
+     "y": 4,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 58.5,
+     "y": 10,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 54,
+     "y": 4.5,
+     "w": 9,
+     "h": 5,
+     "target": "plane"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plane",
+      "dir": 1
+     },
+     "count": 1,
+     "ids": [
+      "plane"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 2,
+     "y": 27,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Gliding",
+    "text": "The plane fell at first, then the air caught its wings and it glided. The higher you let go, the further it flies."
+   }
+  },
+  {
+   "id": "hangar-4",
+   "set": "wind",
+   "title": "Park the Plane",
+   "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
+   "parts": [
+    {
+     "id": "floor",
+     "type": "plank",
+     "x": 56,
+     "y": 7,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 56,
+     "y": 13,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 49,
+     "y": 7.5,
+     "w": 14,
+     "h": 5,
+     "target": "plane"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plane",
+      "dir": 1
+     },
+     "count": 1,
+     "ids": [
+      "plane"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 2,
+     "y": 28,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Height",
+    "text": "Height is a kind of stored-up energy. A glider spends its height a little at a time to keep flying forward."
+   }
+  },
+  {
+   "id": "hangar-5",
+   "set": "wind",
+   "title": "Home Base",
+   "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
+   "parts": [
+    {
+     "id": "floor",
+     "type": "plank",
+     "x": 58,
+     "y": 17,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 58,
+     "y": 24,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 53,
+     "y": 17.5,
+     "w": 10,
+     "h": 6,
+     "target": "plane"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plane",
+      "dir": 1
+     },
+     "count": 1,
+     "ids": [
+      "plane"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 18,
+     "y": 34,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Gliding",
+    "text": "The plane fell at first, then the air caught its wings and it glided. The higher you let go, the further it flies."
+   }
+  },
+  {
+   "id": "hangar-6",
+   "set": "wind",
+   "title": "Touchdown",
+   "goal": "Fly the paper plane into its hangar! Where should you let it go, so it glides right in?",
+   "parts": [
+    {
+     "id": "floor",
+     "type": "plank",
+     "x": 58,
+     "y": 17,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "roof",
+     "type": "plank",
+     "x": 58,
+     "y": 25,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 53,
+     "y": 17.5,
+     "w": 10,
+     "h": 7,
+     "target": "plane"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plane",
+      "dir": 1
+     },
+     "count": 1,
+     "ids": [
+      "plane"
+     ]
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 18,
+     "y": 34,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Height",
+    "text": "Height is a kind of stored-up energy. A glider spends its height a little at a time to keep flying forward."
+   }
+  }
+ ],
+ "updraft": [
+  {
+   "id": "updraft-1",
+   "set": "wind",
+   "title": "Ride the Breeze",
+   "goal": "The star is up high, higher than the plane can glide! Put the air vent where the rising air will lift the plane up to it.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 58.5,
+     "y": 12,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "fan",
+     "type": "fan",
+     "x": 62,
+     "y": 13,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 56,
+     "y": 12.6,
+     "dir": -1
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 7,
+     "y": 12,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 1,
+     "y": 12.5,
+     "w": 12,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "vent"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 20,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Updraft",
+    "text": "Air blowing upwards is called an updraft. Birds and gliders ride updrafts to climb high without flapping or engines."
+   }
+  },
+  {
+   "id": "updraft-2",
+   "set": "wind",
+   "title": "Updraft",
+   "goal": "The star is up high, higher than the plane can glide! Put the air vent where the rising air will lift the plane up to it.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 5.5,
+     "y": 11,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "fan",
+     "type": "fan",
+     "x": 2,
+     "y": 12,
+     "dir": 1
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 8,
+     "y": 11.6,
+     "dir": 1
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 56.5,
+     "y": 12,
+     "len": 15,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 50,
+     "y": 12.5,
+     "w": 13,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "vent"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 30,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Two pushes",
+    "text": "The rising air pushed the plane up while it kept flying forward. Up plus forward carried it higher than where it started!"
+   }
+  },
+  {
+   "id": "updraft-3",
+   "set": "wind",
+   "title": "Air Lift",
+   "goal": "The star is up high, higher than the plane can glide! Put the air vent where the rising air will lift the plane up to it.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 59,
+     "y": 12,
+     "len": 10,
+     "rot": 0
+    },
+    {
+     "id": "fan",
+     "type": "fan",
+     "x": 62,
+     "y": 13,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 57,
+     "y": 12.6,
+     "dir": -1
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 5.5,
+     "y": 12,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 1,
+     "y": 12.5,
+     "w": 9,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "vent"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 17,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Updraft",
+    "text": "Air blowing upwards is called an updraft. Birds and gliders ride updrafts to climb high without flapping or engines."
+   }
+  },
+  {
+   "id": "updraft-4",
+   "set": "wind",
+   "title": "High Nest",
+   "goal": "The star is up high, higher than the plane can glide! Put the air vent where the rising air will lift the plane up to it.",
+   "parts": [
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 58.5,
+     "y": 13,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "fan",
+     "type": "fan",
+     "x": 62,
+     "y": 14,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 56,
+     "y": 13.6,
+     "dir": -1
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 6.5,
+     "y": 13,
+     "len": 13,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 1,
+     "y": 13.5,
+     "w": 11,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "vent"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 19,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Two pushes",
+    "text": "The rising air pushed the plane up while it kept flying forward. Up plus forward carried it higher than where it started!"
+   }
+  }
+ ],
+ "sail-away": [
+  {
+   "id": "sail-away-1",
+   "set": "wind",
+   "title": "Sail Away",
+   "goal": "Sail the cart onto the button, and the scissors will drop the star!",
+   "parts": [
+    {
+     "id": "cart",
+     "type": "cart",
+     "x": 11,
+     "y": 1
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 44,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 48,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 56,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 56,
+     "y": 20,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 52,
+     "y": 0,
+     "w": 12,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Sails",
+    "text": "The sail is big, so it catches lots of air. The more air pushes on it, the bigger the push on the cart."
+   }
+  },
+  {
+   "id": "sail-away-2",
+   "set": "wind",
+   "title": "Land Yacht",
+   "goal": "Sail the cart onto the button, and the scissors will drop the star!",
+   "parts": [
+    {
+     "id": "cart",
+     "type": "cart",
+     "x": 14,
+     "y": 1
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 36,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 40,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 48,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 48,
+     "y": 20,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 44,
+     "y": 0,
+     "w": 20,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 8,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Wheels",
+    "text": "Wheels roll instead of scraping along, so the cart moves easily. That's why almost everything that travels has wheels!"
+   }
+  },
+  {
+   "id": "sail-away-3",
+   "set": "wind",
+   "title": "Wind Wagon",
+   "goal": "Sail the cart onto the button, and the scissors will drop the star!",
+   "parts": [
+    {
+     "id": "cart",
+     "type": "cart",
+     "x": 9,
+     "y": 1
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 44,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 48,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 56,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 56,
+     "y": 20,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 52,
+     "y": 0,
+     "w": 12,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 3,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Sails",
+    "text": "The sail is big, so it catches lots of air. The more air pushes on it, the bigger the push on the cart."
+   }
+  },
+  {
+   "id": "sail-away-4",
+   "set": "wind",
+   "title": "Breezy Ride",
+   "goal": "Sail the cart onto the button, and the scissors will drop the star!",
+   "parts": [
+    {
+     "id": "cart",
+     "type": "cart",
+     "x": 8,
+     "y": 1
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 38,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 42,
+     "y": 1.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 50,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 50,
+     "y": 20,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 46,
+     "y": 0,
+     "w": 18,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star",
+     "cutBy": "button"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 3,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Wheels",
+    "text": "Wheels roll instead of scraping along, so the cart moves easily. That's why almost everything that travels has wheels!"
+   }
+  }
+ ],
+ "wind-power": [
+  {
+   "id": "wind-power-1",
+   "set": "wind",
+   "title": "Wind Power",
+   "goal": "The belt joins the pinwheel to the conveyor. Spin the pinwheel with the fan so the conveyor carries the star off the end!",
+   "parts": [
+    {
+     "id": "pinwheel",
+     "type": "pinwheel",
+     "x": 20,
+     "y": 10
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 29,
+     "y": 13,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 33,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 46,
+     "y": 0,
+     "w": 18,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "stand",
+     "type": "plank",
+     "x": 20,
+     "y": 5.6,
+     "len": 6,
+     "rot": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "pinwheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": -1
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 25,
+      "y": 6,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 7,
+     "rot": 12
+    }
+   ],
+   "lesson": {
+    "word": "Wind power",
+    "text": "The moving air spun the pinwheel, and the belt carried the spin to the conveyor. Windmills turn wind into work, just like that!"
+   }
+  },
+  {
+   "id": "wind-power-2",
+   "set": "wind",
+   "title": "Spin Me Round",
+   "goal": "The belt joins the pinwheel to the conveyor. Spin the pinwheel with the fan so the conveyor carries the star off the end!",
+   "parts": [
+    {
+     "id": "pinwheel",
+     "type": "pinwheel",
+     "x": 18,
+     "y": 5
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 28,
+     "y": 16,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 32,
+     "y": 18,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 45,
+     "y": 0,
+     "w": 19,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "stand",
+     "type": "plank",
+     "x": 18,
+     "y": 0.5999999999999996,
+     "len": 6,
+     "rot": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "pinwheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 23,
+      "y": 1,
+      "rot": 12
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 4,
+     "y": 2,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Direction",
+    "text": "Wind from one side turned the pinwheel one way. Wind from the other side would turn it backwards, and the conveyor too!"
+   }
+  },
+  {
+   "id": "wind-power-3",
+   "set": "wind",
+   "title": "Pinwheel Power",
+   "goal": "The belt joins the pinwheel to the conveyor. Spin the pinwheel with the fan so the conveyor carries the star off the end!",
+   "parts": [
+    {
+     "id": "pinwheel",
+     "type": "pinwheel",
+     "x": 21,
+     "y": 5
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 31,
+     "y": 16,
+     "len": 18
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 35,
+     "y": 18,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 49,
+     "y": 0,
+     "w": 15,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "stand",
+     "type": "plank",
+     "x": 21,
+     "y": 0.5999999999999996,
+     "len": 6,
+     "rot": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "pinwheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 26,
+      "y": 1,
+      "rot": 12
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 2,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Wind power",
+    "text": "The moving air spun the pinwheel, and the belt carried the spin to the conveyor. Windmills turn wind into work, just like that!"
+   }
+  },
+  {
+   "id": "wind-power-4",
+   "set": "wind",
+   "title": "Breeze Machine",
+   "goal": "The belt joins the pinwheel to the conveyor. Spin the pinwheel with the fan so the conveyor carries the star off the end!",
+   "parts": [
+    {
+     "id": "pinwheel",
+     "type": "pinwheel",
+     "x": 19,
+     "y": 7
+    },
+    {
+     "id": "conveyor",
+     "type": "conveyor",
+     "x": 28,
+     "y": 13,
+     "len": 17
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 32,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 45,
+     "y": 0,
+     "w": 19,
+     "h": 8,
+     "target": "star"
+    },
+    {
+     "id": "stand",
+     "type": "plank",
+     "x": 19,
+     "y": 2.5999999999999996,
+     "len": 6,
+     "rot": 0
+    }
+   ],
+   "links": [
+    {
+     "id": "belt",
+     "type": "belt",
+     "from": "pinwheel",
+     "to": "conveyor"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "fan",
+      "dir": 1
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 24,
+      "y": 3,
+      "rot": 12
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Direction",
+    "text": "Wind from one side turned the pinwheel one way. Wind from the other side would turn it backwards, and the conveyor too!"
+   }
+  }
+ ],
+ "grand-wind": [
+  {
+   "id": "grand-wind-1",
+   "set": "wind",
+   "title": "Flight Control",
+   "goal": "The button switches on the fan, and the fan launches the plane. Get the ball onto the button!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 4,
+     "y": 31,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 19,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 23,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 30,
+     "y": 15,
+     "len": 10,
+     "rot": 0
+    },
+    {
+     "id": "fan",
+     "type": "fan",
+     "x": 26,
+     "y": 16,
+     "dir": 1,
+     "startBy": "button"
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 30,
+     "y": 15.6,
+     "dir": 1
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 43,
+     "y": 3,
+     "len": 6,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 44,
+     "y": 0,
+     "w": 20,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Ball, button, fan, plane, star! Each part passed the action on to the next, and the last one flew."
+   }
+  },
+  {
+   "id": "grand-wind-2",
+   "set": "wind",
+   "title": "Air Show",
+   "goal": "The button switches on the fan, and the fan launches the plane. Get the ball onto the button!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 19,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 23,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 30.5,
+     "y": 17,
+     "len": 11,
+     "rot": 0
+    },
+    {
+     "id": "fan",
+     "type": "fan",
+     "x": 26,
+     "y": 18,
+     "dir": 1,
+     "startBy": "button"
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 30,
+     "y": 17.6,
+     "dir": 1
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 43,
+     "y": 3,
+     "len": 6,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 44,
+     "y": 0,
+     "w": 20,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 12
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 7,
+     "y": 3,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Switch",
+    "text": "The button switched the fan on from far away. Switches let one small push start something big."
+   }
+  },
+  {
+   "id": "grand-wind-3",
+   "set": "wind",
+   "title": "Mission Control",
+   "goal": "The button switches on the fan, and the fan launches the plane. Get the ball onto the button!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 20,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 24,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 32,
+     "y": 19,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "fan",
+     "type": "fan",
+     "x": 27,
+     "y": 20,
+     "dir": 1,
+     "startBy": "button"
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 31,
+     "y": 19.6,
+     "dir": 1
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 49,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 50,
+     "y": 0,
+     "w": 14,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Ball, button, fan, plane, star! Each part passed the action on to the next, and the last one flew."
+   }
+  },
+  {
+   "id": "grand-wind-4",
+   "set": "wind",
+   "title": "Paper Airport",
+   "goal": "The button switches on the fan, and the fan launches the plane. Get the ball onto the button!",
+   "parts": [
+    {
+     "id": "ball",
+     "type": "ball",
+     "x": 3,
+     "y": 32,
+     "kind": "bowling"
+    },
+    {
+     "id": "button",
+     "type": "button",
+     "x": 16,
+     "y": 0
+    },
+    {
+     "id": "stop",
+     "type": "plank",
+     "x": 20,
+     "y": 2,
+     "len": 4,
+     "rot": 6
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 29,
+     "y": 19,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "fan",
+     "type": "fan",
+     "x": 23,
+     "y": 20,
+     "dir": 1,
+     "startBy": "button"
+    },
+    {
+     "id": "star",
+     "type": "plane",
+     "x": 27,
+     "y": 19.6,
+     "dir": 1
+    },
+    {
+     "id": "fence",
+     "type": "plank",
+     "x": 44,
+     "y": 3.5,
+     "len": 7,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 45,
+     "y": 0,
+     "w": 19,
+     "h": 6,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "plank",
+      "rot": 0,
+      "len": 14
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 5,
+     "y": 8,
+     "rot": 20
+    }
+   ],
+   "lesson": {
+    "word": "Switch",
+    "text": "The button switched the fan on from far away. Switches let one small push start something big."
+   }
+  }
+ ],
+ "paper-trap": [
+  {
+   "id": "paper-trap-1",
+   "set": "fire",
+   "title": "Hot Seat",
+   "goal": "The ball is sitting on a sheet of paper. Stand the candle on the little ledge to burn the paper away, so the ball drops into the star!",
+   "parts": [
+    {
+     "id": "floorL",
+     "type": "plank",
+     "x": 20.5,
+     "y": 10,
+     "len": 41,
+     "rot": 0
+    },
+    {
+     "id": "floorR",
+     "type": "plank",
+     "x": 56.5,
+     "y": 10,
+     "len": 15,
+     "rot": 0
+    },
+    {
+     "id": "paper",
+     "type": "paper",
+     "x": 45,
+     "y": 10.6,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 45,
+     "y": 12,
+     "kind": "rubber"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 42.5,
+     "y": 7.6,
+     "len": 3,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 39,
+     "y": 0,
+     "w": 12,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 43,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Burning",
+    "text": "The flame heated the paper until it caught fire. Paper burns quickly, and with nothing left to hold it up, down went the ball!"
+   }
+  },
+  {
+   "id": "paper-trap-2",
+   "set": "fire",
+   "title": "Trap Door",
+   "goal": "The ball is sitting on a sheet of paper. Stand the candle on the little ledge to burn the paper away, so the ball drops into the star!",
+   "parts": [
+    {
+     "id": "floorL",
+     "type": "plank",
+     "x": 19.5,
+     "y": 12,
+     "len": 39,
+     "rot": 0
+    },
+    {
+     "id": "floorR",
+     "type": "plank",
+     "x": 55.5,
+     "y": 12,
+     "len": 17,
+     "rot": 0
+    },
+    {
+     "id": "paper",
+     "type": "paper",
+     "x": 43,
+     "y": 12.6,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 43,
+     "y": 14,
+     "kind": "rubber"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 45.5,
+     "y": 9.6,
+     "len": 3,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 37,
+     "y": 0,
+     "w": 12,
+     "h": 9,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 45,
+     "y": 10,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Fire",
+    "text": "Fire needs three things: something to burn, heat, and air. Take any one away and the fire goes out. Real fire is hot and dangerous, so only grown-ups light it!"
+   }
+  },
+  {
+   "id": "paper-trap-3",
+   "set": "fire",
+   "title": "Paper Floor",
+   "goal": "The ball is sitting on a sheet of paper. Stand the candle on the little ledge to burn the paper away, so the ball drops into the star!",
+   "parts": [
+    {
+     "id": "floorL",
+     "type": "plank",
+     "x": 16,
+     "y": 10,
+     "len": 32,
+     "rot": 0
+    },
+    {
+     "id": "floorR",
+     "type": "plank",
+     "x": 52,
+     "y": 10,
+     "len": 24,
+     "rot": 0
+    },
+    {
+     "id": "paper",
+     "type": "paper",
+     "x": 36,
+     "y": 10.6,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 36,
+     "y": 12,
+     "kind": "rubber"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 33.5,
+     "y": 7.6,
+     "len": 3,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 30,
+     "y": 0,
+     "w": 12,
+     "h": 7,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 34,
+     "y": 8,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Burning",
+    "text": "The flame heated the paper until it caught fire. Paper burns quickly, and with nothing left to hold it up, down went the ball!"
+   }
+  },
+  {
+   "id": "paper-trap-4",
+   "set": "fire",
+   "title": "Burn the Bridge",
+   "goal": "The ball is sitting on a sheet of paper. Stand the candle on the little ledge to burn the paper away, so the ball drops into the star!",
+   "parts": [
+    {
+     "id": "floorL",
+     "type": "plank",
+     "x": 21,
+     "y": 8,
+     "len": 42,
+     "rot": 0
+    },
+    {
+     "id": "floorR",
+     "type": "plank",
+     "x": 57,
+     "y": 8,
+     "len": 14,
+     "rot": 0
+    },
+    {
+     "id": "paper",
+     "type": "paper",
+     "x": 46,
+     "y": 8.6,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 46,
+     "y": 10,
+     "kind": "rubber"
+    },
+    {
+     "id": "ledge",
+     "type": "plank",
+     "x": 43.5,
+     "y": 5.6,
+     "len": 3,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 40,
+     "y": 0,
+     "w": 12,
+     "h": 5,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 44,
+     "y": 6,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Fire",
+    "text": "Fire needs three things: something to burn, heat, and air. Take any one away and the fire goes out. Real fire is hot and dangerous, so only grown-ups light it!"
+   }
+  }
+ ],
+ "fire-climb": [
+  {
+   "id": "fire-climb-1",
+   "set": "fire",
+   "title": "Fire Climbs",
+   "goal": "Burn through the rope to drop the star! Which paper fuse leads to the rope? Light it with the candle.",
+   "parts": [
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 32,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 32,
+     "y": 10,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 39,
+     "y": 9,
+     "len": 18,
+     "rot": 18
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 35.7,
+     "y": 18.2,
+     "len": 6.600000000000001,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 29,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 35.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 28.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "decoy0",
+     "type": "paper",
+     "x": 49,
+     "y": 8.5,
+     "len": 17,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 51,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 37,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Heat rises",
+    "text": "Hot air rises, so fire climbs upwards. The flame ran up the paper all the way to the rope and burned right through it."
+   }
+  },
+  {
+   "id": "fire-climb-2",
+   "set": "fire",
+   "title": "Up in Flames",
+   "goal": "Burn through the rope to drop the star! Which paper fuse leads to the rope? Light it with the candle.",
+   "parts": [
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 26,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 26,
+     "y": 14,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 33,
+     "y": 11,
+     "len": 22,
+     "rot": 18
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 29.700000000000003,
+     "y": 22.2,
+     "len": 6.600000000000001,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 23,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 29.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 22.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "decoy0",
+     "type": "paper",
+     "x": 53,
+     "y": 5,
+     "len": 10,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 55,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 31,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Fuse",
+    "text": "A fuse is a long strip that carries fire from one place to another, slowly, so you can light it from far away."
+   }
+  },
+  {
+   "id": "fire-climb-3",
+   "set": "fire",
+   "title": "Hot Air Rises",
+   "goal": "Burn through the rope to drop the star! Which paper fuse leads to the rope? Light it with the candle.",
+   "parts": [
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 19,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 19,
+     "y": 13,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 26,
+     "y": 9.5,
+     "len": 19,
+     "rot": 18
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 22.700000000000003,
+     "y": 19.2,
+     "len": 6.600000000000001,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 16,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 22.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 15.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "decoy0",
+     "type": "paper",
+     "x": 37,
+     "y": 7,
+     "len": 14,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 39,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 24,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Heat rises",
+    "text": "Hot air rises, so fire climbs upwards. The flame ran up the paper all the way to the rope and burned right through it."
+   }
+  },
+  {
+   "id": "fire-climb-4",
+   "set": "fire",
+   "title": "The Fuse",
+   "goal": "Burn through the rope to drop the star! Which paper fuse leads to the rope? Light it with the candle.",
+   "parts": [
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 20,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 20,
+     "y": 10,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 27,
+     "y": 9.5,
+     "len": 19,
+     "rot": 18
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 23.700000000000003,
+     "y": 19.2,
+     "len": 6.600000000000001,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 17,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 23.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 16.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "decoy0",
+     "type": "paper",
+     "x": 35,
+     "y": 4,
+     "len": 8,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 37,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 25,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Fuse",
+    "text": "A fuse is a long strip that carries fire from one place to another, slowly, so you can light it from far away."
+   }
+  },
+  {
+   "id": "fire-climb-5",
+   "set": "fire",
+   "title": "Which Fuse?",
+   "goal": "Burn through the rope to drop the star! Which paper fuse leads to the rope? Light it with the candle.",
+   "parts": [
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 34,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 34,
+     "y": 10,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 41,
+     "y": 9,
+     "len": 18,
+     "rot": 18
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 37.7,
+     "y": 18.2,
+     "len": 6.600000000000001,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 31,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 37.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 30.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "decoy1",
+     "type": "paper",
+     "x": 51,
+     "y": 5,
+     "len": 10,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 53,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 39,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Heat rises",
+    "text": "Hot air rises, so fire climbs upwards. The flame ran up the paper all the way to the rope and burned right through it."
+   }
+  },
+  {
+   "id": "fire-climb-6",
+   "set": "fire",
+   "title": "Burning Up",
+   "goal": "Burn through the rope to drop the star! Which paper fuse leads to the rope? Light it with the candle.",
+   "parts": [
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 30,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 30,
+     "y": 9,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 37,
+     "y": 7,
+     "len": 14,
+     "rot": 18
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 33.7,
+     "y": 14.2,
+     "len": 6.600000000000001,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 27,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 33.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 26.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "decoy0",
+     "type": "paper",
+     "x": 50,
+     "y": 6.5,
+     "len": 13,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 52,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 35,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Fuse",
+    "text": "A fuse is a long strip that carries fire from one place to another, slowly, so you can light it from far away."
+   }
+  }
+ ],
+ "fire-relay": [
+  {
+   "id": "fire-relay-1",
+   "set": "fire",
+   "title": "Pass the Flame",
+   "goal": "The fire can't jump the gap! Lay the paper where it will carry the flame from one log to the other.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 7,
+     "y": 0
+    },
+    {
+     "id": "log",
+     "type": "log",
+     "x": 15,
+     "y": 2.5,
+     "len": 12,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 31.75,
+     "y": 2.5,
+     "len": 5.5,
+     "rot": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 46,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 46,
+     "y": 12,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 35,
+     "y": 10,
+     "len": 14,
+     "rot": 6
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 40.3,
+     "y": 17.2,
+     "len": 10.600000000000001,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 43,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 42.5,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 49.5,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "paper",
+      "len": 12,
+      "rot": 0
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 27,
+     "y": 4,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Spreading",
+    "text": "Fire spreads from one thing that burns to the next one touching it. Your paper filled the gap, so the fire could keep on going."
+   }
+  },
+  {
+   "id": "fire-relay-2",
+   "set": "fire",
+   "title": "Fire Relay",
+   "goal": "The fire can't jump the gap! Lay the paper where it will carry the flame from one log to the other.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 8,
+     "y": 0
+    },
+    {
+     "id": "log",
+     "type": "log",
+     "x": 14,
+     "y": 2.5,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 28.75,
+     "y": 2.5,
+     "len": 5.5,
+     "rot": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 44,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 44,
+     "y": 12,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 32,
+     "y": 11,
+     "len": 16,
+     "rot": 6
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 37.8,
+     "y": 19.2,
+     "len": 11.600000000000001,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 41,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 40.5,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 47.5,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "paper",
+      "len": 12,
+      "rot": 0
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 24,
+     "y": 4,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Fuel",
+    "text": "Things that burn, like paper and wood, are called fuel. No fuel in the way, no fire: that's why the gap stopped it."
+   }
+  },
+  {
+   "id": "fire-relay-3",
+   "set": "fire",
+   "title": "Mind the Gap",
+   "goal": "The fire can't jump the gap! Lay the paper where it will carry the flame from one log to the other.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 58,
+     "y": 0
+    },
+    {
+     "id": "log",
+     "type": "log",
+     "x": 52,
+     "y": 2.5,
+     "len": 8,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 38.75,
+     "y": 2.5,
+     "len": 4.5,
+     "rot": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 17,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 17,
+     "y": 15,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 36,
+     "y": 12.5,
+     "len": 19,
+     "rot": 18
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 26.700000000000003,
+     "y": 22.2,
+     "len": 18.6,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 14,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 20.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 13.5,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "paper",
+      "len": 11,
+      "rot": 0
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 42,
+     "y": 4,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Spreading",
+    "text": "Fire spreads from one thing that burns to the next one touching it. Your paper filled the gap, so the fire could keep on going."
+   }
+  },
+  {
+   "id": "fire-relay-4",
+   "set": "fire",
+   "title": "Bridge the Fire",
+   "goal": "The fire can't jump the gap! Lay the paper where it will carry the flame from one log to the other.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 7,
+     "y": 0
+    },
+    {
+     "id": "log",
+     "type": "log",
+     "x": 14,
+     "y": 2.5,
+     "len": 10,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 27.25,
+     "y": 2.5,
+     "len": 4.5,
+     "rot": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 52,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 52,
+     "y": 13,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 30,
+     "y": 10.5,
+     "len": 15,
+     "rot": 6
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 40.8,
+     "y": 18.2,
+     "len": 21.6,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 49,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 48.5,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 55.5,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "paper",
+      "len": 10,
+      "rot": 0
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 20,
+     "y": 4,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Fuel",
+    "text": "Things that burn, like paper and wood, are called fuel. No fuel in the way, no fire: that's why the gap stopped it."
+   }
+  },
+  {
+   "id": "fire-relay-5",
+   "set": "fire",
+   "title": "Burning Path",
+   "goal": "The fire can't jump the gap! Lay the paper where it will carry the flame from one log to the other.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 6,
+     "y": 0
+    },
+    {
+     "id": "log",
+     "type": "log",
+     "x": 12.5,
+     "y": 2.5,
+     "len": 9,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 23.75,
+     "y": 2.5,
+     "len": 3.5,
+     "rot": 0
+    },
+    {
+     "id": "hook",
+     "type": "hook",
+     "x": 50,
+     "y": 34
+    },
+    {
+     "id": "star",
+     "type": "crate",
+     "x": 50,
+     "y": 10,
+     "star": true
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 26,
+     "y": 9.5,
+     "len": 13,
+     "rot": 6
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 37.8,
+     "y": 16.2,
+     "len": 23.6,
+     "rot": 0
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 47,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 46.5,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 53.5,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [
+    {
+     "id": "rope",
+     "type": "rope",
+     "a": "hook",
+     "b": "star"
+    }
+   ],
+   "bin": [
+    {
+     "part": {
+      "type": "paper",
+      "len": 9,
+      "rot": 0
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 17,
+     "y": 4,
+     "rot": 23
+    }
+   ],
+   "lesson": {
+    "word": "Spreading",
+    "text": "Fire spreads from one thing that burns to the next one touching it. Your paper filled the gap, so the fire could keep on going."
+   }
+  }
+ ],
+ "rocket-ding": [
+  {
+   "id": "rocket-ding-1",
+   "set": "fire",
+   "title": "Rocket Bell",
+   "goal": "Ring the bell! Light the right rocket with the candle. Which one is under the bell?",
+   "parts": [
+    {
+     "id": "rocket1",
+     "type": "rocket",
+     "x": 54,
+     "y": 1
+    },
+    {
+     "id": "rocket2",
+     "type": "rocket",
+     "x": 43,
+     "y": 1
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 54,
+     "y": 20.25,
+     "note": 7,
+     "hang": 15.649999999999999
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ]
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 41,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 51,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Thrust",
+    "text": "The rocket's burning fuel blasted hot gas down, and that pushed the rocket up. That push is called thrust."
+   }
+  },
+  {
+   "id": "rocket-ding-2",
+   "set": "fire",
+   "title": "Ding Dong Whoosh",
+   "goal": "Ring the bell! Light the right rocket with the candle. Which one is under the bell?",
+   "parts": [
+    {
+     "id": "rocket1",
+     "type": "rocket",
+     "x": 9,
+     "y": 1
+    },
+    {
+     "id": "rocket2",
+     "type": "rocket",
+     "x": 21,
+     "y": 1
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 9,
+     "y": 21.25,
+     "note": 4,
+     "hang": 14.649999999999999
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ]
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 23,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Push back",
+    "text": "The rocket pushed the hot gas down, and the gas pushed the rocket up just as hard. Every push gets a push back!"
+   }
+  },
+  {
+   "id": "rocket-ding-3",
+   "set": "fire",
+   "title": "Sky Chime",
+   "goal": "Ring the bell! Light the right rocket with the candle. Which one is under the bell?",
+   "parts": [
+    {
+     "id": "rocket1",
+     "type": "rocket",
+     "x": 50,
+     "y": 1
+    },
+    {
+     "id": "rocket2",
+     "type": "rocket",
+     "x": 39,
+     "y": 1
+    },
+    {
+     "id": "rocket3",
+     "type": "rocket",
+     "x": 29,
+     "y": 1
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 39,
+     "y": 24.25,
+     "note": 1,
+     "hang": 11.649999999999999
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 64,
+     "y": 0,
+     "notes": [
+      "bell"
+     ]
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 48,
+      "y": 0,
+      "rot": 0
+     }
+    ],
+    [
+     {
+      "slot": 0,
+      "x": 27,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 36,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Thrust",
+    "text": "The rocket's burning fuel blasted hot gas down, and that pushed the rocket up. That push is called thrust."
+   }
+  },
+  {
+   "id": "rocket-ding-4",
+   "set": "fire",
+   "title": "Blast Off!",
+   "goal": "Ring the bell! Light the right rocket with the candle. Which one is under the bell?",
+   "parts": [
+    {
+     "id": "rocket1",
+     "type": "rocket",
+     "x": 8,
+     "y": 1
+    },
+    {
+     "id": "rocket2",
+     "type": "rocket",
+     "x": 20,
+     "y": 1
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 20,
+     "y": 20.25,
+     "note": 2,
+     "hang": 15.649999999999999
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ]
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 10,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 17,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Push back",
+    "text": "The rocket pushed the hot gas down, and the gas pushed the rocket up just as hard. Every push gets a push back!"
+   }
+  },
+  {
+   "id": "rocket-ding-5",
+   "set": "fire",
+   "title": "Lift-Off Bell",
+   "goal": "Ring the bell! Light the right rocket with the candle. Which one is under the bell?",
+   "parts": [
+    {
+     "id": "rocket1",
+     "type": "rocket",
+     "x": 11,
+     "y": 1
+    },
+    {
+     "id": "rocket2",
+     "type": "rocket",
+     "x": 25,
+     "y": 1
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 11,
+     "y": 26.25,
+     "note": 4,
+     "hang": 9.649999999999999
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ]
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 27,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 8,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Thrust",
+    "text": "The rocket's burning fuel blasted hot gas down, and that pushed the rocket up. That push is called thrust."
+   }
+  },
+  {
+   "id": "rocket-ding-6",
+   "set": "fire",
+   "title": "Firework Fanfare",
+   "goal": "Ring the bell! Light the right rocket with the candle. Which one is under the bell?",
+   "parts": [
+    {
+     "id": "rocket1",
+     "type": "rocket",
+     "x": 9,
+     "y": 1
+    },
+    {
+     "id": "rocket2",
+     "type": "rocket",
+     "x": 22,
+     "y": 1
+    },
+    {
+     "id": "bell",
+     "type": "bell",
+     "x": 9,
+     "y": 25.25,
+     "note": 6,
+     "hang": 10.649999999999999
+    },
+    {
+     "id": "tune",
+     "type": "tune",
+     "x": 0,
+     "y": 0,
+     "notes": [
+      "bell"
+     ]
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "candle"
+     },
+     "count": 1
+    }
+   ],
+   "wrong": [
+    [
+     {
+      "slot": 0,
+      "x": 24,
+      "y": 0,
+      "rot": 0
+     }
+    ]
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 6,
+     "y": 0,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Push back",
+    "text": "The rocket pushed the hot gas down, and the gas pushed the rocket up just as hard. Every push gets a push back!"
+   }
+  }
+ ],
+ "rocket-apple": [
+  {
+   "id": "rocket-apple-1",
+   "set": "fire",
+   "title": "Apple Rocket",
+   "goal": "Shake the apple out of the tree! Stand the rocket by the candle, right under the leafy top of the tree.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 32,
+     "y": 0
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 27,
+     "y": 0,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 25,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 20.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 26,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 20,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "rocket"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 29,
+     "y": 2,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Thrust",
+    "text": "The rocket's burning fuel blasted hot gas down, and that pushed the rocket up. That push is called thrust."
+   }
+  },
+  {
+   "id": "rocket-apple-2",
+   "set": "fire",
+   "title": "Shake It Up",
+   "goal": "Shake the apple out of the tree! Stand the rocket by the candle, right under the leafy top of the tree.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 30,
+     "y": 0
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 25,
+     "y": 0,
+     "dir": -1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 22,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 18.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 24,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 18,
+     "y": 1,
+     "len": 2,
+     "rot": 18
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "rocket"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 27,
+     "y": 2,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Candle, fuse, rocket, tree, apple! Fire started a chain that ended with gravity pulling the apple down."
+   }
+  },
+  {
+   "id": "rocket-apple-3",
+   "set": "fire",
+   "title": "Orchard Launch",
+   "goal": "Shake the apple out of the tree! Stand the rocket by the candle, right under the leafy top of the tree.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 33,
+     "y": 0
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 38,
+     "y": 0,
+     "dir": 1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 40,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 39.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 39,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 45,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "rocket"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 35,
+     "y": 2,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Thrust",
+    "text": "The rocket's burning fuel blasted hot gas down, and that pushed the rocket up. That push is called thrust."
+   }
+  },
+  {
+   "id": "rocket-apple-4",
+   "set": "fire",
+   "title": "Bump the Tree",
+   "goal": "Shake the apple out of the tree! Stand the rocket by the candle, right under the leafy top of the tree.",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 38,
+     "y": 0
+    },
+    {
+     "id": "tree",
+     "type": "tree",
+     "x": 42,
+     "y": 0,
+     "dir": 1
+    },
+    {
+     "id": "star",
+     "type": "apple",
+     "x": 44,
+     "y": 6.2,
+     "on": "tree"
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 43.5,
+     "y": 0,
+     "w": 5,
+     "h": 3,
+     "target": "star"
+    },
+    {
+     "id": "basketL",
+     "type": "plank",
+     "x": 43,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    },
+    {
+     "id": "basketR",
+     "type": "plank",
+     "x": 49,
+     "y": 1,
+     "len": 2,
+     "rot": 6
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "rocket"
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 39,
+     "y": 4,
+     "rot": 0
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Candle, fuse, rocket, tree, apple! Fire started a chain that ended with gravity pulling the apple down."
+   }
+  }
+ ],
+ "grand-fire": [
+  {
+   "id": "grand-fire-1",
+   "set": "fire",
+   "title": "Hot Shot",
+   "goal": "Burn the paper shelf to drop the bowling ball on the seesaw, and fling the ball up to the star. Fill the gap so the fire can get there!",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 60,
+     "y": 0
+    },
+    {
+     "id": "log",
+     "type": "log",
+     "x": 52.25,
+     "y": 2.5,
+     "len": 11.5,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 39,
+     "y": 2.5,
+     "len": 5,
+     "rot": 0
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 36,
+     "y": 9.5,
+     "len": 13,
+     "rot": 6
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 27.5,
+     "y": 16.2,
+     "len": 17,
+     "rot": 0
+    },
+    {
+     "id": "drop",
+     "type": "ball",
+     "x": 21,
+     "y": 17.9,
+     "kind": "bowling"
+    },
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 23,
+     "y": 3,
+     "len": 11,
+     "pivot": 3
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 29,
+     "y": 4,
+     "kind": "rubber"
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 8,
+     "y": 17,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 15,
+     "y": 19.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 18,
+     "w": 14,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "paper",
+      "len": 9,
+      "rot": 0
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 46,
+     "y": 4,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Candle, logs, paper, bowling ball, seesaw! Fire started it, and gravity and a lever did the rest."
+   }
+  },
+  {
+   "id": "grand-fire-2",
+   "set": "fire",
+   "title": "Fire Catapult",
+   "goal": "Burn the paper shelf to drop the bowling ball on the seesaw, and fling the ball up to the star. Fill the gap so the fire can get there!",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 61,
+     "y": 0
+    },
+    {
+     "id": "log",
+     "type": "log",
+     "x": 52.75,
+     "y": 2.5,
+     "len": 12.5,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 39,
+     "y": 2.5,
+     "len": 5,
+     "rot": 0
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 36,
+     "y": 10.5,
+     "len": 15,
+     "rot": 6
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 27.5,
+     "y": 18.2,
+     "len": 17,
+     "rot": 0
+    },
+    {
+     "id": "drop",
+     "type": "ball",
+     "x": 21,
+     "y": 19.9,
+     "kind": "bowling"
+    },
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 23,
+     "y": 3,
+     "len": 12,
+     "pivot": 3
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 30,
+     "y": 4,
+     "kind": "rubber"
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 7.5,
+     "y": 14,
+     "len": 15,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 14,
+     "y": 16.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 15,
+     "w": 13,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "paper",
+      "len": 9,
+      "rot": 0
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 46,
+     "y": 4,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Burning",
+    "text": "Burning turns paper and wood into heat, light, smoke and ash. Once it's burnt, it can't hold anything up any more!"
+   }
+  },
+  {
+   "id": "grand-fire-3",
+   "set": "fire",
+   "title": "Burn and Fling",
+   "goal": "Burn the paper shelf to drop the bowling ball on the seesaw, and fling the ball up to the star. Fill the gap so the fire can get there!",
+   "parts": [
+    {
+     "id": "candle",
+     "type": "candle",
+     "x": 61,
+     "y": 0
+    },
+    {
+     "id": "log",
+     "type": "log",
+     "x": 54.75,
+     "y": 2.5,
+     "len": 8.5,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 41.5,
+     "y": 2.5,
+     "len": 4,
+     "rot": 0
+    },
+    {
+     "id": "fuse",
+     "type": "paper",
+     "x": 39,
+     "y": 10.5,
+     "len": 15,
+     "rot": 6
+    },
+    {
+     "id": "arm",
+     "type": "paper",
+     "x": 30,
+     "y": 18.2,
+     "len": 18,
+     "rot": 0
+    },
+    {
+     "id": "drop",
+     "type": "ball",
+     "x": 23,
+     "y": 19.9,
+     "kind": "bowling"
+    },
+    {
+     "id": "saw",
+     "type": "seesaw",
+     "x": 25,
+     "y": 3,
+     "len": 12,
+     "pivot": 3
+    },
+    {
+     "id": "star",
+     "type": "ball",
+     "x": 32,
+     "y": 4,
+     "kind": "rubber"
+    },
+    {
+     "id": "shelf",
+     "type": "plank",
+     "x": 8,
+     "y": 16,
+     "len": 16,
+     "rot": 0
+    },
+    {
+     "id": "lip",
+     "type": "plank",
+     "x": 15,
+     "y": 18.5,
+     "len": 3,
+     "rot": 6
+    },
+    {
+     "id": "goal",
+     "type": "goal",
+     "x": 0,
+     "y": 17,
+     "w": 14,
+     "h": 8,
+     "target": "star"
+    }
+   ],
+   "links": [],
+   "bin": [
+    {
+     "part": {
+      "type": "paper",
+      "len": 11,
+      "rot": 0
+     },
+     "count": 1
+    }
+   ],
+   "solution": [
+    {
+     "slot": 0,
+     "x": 49,
+     "y": 4,
+     "rot": 1
+    }
+   ],
+   "lesson": {
+    "word": "Chain reaction",
+    "text": "Candle, logs, paper, bowling ball, seesaw! Fire started it, and gravity and a lever did the rest."
+   }
+  }
  ]
 }/*END*/ as unknown as Record<string, LevelDef[]>;

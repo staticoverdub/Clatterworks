@@ -8,7 +8,7 @@ import { GENERATED } from './levels-gen.ts';
 
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 /** Parts a player can place from the bin: loose things and planks. */
-export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' }>;
+export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' | 'plane' | 'pinwheel' | 'vent' | 'cart' | 'candle' | 'paper' | 'log' | 'rocket' }>;
 export type PartTemplate = DistOmit<Placeable, 'id' | 'x' | 'y' | 'movable'>;
 
 export interface BinSlot {
@@ -55,19 +55,20 @@ export function partId(level: LevelDef, slot: number, n: number): string {
 export function placedPart(level: LevelDef, p: Placement): PartDef {
   const t = level.bin[p.slot].part;
   const d = { ...t, id: partId(level, p.slot, p.n), x: p.x, y: p.y, movable: true } as PartDef;
-  if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar') d.rot = p.rot;
+  if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar' || d.type === 'paper' || d.type === 'log') d.rot = p.rot;
   // Seesaws and fans only flip: rot 12 (half a turn) means the mirror image.
   if (d.type === 'seesaw' && p.rot === 12) d.pivot = d.len - d.pivot;
-  if (d.type === 'fan' && p.rot === 12) d.dir = d.dir === 1 ? -1 : 1;
+  if ((d.type === 'fan' || d.type === 'plane') && p.rot === 12) d.dir = d.dir === 1 ? -1 : 1;
   return d;
 }
 
 /** How a placed part is stored: its rotation, or 12 for a flipped seesaw or fan. */
 export function placementRot(level: LevelDef, slot: number, d: PartDef): number {
   const t = level.bin[slot].part;
-  if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar') return d.rot;
+  if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar' || d.type === 'paper' || d.type === 'log') return d.rot;
   if (d.type === 'seesaw' && t.type === 'seesaw') return d.pivot !== t.pivot ? 12 : 0;
   if (d.type === 'fan' && t.type === 'fan') return d.dir !== t.dir ? 12 : 0;
+  if (d.type === 'plane' && t.type === 'plane') return d.dir !== t.dir ? 12 : 0;
   return 0;
 }
 
@@ -349,6 +350,8 @@ export const SETS: { id: string; name: string; borrow?: string; after?: string }
   { id: 'music', name: 'Music Room', borrow: 'set:hamster', after: 'grand' },
   { id: 'electric', name: 'Spark Factory', borrow: 'set:pulleys', after: 'grand' },
   { id: 'garden', name: 'Wild Garden', borrow: 'set:workshop', after: 'grand' },
+  { id: 'wind', name: 'Windy Hill', borrow: 'set:pulleys', after: 'grand' },
+  { id: 'fire', name: 'Hot Stuff', borrow: 'set:hamster', after: 'grand' },
 ];
 
 /** Every puzzle in play order: each set's hand-made puzzles, then its generated ones. */

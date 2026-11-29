@@ -527,9 +527,9 @@ function rotateSelected(dir: number) {
   const d = level.parts.find((q) => q.id === selected);
   if (!d || !turnable(d)) return;
   const undo = { ...d };
-  if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar') d.rot = normRot(d.rot + dir);
+  if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar' || d.type === 'paper' || d.type === 'log') d.rot = normRot(d.rot + dir);
   else if (d.type === 'seesaw') d.pivot = d.len - d.pivot; // flip it end for end
-  else if (d.type === 'fan') d.dir = d.dir === 1 ? -1 : 1; // turn it round
+  else if (d.type === 'fan' || d.type === 'plane') d.dir = d.dir === 1 ? -1 : 1; // turn it round
   if (overlapping(level, d).length) {
     Object.assign(d, undo);
     bump(tools);
@@ -541,7 +541,7 @@ function rotateSelected(dir: number) {
 
 /** Planks and pins tilt; seesaws and fans flip round. */
 function turnable(d: PartDef): boolean {
-  return ['plank', 'pin', 'seesaw', 'fan', 'bar'].includes(d.type);
+  return ['plank', 'pin', 'seesaw', 'fan', 'bar', 'plane', 'paper', 'log'].includes(d.type);
 }
 
 function nudgeSelected(dx: number, dy: number) {
@@ -656,6 +656,16 @@ const EMOJI: Record<string, string> = {
   'Magnet on': '🧲',
   'An apple fell!': '🍎',
   'The sunflower is growing!': '🌻',
+  'The pinwheel is spinning!': '🎐',
+  'Vent switched on': '💨',
+  'The paper caught fire!': '🔥',
+  'The log caught fire!': '🔥',
+  'The plane caught fire!': '🔥',
+  'The rope burned through!': '🔥',
+  'Psssh! The water put the fire out': '💧',
+  'Ssss… the fuse is lit!': '🧨',
+  'Whoosh! Rocket away!': '🚀',
+  'Bang! Fireworks!': '🎆',
 };
 
 app.ticker.add((t) => {

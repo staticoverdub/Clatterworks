@@ -34,11 +34,19 @@ const CUTS = {
   quack: [0, 0.17],
   zap: [0, 0.3],
   grow: [0, 1.15],
+  ignite: [0, 0.68],
+  rocket: [0, 1.33],
+  bang: [0, 1.45],
+  fizz: [0, 0.8],
+  hiss: [0, 0.53],
+  swish: [0.1, 0.75],
   'wheel-loop': null, // loops: keep whole (generated as seamless loops)
   'conveyor-loop': null,
   'fan-loop': null,
   'pour-loop': null,
   'motor-loop': null,
+  'fire-loop': null,
+  'whirr-loop': null,
 };
 
 const RAW = 'audio/sfx-raw', OUT = 'public/audio/sfx';

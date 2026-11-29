@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-27 -27 54 54" width="54" height="54"><g transform="rotate(0)">
+      <path d="M 0 0 L 1.2320000000000002 -24.1472 Q 18.48 -18.48 17.247999999999998 0 Z" fill="#E8553D" stroke="#2B2420" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 0 0 L 1.2320000000000002 -24.1472 L 7.8848 -7.3919999999999995 Z" fill="#FF8A6E"/>
+    </g><g transform="rotate(90)">
+      <path d="M 0 0 L 1.2320000000000002 -24.1472 Q 18.48 -18.48 17.247999999999998 0 Z" fill="#F2B33D" stroke="#2B2420" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 0 0 L 1.2320000000000002 -24.1472 L 7.8848 -7.3919999999999995 Z" fill="#FFD77A"/>
+    </g><g transform="rotate(180)">
+      <path d="M 0 0 L 1.2320000000000002 -24.1472 Q 18.48 -18.48 17.247999999999998 0 Z" fill="#5B8C85" stroke="#2B2420" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 0 0 L 1.2320000000000002 -24.1472 L 7.8848 -7.3919999999999995 Z" fill="#8DBDB5"/>
+    </g><g transform="rotate(270)">
+      <path d="M 0 0 L 1.2320000000000002 -24.1472 Q 18.48 -18.48 17.247999999999998 0 Z" fill="#8E6FC9" stroke="#2B2420" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 0 0 L 1.2320000000000002 -24.1472 L 7.8848 -7.3919999999999995 Z" fill="#B9A3E8"/>
+    </g><circle r="7.6" fill="#FFFBF2" stroke="#2B2420" stroke-width="2.2"/><circle r="3" fill="#E8553D" stroke="#2B2420" stroke-width="1.5"/></svg>

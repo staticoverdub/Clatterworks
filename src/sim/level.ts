@@ -72,7 +72,25 @@ export type PartDef =
   | { id: string; type: 'apple'; x: number; y: number; on?: string; movable?: boolean }
   // A flower pot. Water it and the sunflower grows up to `grow` cells, lifting whatever sits on it.
   // origin = bottom centre of the pot.
-  | { id: string; type: 'pot'; x: number; y: number; grow: number; movable?: boolean };
+  | { id: string; type: 'pot'; x: number; y: number; grow: number; movable?: boolean }
+  // ---- Windy Hill ----
+  // A paper plane that glides. dir: which way its nose points. origin = centre.
+  | { id: string; type: 'plane'; x: number; y: number; dir: 1 | -1; movable?: boolean }
+  // A pinwheel on a stick: wind spins it, and a belt can carry the spin to a conveyor. origin = hub.
+  | { id: string; type: 'pinwheel'; x: number; y: number; movable?: boolean }
+  // A floor vent: blows air straight up (from the start, or once button `startBy` is pressed). origin = bottom centre.
+  | { id: string; type: 'vent'; x: number; y: number; startBy?: string; movable?: boolean }
+  // A sail cart: rolls easily, and its sail catches the wind. origin = centre of its deck.
+  | { id: string; type: 'cart'; x: number; y: number; movable?: boolean }
+  // ---- Hot Stuff ---- (ropes burn too)
+  // A lit candle. origin = bottom centre.
+  | { id: string; type: 'candle'; x: number; y: number; movable?: boolean }
+  // A sheet of paper, held in place like a shelf; it burns away quickly. origin = centre.
+  | { id: string; type: 'paper'; x: number; y: number; len: number; rot: number; movable?: boolean }
+  // A wooden log, held in place; it burns slowly, and passes the fire on. origin = centre.
+  | { id: string; type: 'log'; x: number; y: number; len: number; rot: number; movable?: boolean }
+  // A firework rocket: light its fuse and it shoots straight up, then bangs. origin = centre.
+  | { id: string; type: 'rocket'; x: number; y: number; movable?: boolean };
 
 export type LinkDef =
   | { id: string; type: 'rope'; a: string; b: string; cutBy?: string }
@@ -206,5 +224,35 @@ export const LAB_BENCH: Level = {
     { id: 'w2', type: 'wire', from: 'battery', to: 'motor', via: ['socket'] },
     { id: 'w3', type: 'wire', from: 'battery', to: 'magnet' },
     { id: 'belt', type: 'belt', from: 'motor', to: 'conveyor' },
+  ],
+};
+
+// The fifth bench: wind and fire (paper plane, fan, vent, pinwheel and belt, sail cart, candle,
+// paper, logs, a burning rope, a rocket into a bell).
+export const SKY_BENCH: Level = {
+  name: 'Sky bench',
+  parts: [
+    { id: 'shelf', type: 'plank', x: 5, y: 14, len: 10, rot: 0 },
+    { id: 'fan', type: 'fan', x: 1, y: 15, dir: 1 },
+    { id: 'plane', type: 'plane', x: 6, y: 14.6, dir: 1 },
+    { id: 'vent', type: 'vent', x: 18, y: 0 },
+    { id: 'fan2', type: 'fan', x: 24, y: 0, dir: 1 },
+    { id: 'pinwheel', type: 'pinwheel', x: 30, y: 4 },
+    { id: 'conveyor', type: 'conveyor', x: 34, y: 9, len: 10 },
+    { id: 'box', type: 'crate', x: 36, y: 11 },
+    { id: 'fan3', type: 'fan', x: 38, y: 0, dir: 1 },
+    { id: 'cart', type: 'cart', x: 42, y: 1 },
+    { id: 'candle', type: 'candle', x: 49, y: 0 },
+    { id: 'log', type: 'log', x: 53, y: 2.5, len: 6, rot: 0 },
+    { id: 'fuse', type: 'paper', x: 57, y: 13, len: 20, rot: 6 },
+    { id: 'candle2', type: 'candle', x: 60, y: 0 },
+    { id: 'hook', type: 'hook', x: 58, y: 34 },
+    { id: 'weight', type: 'weight', x: 58, y: 18 },
+    { id: 'rocket', type: 'rocket', x: 62, y: 1 },
+    { id: 'bell', type: 'bell', x: 62, y: 26, note: 2, hang: 9.9 },
+  ],
+  links: [
+    { id: 'belt', type: 'belt', from: 'pinwheel', to: 'conveyor' },
+    { id: 'rope', type: 'rope', a: 'hook', b: 'weight' },
   ],
 };

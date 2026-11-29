@@ -13,3 +13,5 @@ audio/seams/
 audio/voice-raw/
 # touch-check screenshot
 touch.png
+# play-check screenshots
+/[0-9]-*.png

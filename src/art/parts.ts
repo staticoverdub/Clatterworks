@@ -13,6 +13,7 @@ import {
   BALLS, BALLOON, BOWL, BUTTON, CONVEYOR, CRATE, DOMINO, FAN, GEAR, HAMSTER, HOOK, PIN, PLANK, PULLEY, SEESAW, WEIGHT,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape,
+  PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape,
   MUSHROOM, LEAF, TREE, APPLE, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape,
   BATTERY, BULB, MOTOR, MAGNET, SOCKET, batteryShape, bulbShape, motorShape, magnetShape, socketShape,
   BELL, DRUM, BAR, bellShape, drumShape, barShape,
@@ -40,6 +41,7 @@ export const PAL = {
   leaf: '#6FAE4E', leafDk: '#4E8A35', leafLt: '#9FD27E',
   bark: '#8C5A34', barkDk: '#6A4024', barkLt: '#B07C4E',
   clay: '#D07A4A', clayDk: '#A85A30', clayLt: '#EBA07A',
+  flame: '#FF9A2E', flameLt: '#FFE27A', char: '#3A2E28',
 };
 
 export interface Art {
@@ -1042,6 +1044,174 @@ export function potHeadArt(): Art {
     </g>`, 'c', clipOf(prims, 3));
 }
 
+
+// ---------- Windy Hill: paper plane, pinwheel, vent, sail cart ----------
+
+/** A folded paper plane, side on, nose to the right. origin = centre. */
+export function planeArt(): Art {
+  const prims = planeShape();
+  const box = bounds(prims);
+  const hw = m(PLANE.hw) - 3, hh = m(PLANE.r) - 3;
+  return doc(box, `
+    ${base(prims, PAL.cream, 3)}
+    <g clip-path="url(#c)">
+      <path d="M ${-hw} ${-hh} L ${hw} ${hh * 0.2} L ${-hw} ${hh} Z" fill="${PAL.paper}"/>
+      <path d="M ${-hw} ${hh * 0.15} L ${hw} ${hh * 0.2}" stroke="${PAL.skyDk}" stroke-width="1.6"/>
+      <path d="M ${-hw * 0.6} ${-hh} L ${hw * 0.6} ${hh * 0.1}" stroke="${PAL.steel}" stroke-width="1.1"/>
+      <rect x="${-hw}" y="${hh - 2}" width="${2 * hw}" height="2" fill="${PAL.skyLt}"/>
+      <path d="M ${-hw * 0.2} ${-hh * 0.4} h 6" stroke="${PAL.tomato}" stroke-width="2" stroke-linecap="round"/>
+    </g>`, 'c', clipOf(prims, 3));
+}
+
+/** The pinwheel's stick, base and round face (the petals spin on top). origin = hub. */
+export function pinwheelStandArt(): Art {
+  const prims = pinwheelShape();
+  const box = bounds(prims);
+  const R = m(PINWHEEL.disk) - 4;
+  return doc(box, `
+    ${base(prims.slice(1), PAL.wood, 3)}
+    ${base([prims[0]], PAL.cream)}
+    <circle r="${R - 3}" fill="${PAL.skyLt}" opacity="0.7"/>
+    <circle r="${R - 3}" fill="none" stroke="${PAL.sky}" stroke-width="2" stroke-dasharray="4 5"/>
+    <rect x="${-m(PINWHEEL.base.hw) + 3}" y="${-m(PINWHEEL.base.y + PINWHEEL.base.hh) + 3}" width="${m(2 * PINWHEEL.base.hw) - 6}" height="2" fill="${PAL.woodLt}"/>`);
+}
+
+/** Four bright curled petals (decoration inside the face). origin = hub. */
+export function pinwheelBladesArt(): Art {
+  const R = m(PINWHEEL.disk) - 8;
+  const e = Math.ceil(R + 2);
+  const box = { x: -e, y: -e, w: 2 * e, h: 2 * e };
+  const cols = [[PAL.tomato, PAL.tomatoLt], [PAL.mustard, PAL.mustardLt], [PAL.teal, PAL.tealLt], ['#8E6FC9', '#B9A3E8']];
+  let petals = '';
+  cols.forEach(([c, lt], k) => {
+    petals += `<g transform="rotate(${k * 90})">
+      <path d="M 0 0 L ${R * 0.05} ${-R * 0.98} Q ${R * 0.75} ${-R * 0.75} ${R * 0.7} 0 Z" fill="${c}" stroke="${PAL.ink}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 0 0 L ${R * 0.05} ${-R * 0.98} L ${R * 0.32} ${-R * 0.3} Z" fill="${lt}"/>
+    </g>`;
+  });
+  return doc(box, `${petals}<circle r="${m(PINWHEEL.hubR) - 2}" fill="${PAL.cream}" stroke="${PAL.ink}" stroke-width="2.2"/><circle r="3" fill="${PAL.tomato}" stroke="${PAL.ink}" stroke-width="1.5"/>`);
+}
+
+/** A metal floor vent with slats. origin = bottom centre. */
+export function ventArt(): Art {
+  const prims = ventShape();
+  const box = bounds(prims);
+  const G = VENT.grate;
+  const hw = m(G.hw) - 3, y0 = -m(G.y + G.hh) + 3, y1 = -m(G.y - G.hh) - 3;
+  let slats = '';
+  for (let x = -hw + 6; x < hw - 3; x += 8) slats += `<rect x="${x}" y="${y0 + 1.5}" width="3.5" height="${y1 - y0 - 3}" rx="1.5" fill="${PAL.ironDk}"/>`;
+  return doc(box, `
+    ${base(prims, PAL.steel, 3)}
+    <g clip-path="url(#c)">${slats}<rect x="${-hw}" y="${y0}" width="${2 * hw}" height="1.6" fill="${PAL.steelLt}"/></g>`, 'c', clipOf(prims, 3));
+}
+
+/** The sail cart's deck, mast and sail (its wheels are drawn separately so they can turn). origin = deck centre. */
+export function cartArt(): Art {
+  const prims = cartShape();
+  const box = bounds(prims);
+  const [deck, , , mast, sail] = prims;
+  const S = CART.sail;
+  const sx0 = m(S.x - S.hw) + 4, sx1 = m(S.x + S.hw) - 4, sy0 = -m(S.y + S.hh) + 4, sy1 = -m(S.y - S.hh) - 4;
+  const D = CART.deck;
+  const dhw = m(D.hw) - 4, dhh = m(D.hh) - 4;
+  return doc(box, `
+    ${base([mast], PAL.woodDk, 3)}
+    ${base([sail], PAL.cream)}
+    <g clip-path="url(#s)">
+      <rect x="${sx0}" y="${(sy0 + sy1) / 2 - 6}" width="${sx1 - sx0}" height="12" fill="${PAL.tomato}"/>
+      <rect x="${sx0}" y="${sy0}" width="${sx1 - sx0}" height="5" fill="${PAL.tomatoLt}" opacity="0.6"/>
+      <path d="M ${sx1 - 6} ${sy0} V ${sy1}" stroke="${PAL.paper}" stroke-width="3" opacity="0.9"/>
+    </g>
+    ${base([deck], PAL.wood, 3.5)}
+    <rect x="${-dhw}" y="${-dhh}" width="${2 * dhw}" height="2.2" fill="${PAL.woodLt}"/>
+    <circle cx="${-dhw + 6}" cy="0.5" r="1.6" fill="${PAL.ink}"/><circle cx="${dhw - 6}" cy="0.5" r="1.6" fill="${PAL.ink}"/>`, 's', clipOf([sail]));
+}
+
+/** A cart wheel with spokes. origin = axle. */
+export function cartWheelArt(): Art {
+  const r = CART.wheel.r;
+  const prims: Prim[] = [{ k: 'circle', x: 0, y: 0, r }];
+  const box = bounds(prims);
+  const R = m(r) - 4;
+  return doc(box, `
+    ${base(prims, PAL.navy, 3.5)}
+    <circle r="${R - 3}" fill="${PAL.navyLt}"/>
+    <path d="M ${-R + 3} 0 H ${R - 3} M 0 ${-R + 3} V ${R - 3}" stroke="${PAL.navy}" stroke-width="2.6"/>
+    <circle r="3.5" fill="${PAL.mustard}" stroke="${PAL.ink}" stroke-width="1.5"/>`);
+}
+
+// ---------- Hot Stuff: candle, paper, log, rocket ----------
+
+/** A fat red candle on a brass saucer (its wick and flame are drawn live). origin = bottom centre. */
+export function candleArt(): Art {
+  const prims = candleShape();
+  const box = bounds(prims);
+  const W = CANDLE.wax;
+  const top = -m(W.y + W.hh) + 4, bot = -m(W.y - W.hh) - 4, hw = m(W.hw) - 4;
+  return doc(box, `
+    ${base([prims[1]], PAL.tomato)}
+    <g clip-path="url(#c)">
+      <rect x="${hw - 5}" y="${top}" width="5" height="${bot - top}" fill="${PAL.tomatoDk}" opacity="0.7"/>
+      <rect x="${-hw + 2}" y="${top + 4}" width="3" height="${bot - top - 10}" rx="1.5" fill="${PAL.tomatoLt}"/>
+      <path d="M ${-hw} ${top + 2} q 4 8 8 2 q 3 10 6 0 q 2 6 ${hw * 2 - 14} 0 V ${top - 2} H ${-hw} Z" fill="${PAL.tomatoLt}"/>
+    </g>
+    ${base([prims[0]], PAL.mustard, 2.5)}
+    <rect x="${-m(CANDLE.saucer.hw) + 3}" y="${-m(CANDLE.saucer.y + CANDLE.saucer.hh) + 2.5}" width="${m(2 * CANDLE.saucer.hw) - 6}" height="1.6" fill="${PAL.mustardLt}"/>`, 'c', clipOf([prims[1]]));
+}
+
+/** A sheet of paper with ruled lines. origin = centre. */
+export function paperArt(lenM: number): Art {
+  const prims = paperShape(lenM);
+  const box = bounds(prims);
+  const hw = m(lenM / 2) - 2.5, hh = m(PAPER.hh) - 2.5;
+  let lines = '';
+  for (let x = -hw + 10; x < hw - 4; x += 12) lines += `<path d="M ${x} ${-hh + 1} v ${2 * hh - 2}" stroke="${PAL.skyLt}" stroke-width="1.4"/>`;
+  return doc(box, `
+    ${base(prims, PAL.cream, 2.5)}
+    <g clip-path="url(#c)">${lines}<path d="M ${-hw + 5} ${-hh} v ${2 * hh}" stroke="${PAL.tomatoLt}" stroke-width="1.4"/></g>`, 'c', clipOf(prims, 2.5));
+}
+
+/** A round log with bark and a cut end. origin = centre. */
+export function logArt(lenM: number): Art {
+  const prims = logShape(lenM);
+  const box = bounds(prims);
+  const hw = m(lenM / 2) - 4, hh = m(LOG.hh) - 4;
+  let bark = '';
+  for (let x = -hw + 14, i = 0; x < hw - 24; x += 19 + (i % 3) * 6, i++) {
+    const y = ((i * 7) % 11) - 5;
+    bark += `<path d="M ${x} ${y} q 6 ${i % 2 ? -3 : 3} 13 0" fill="none" stroke="${PAL.barkDk}" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  const ex = hw - hh * 0.75;
+  return doc(box, `
+    ${base(prims, PAL.bark)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="4" fill="${PAL.barkLt}"/>
+      <rect x="${-hw}" y="${hh - 4}" width="${2 * hw}" height="4" fill="${PAL.barkDk}"/>
+      ${bark}
+      <ellipse cx="${ex}" cy="0" rx="${hh * 0.75}" ry="${hh}" fill="${PAL.woodLt}" stroke="${PAL.ink}" stroke-width="2"/>
+      <ellipse cx="${ex}" cy="0" rx="${hh * 0.45}" ry="${hh * 0.6}" fill="none" stroke="${PAL.wood}" stroke-width="1.6"/>
+      <ellipse cx="${ex}" cy="0" rx="${hh * 0.15}" ry="${hh * 0.22}" fill="${PAL.woodDk}"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/** A striped firework rocket with fins (its fuse is drawn live). origin = centre. */
+export function rocketArt(): Art {
+  const prims = rocketShape();
+  const box = bounds(prims);
+  const B = ROCKET.body;
+  const top = -m(B.y + B.hh) + 4, bot = -m(B.y - B.hh) - 4, hw = m(B.hw) - 4;
+  return doc(box, `
+    ${base([prims[1]], PAL.navy, 3)}
+    ${base([prims[0]], PAL.cream)}
+    <g clip-path="url(#c)">
+      <path d="M ${-hw} ${top + 14} Q 0 ${top - 6} ${hw} ${top + 14} V ${top - 4} H ${-hw} Z" fill="${PAL.mustard}"/>
+      <rect x="${-hw}" y="${top + 20}" width="${2 * hw}" height="7" fill="${PAL.tomato}"/>
+      <rect x="${-hw}" y="${top + 33}" width="${2 * hw}" height="7" fill="${PAL.tomato}"/>
+      <rect x="${hw - 4}" y="${top}" width="4" height="${bot - top}" fill="${PAL.steel}" opacity="0.5"/>
+      <path d="${starPath(0, top + 52, 5, 2.2)}" fill="${PAL.mustard}" stroke="${PAL.ink}" stroke-width="1"/>
+    </g>`, 'c', clipOf([prims[0]]));
+}
+
 // ---------- composite icons (parts box) ----------
 
 /** Several drawings in one picture (for the parts box). Each gets its own clip ids. */
@@ -1173,5 +1343,15 @@ export function catalogue(): CatalogueEntry[] {
     { id: 'drum', name: 'Drum', note: 'Its springy skin bounces things up high. Boom!', art: drumArt(), shape: drumShape() },
     ...[4, 8, 12].map((len) => ({ id: `bar-${len}`, name: `Xylophone bar (${len} cells)`, note: len === 4 ? 'Short bars sing high notes; long bars sing low ones.' : '', art: barArt(len * 0.25, barColour(len)), shape: barShape(len * 0.25) })),
     { id: 'waterwheel', name: 'Paddle wheel', note: 'Pouring water turns it; belt it to a conveyor.', art: waterwheelArt(), shape: waterwheelShape() },
+    { id: 'plane', name: 'Paper plane', note: 'Glides! The faster it flies, the more the air holds it up.', art: planeArt(), shape: planeShape() },
+    { id: 'pinwheel-stand', name: 'Pinwheel', note: 'The wind spins it; belt it to a conveyor.', art: pinwheelStandArt(), shape: pinwheelShape() },
+    { id: 'pinwheel-blades', name: 'Pinwheel petals', note: '', art: pinwheelBladesArt(), shape: null, within: [{ k: 'circle', x: 0, y: 0, r: PINWHEEL.disk }] },
+    { id: 'vent', name: 'Air vent', note: 'Blows air straight up.', art: ventArt(), shape: ventShape() },
+    { id: 'cart', name: 'Sail cart', note: 'Rolls easily; its sail catches the wind.', art: cartArt(), shape: [cartShape()[0], ...cartShape().slice(3)] },
+    { id: 'cart-wheel', name: 'Cart wheel', note: '', art: cartWheelArt(), shape: [{ k: 'circle', x: 0, y: 0, r: CART.wheel.r }] },
+    { id: 'candle', name: 'Candle', note: 'Its flame lights anything that burns.', art: candleArt(), shape: candleShape() },
+    { id: 'paper', name: 'Paper (2 m)', note: 'Holds things up, until it burns away.', art: paperArt(2), shape: paperShape(2) },
+    { id: 'log', name: 'Log (2 m)', note: 'Burns slowly, and passes the fire on.', art: logArt(2), shape: logShape(2) },
+    { id: 'rocket', name: 'Firework rocket', note: 'Light the fuse: whoosh, straight up!', art: rocketArt(), shape: rocketShape() },
   ];
 }

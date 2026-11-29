@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-19 -26 38 52" width="38" height="52"><defs><clipPath id="c"><rect x="-12.32" y="-19.04" width="24.64" height="38.08" rx="0" fill="#000" /></clipPath></defs>
+    <rect x="-16.32" y="-23.04" width="32.64" height="46.08" rx="3.84" fill="#2B2420" /><rect x="-12.32" y="-19.04" width="24.64" height="38.08" rx="0" fill="#55606E" />
+    <g clip-path="url(#c)">
+      <rect x="-12.32" y="-19.04" width="24.64" height="8" fill="#7E8A99"/>
+      <rect x="-12.32" y="11.04" width="24.64" height="8" fill="#7E8A99"/>
+      <path d="M -12.32 -10.04 h 24.64" stroke="#C46A2A" stroke-width="3.2"/><path d="M -12.32 -11.239999999999998 h 24.64" stroke="#E0873A" stroke-width="1"/><path d="M -12.32 -5.039999999999999 h 24.64" stroke="#C46A2A" stroke-width="3.2"/><path d="M -12.32 -6.239999999999999 h 24.64" stroke="#E0873A" stroke-width="1"/><path d="M -12.32 -0.03999999999999915 h 24.64" stroke="#C46A2A" stroke-width="3.2"/><path d="M -12.32 -1.239999999999999 h 24.64" stroke="#E0873A" stroke-width="1"/><path d="M -12.32 4.960000000000001 h 24.64" stroke="#C46A2A" stroke-width="3.2"/><path d="M -12.32 3.7600000000000007 h 24.64" stroke="#E0873A" stroke-width="1"/><path d="M -12.32 9.96 h 24.64" stroke="#C46A2A" stroke-width="3.2"/><path d="M -12.32 8.760000000000002 h 24.64" stroke="#E0873A" stroke-width="1"/>
+      <rect x="-12.32" y="-19.04" width="24.64" height="38.08" fill="none" opacity="0.25"/>
+    </g></svg>

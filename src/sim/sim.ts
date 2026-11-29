@@ -7,8 +7,10 @@
 import { CELL, type Level, type LinkDef, type PartDef } from './level.ts';
 import { ROT_STEP_RAD, rotCos, rotSin } from './rot.ts';
 import { hashFloats } from './determinism-scene.ts';
+import { partPrims } from './placement.ts';
 import {
   BALLS, BALLOON, BOWL, BUTTON, CRATE, DOMINO, FAN, PIN, SEESAW, WEIGHT, CONVEYOR, GEAR, HAMSTER, PULLEY,
+  PLANE, PINWHEEL, VENT, CART, CANDLE, FIRE, PAPER, LOG, ROCKET, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape,
   MUSHROOM, LEAF, APPLE, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape,
   WATER, RAFT, DUCK, SPOUT, WATERWHEEL, DRUM, STRIKE, BULB, MOTOR, MAGNET, SOCKET, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
@@ -66,9 +68,14 @@ export interface PartRuntime {
   head?: Id; // pot: the sunflower's rising head (a kinematic body)
   wetTick?: number; // pot: last tick the tap's water reached it
   dropped?: boolean; // apple: has fallen from its tree
+  mass?: number; // plane: its mass (kg), for the lift limit
+  fireTick?: number; // burnable things: when it caught fire
+  soaked?: boolean; // put out by water: it won't burn again
+  box?: [number, number, number, number]; // paper, log: x0, x1, y0, y1 (static, so worked out once)
+  litTick?: number; // rocket: when its fuse was lit
 }
 
-interface Loose { id: string; body: Id; reach: number; width: number; area: number; round: boolean; floats: boolean; metal: boolean }
+interface Loose { id: string; body: Id; reach: number; width: number; up: number; area: number; round: boolean; floats: boolean; metal: boolean }
 
 export interface RopeView {
   id: string;
@@ -77,6 +84,8 @@ export interface RopeView {
   cut: boolean;
   cutTick?: number;
   popped?: boolean; // its balloon burst (no scissors)
+  burnt?: boolean; // a flame burned through it
+  heat?: number; // ticks a flame has been on it
 }
 
 export interface BodyPose { x: number; y: number; a: number }
@@ -103,6 +112,9 @@ function lowReach(d: PartDef): number {
   if (d.type === 'raft') return RAFT.hh;
   if (d.type === 'leaf') return LEAF.hh;
   if (d.type === 'apple') return APPLE.r;
+  if (d.type === 'plane') return PLANE.r;
+  if (d.type === 'cart') return -(CART.wheel.y - CART.wheel.r);
+  if (d.type === 'rocket') return -(ROCKET.fins.y - ROCKET.fins.hh);
   return 0;
 }
 
@@ -116,6 +128,9 @@ function areaOf(d: PartDef): { area: number; round: boolean } {
   if (d.type === 'raft') return { area: 2 * d.len * CELL * RAFT.hh, round: false };
   if (d.type === 'leaf') return { area: 4 * LEAF.hw * LEAF.hh, round: false };
   if (d.type === 'apple') return { area: Math.PI * APPLE.r * APPLE.r, round: true };
+  if (d.type === 'plane') return { area: 4 * PLANE.hw * PLANE.r, round: false };
+  if (d.type === 'cart') return { area: 4 * CART.deck.hw * CART.deck.hh * 2, round: false };
+  if (d.type === 'rocket') return { area: 4 * ROCKET.body.hw * ROCKET.body.hh, round: false };
   return { area: 0, round: true };
 }
 
@@ -130,7 +145,52 @@ function windWidth(d: PartDef): number {
   if (d.type === 'raft') return 2 * RAFT.hh;
   if (d.type === 'leaf') return LEAF.wind; // so light that a breeze would fling it: its drag does the rest
   if (d.type === 'apple') return 2 * APPLE.r;
+  if (d.type === 'plane') return PLANE.wind;
+  if (d.type === 'cart') return CART.wind;
+  if (d.type === 'rocket') return 2 * ROCKET.body.hh;
   return 0;
+}
+
+/** How wide a loose thing is to air blowing up from below. */
+function upWidth(d: PartDef): number {
+  if (d.type === 'plane') return 0; // its wings ride the rising air instead (see glide)
+  if (d.type === 'ball') return 2 * BALLS[d.kind].r;
+  if (d.type === 'rocket') return 2 * ROCKET.fins.hw;
+  if (d.type === 'cart') return 2 * CART.deck.hw;
+  return windWidth(d);
+}
+
+/** Does the segment (ax, ay)–(bx, by) pass through the box [x0, x1, y0, y1]? (Liang–Barsky clipping) */
+function segHitsBox(ax: number, ay: number, bx: number, by: number, z: [number, number, number, number]): boolean {
+  let t0 = 0, t1 = 1;
+  const dx = bx - ax, dy = by - ay;
+  const clip = (p: number, q: number) => {
+    if (p === 0) return q >= 0;
+    const r = q / p;
+    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+    return true;
+  };
+  return clip(-dx, ax - z[0]) && clip(dx, z[1] - ax) && clip(-dy, ay - z[2]) && clip(dy, z[3] - ay) && t0 <= t1;
+}
+
+/** Axis-aligned box round a part's start shapes (arithmetic only). */
+function primsBox(prims: Prim[]): [number, number, number, number] {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const pt = (x: number, y: number, r: number) => {
+    if (x - r < x0) x0 = x - r;
+    if (x + r > x1) x1 = x + r;
+    if (y - r < y0) y0 = y - r;
+    if (y + r > y1) y1 = y + r;
+  };
+  for (const p of prims) {
+    if (p.k === 'circle') pt(p.x, p.y, p.r);
+    else if (p.k === 'capsule') { pt(p.x1, p.y1, p.r); pt(p.x2, p.y2, p.r); }
+    else {
+      const c = p.q ? p.q[0] : 1, sn = p.q ? p.q[1] : 0;
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pt(p.x + c * u * p.hw - sn * v * p.hh, p.y + sn * u * p.hw + c * v * p.hh, 0);
+    }
+  }
+  return [x0, x1, y0, y1];
 }
 
 export class Sim {
@@ -314,7 +374,7 @@ export class Sim {
     this.addPrims(right, [{ k: 'rbox', x: 0, y: 0, hw: 0.5, hh: 7, r: 0 }]);
     // A ceiling, wherever the newer parts are (older levels keep their exact behaviour):
     // balloons float up to it and a seesaw can fling a ball that high.
-    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin'].includes(p.type))) {
+    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin', 'plane', 'vent', 'pinwheel', 'cart', 'rocket', 'candle', 'paper', 'log'].includes(p.type))) {
       const top = this.makeBody('static', 8, 9.5);
       this.addPrims(top, [{ k: 'rbox', x: 0, y: 0, hw: 9, hh: 0.5, r: 0 }]);
     }
@@ -566,15 +626,81 @@ export class Sim {
         rt.joint = this.axle(rt.body, rt.rotor, WATERWHEEL.friction);
         break;
       }
+      case 'plane':
+        rt.body = this.makeBody('dynamic', x, y, 0, true, { lockRotation: true });
+        rt.shapes = this.addPrims(rt.body, planeShape(), { density: PLANE.density, friction: PLANE.friction, restitution: 0.1 });
+        rt.mass = this.massOf(rt.body);
+        this.addLoose(p, rt.body);
+        break;
+      case 'pinwheel':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, pinwheelShape(), { friction: 0.5 });
+        rt.rotor = this.makeBody('dynamic', x, y);
+        this.addPrims(rt.rotor, [{ k: 'circle', x: 0, y: 0, r: PINWHEEL.hubR }], { ghost: true, density: 1 });
+        rt.joint = this.axle(rt.body, rt.rotor, PINWHEEL.friction);
+        break;
+      case 'vent':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, ventShape(), { friction: 0.6 });
+        rt.on = !p.startBy;
+        rt.onTick = 0;
+        break;
+      case 'cart': {
+        // A body with real wheels on axles, so it rolls rather than slides.
+        const b2 = this.b2;
+        rt.body = this.makeBody('dynamic', x, y, 0, true);
+        const [deck, , , mast, sail] = cartShape();
+        rt.shapes = this.addPrims(rt.body, [deck, mast, sail], { density: CART.density, friction: 0.6 });
+        rt.bodies = [];
+        for (const sx of [-1, 1]) {
+          const w = this.makeBody('dynamic', x + sx * CART.wheel.x, y + CART.wheel.y, 0, true);
+          rt.shapes.push(...this.addPrims(w, [{ k: 'circle', x: 0, y: 0, r: CART.wheel.r }], { density: CART.density, friction: 0.9, restitution: 0.1, rolling: CART.rolling }));
+          const jd = b2.b2DefaultRevoluteJointDef();
+          jd.base.bodyIdA = rt.body;
+          jd.base.bodyIdB = w;
+          jd.base.localFrameA.p.Set(sx * CART.wheel.x, CART.wheel.y);
+          b2.b2CreateRevoluteJoint(this.world, jd);
+          jd.delete();
+          rt.bodies.push(w);
+        }
+        this.addLoose(p, rt.body);
+        break;
+      }
+      case 'candle':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, candleShape(), { friction: 0.6 });
+        break;
+      case 'paper':
+        rt.body = this.makeBody('static', x, y, p.rot);
+        rt.shapes = this.addPrims(rt.body, paperShape(p.len * CELL), { friction: 0.6 });
+        rt.box = primsBox(partPrims(p));
+        break;
+      case 'log':
+        rt.body = this.makeBody('static', x, y, p.rot);
+        rt.shapes = this.addPrims(rt.body, logShape(p.len * CELL), { friction: 0.7 });
+        rt.box = primsBox(partPrims(p));
+        break;
+      case 'rocket':
+        rt.body = this.makeBody('dynamic', x, y, 0, true, { lockRotation: true, damping: ROCKET.damping });
+        rt.shapes = this.addPrims(rt.body, rocketShape(), { density: ROCKET.density, friction: 0.5, restitution: 0.1 });
+        this.addLoose(p, rt.body);
+        break;
       case 'goal':
         break;
     }
   }
 
+  private massOf(body: Id): number {
+    const md = this.b2.b2Body_GetMassData(body);
+    const mass = md.mass;
+    md.delete();
+    return mass;
+  }
+
   private addLoose(d: PartDef, body: Id) {
     const a = areaOf(d);
     const metal = (d.type === 'ball' && d.kind === 'steel') || d.type === 'weight';
-    this.loose.push({ id: d.id, body, reach: lowReach(d), width: windWidth(d), area: a.area, round: a.round, floats: d.type !== 'balloon' && d.type !== 'dominoes', metal });
+    this.loose.push({ id: d.id, body, reach: lowReach(d), width: windWidth(d), up: upWidth(d), area: a.area, round: a.round, floats: d.type !== 'balloon' && d.type !== 'dominoes', metal });
   }
 
   private buildLink(l: LinkDef) {
@@ -662,7 +788,18 @@ export class Sim {
     if (d.type === 'gear') return GEAR.pitch;
     if (d.type === 'waterwheel') return WATERWHEEL.hubR;
     if (d.type === 'motor') return MOTOR.pulleyR;
+    if (d.type === 'pinwheel') return PINWHEEL.hubR;
     return 0.25;
+  }
+
+  /** A loose thing's velocity (m/s), or [0, 0] once it's gone. For drawing. */
+  vel(id: string): [number, number] {
+    const rt = this.parts.get(id);
+    if (!rt?.body || rt.popped) return [0, 0];
+    const v = this.b2.b2Body_GetLinearVelocity(rt.body);
+    const out: [number, number] = [v.x, v.y];
+    v.delete();
+    return out;
   }
 
   private log(text: string) {
@@ -691,6 +828,8 @@ export class Sim {
       this.float();
       this.pour();
       this.attract();
+      this.glide();
+      this.thrust();
       this.b2.b2World_Step(this.world, h, SUBSTEPS);
       this.collectHits();
     }
@@ -774,6 +913,7 @@ export class Sim {
     for (const rt of this.parts.values()) {
       if (rt.def.type === 'motor') b2.b2RevoluteJoint_SetTargetMotorSpeed(rt.joint, rt.powered ? MOTOR.speed : 0);
       else if (rt.def.type === 'pot') this.grow(rt);
+      else if (rt.def.type === 'pinwheel') this.spinPinwheel(rt);
     }
     // Belts turn the same way, gears turn the opposite way. In id order.
     const links = [...this.level.links].sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -829,13 +969,131 @@ export class Sim {
         if (this.parts.get(l.id)!.popped) continue;
         const [px, py] = this.pos(l.body);
         const dist = (px - x0) * d.dir;
-        if (dist < 0 || dist > FAN.reach || Math.abs(py - hy) > FAN.halfH) continue;
+        // (a paper plane's wings stick up and out, so the air catches it a little further off)
+        if (dist < 0 || dist > FAN.reach || Math.abs(py - hy) > FAN.halfH + (this.parts.get(l.id)!.def.type === 'plane' ? PLANE.fanSlack : 0)) continue;
         if (this.airBlocked(x0 + d.dir * 0.03, hy, px, py, l.body)) continue;
         const f = FAN.push * l.width * (1 - dist / FAN.reach) * ramp * d.dir;
         const v = new b2.b2Vec2(f, 0);
         b2.b2Body_ApplyForceToCenter(l.body, v, true);
         v.delete();
       }
+    }
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'vent' || !rt.on) continue;
+      const ramp = Math.min(1, (this.tick - rt.onTick! + 1) / VENT.spinUp);
+      const cx = d.x * CELL, y0 = d.y * CELL + 2 * VENT.grate.hh;
+      for (const l of this.loose) {
+        if (this.parts.get(l.id)!.popped) continue;
+        const [px, py] = this.pos(l.body);
+        const h = py - y0;
+        if (h < 0 || h > VENT.reach || Math.abs(px - cx) > VENT.halfW + VENT.spread * h) continue;
+        if (this.airBlocked(px, y0 + 0.03, px, py, l.body)) continue;
+        const v = new b2.b2Vec2(0, VENT.push * l.up * (1 - h / VENT.reach) * ramp);
+        b2.b2Body_ApplyForceToCenter(l.body, v, true);
+        v.delete();
+      }
+    }
+  }
+
+  /** How hard the wind blows on a point, from fans (+ = to the right) and vents (counted as +). */
+  private breezeAt(px: number, py: number, target: Id): number {
+    let s = 0;
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (!rt.on) continue;
+      if (d.type === 'fan') {
+        const ramp = Math.min(1, (this.tick - rt.onTick! + 1) / FAN.spinUp);
+        const hx = d.x * CELL, hy = d.y * CELL + FAN.head.y;
+        const x0 = hx + d.dir * FAN.head.r;
+        const dist = (px - x0) * d.dir;
+        if (dist < 0 || dist > FAN.reach || Math.abs(py - hy) > FAN.halfH) continue;
+        if (this.airBlocked(x0 + d.dir * 0.03, hy, px, py, target)) continue;
+        s += d.dir * (1 - dist / FAN.reach) * ramp;
+      } else if (d.type === 'vent') {
+        const ramp = Math.min(1, (this.tick - rt.onTick! + 1) / VENT.spinUp);
+        const cx = d.x * CELL, y0 = d.y * CELL + 2 * VENT.grate.hh;
+        const h = py - y0;
+        if (h < 0 || h > VENT.reach || Math.abs(px - cx) > VENT.halfW + VENT.spread * h + PINWHEEL.disk) continue;
+        if (this.airBlocked(cx, y0 + 0.03, px, py, target)) continue;
+        s += (1 - h / VENT.reach) * ramp;
+      }
+    }
+    return s;
+  }
+
+  /** The wind spins a pinwheel; with no wind it coasts to a stop. */
+  private spinPinwheel(rt: PartRuntime) {
+    const b2 = this.b2;
+    const d = rt.def;
+    let s = this.breezeAt(d.x * CELL, d.y * CELL, rt.body);
+    s = Math.max(-1.5, Math.min(1.5, s));
+    if (s > 0.01 || s < -0.01) {
+      b2.b2RevoluteJoint_SetMaxMotorTorque(rt.joint, PINWHEEL.torque);
+      b2.b2RevoluteJoint_SetTargetMotorSpeed(rt.joint, -PINWHEEL.speed * s);
+      if (!rt.on) {
+        rt.on = true;
+        this.log('The pinwheel is spinning!');
+      }
+    } else {
+      b2.b2RevoluteJoint_SetMaxMotorTorque(rt.joint, PINWHEEL.friction);
+      b2.b2RevoluteJoint_SetTargetMotorSpeed(rt.joint, 0);
+    }
+  }
+
+  /**
+   * Paper planes: the air pushes up on the wings in proportion to speed squared (lift),
+   * square to the way it's flying, and pushes back against its motion (drag).
+   */
+  private glide() {
+    const b2 = this.b2;
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'plane' || rt.popped) continue;
+      const v = b2.b2Body_GetLinearVelocity(rt.body);
+      // Flying through rising air is like falling faster through still air: more lift.
+      // And the rising air pushes up on the flat of the wings, carrying the plane up with it.
+      const w = this.updraftAt(rt);
+      const vx = v.x, vy = v.y - w;
+      v.delete();
+      const s2 = vx * vx + vy * vy;
+      if (s2 < 1e-6) continue;
+      const s = Math.sqrt(s2);
+      const L = Math.min(PLANE.lift * s2, PLANE.maxLift * rt.mass! * 10) / s;
+      const nx = d.dir > 0 ? -vy : vy, ny = d.dir > 0 ? vx : -vx; // square to the flight, on the wings' upper side
+      const carry = w > 0 ? PLANE.planform * vy * (vy < 0 ? -vy : vy) : 0; // vy here is the plane's speed up through the air
+      const F = new b2.b2Vec2(L * nx - PLANE.drag * s * vx, L * ny - PLANE.drag * s * vy - carry);
+      b2.b2Body_ApplyForceToCenter(rt.body, F, true);
+      F.delete();
+    }
+  }
+
+  /** How fast the air is rising where this plane is (m/s), from vents below it. */
+  private updraftAt(rt: PartRuntime): number {
+    let w = 0;
+    const [px, py] = this.pos(rt.body);
+    for (const vt of this.parts.values()) {
+      const d = vt.def;
+      if (d.type !== 'vent' || !vt.on) continue;
+      const cx = d.x * CELL, y0 = d.y * CELL + 2 * VENT.grate.hh;
+      const h = py - y0;
+      if (h < 0 || h > VENT.reach || Math.abs(px - cx) > VENT.halfW + VENT.spread * h) continue;
+      if (this.airBlocked(px, y0 + 0.03, px, py, rt.body)) continue;
+      w += VENT.rise * (1 - h / VENT.reach) * Math.min(1, (this.tick - vt.onTick! + 1) / VENT.spinUp);
+    }
+    return w;
+  }
+
+  /** Lit rockets push straight up for a while. */
+  private thrust() {
+    const b2 = this.b2;
+    for (const rt of this.parts.values()) {
+      if (rt.def.type !== 'rocket' || rt.popped || rt.litTick === undefined) continue;
+      const t = this.tick - rt.litTick;
+      if (t < ROCKET.delay || t >= ROCKET.delay + ROCKET.burnTicks) continue;
+      const F = new b2.b2Vec2(0, ROCKET.thrust);
+      b2.b2Body_ApplyForceToCenter(rt.body, F, true);
+      F.delete();
     }
   }
 
@@ -1085,6 +1343,7 @@ export class Sim {
     const b2 = this.b2;
     this.splashes();
     this.circuits();
+    this.burn();
     for (const rt of this.parts.values()) {
       const d = rt.def;
       if (d.type === 'bowl') {
@@ -1118,6 +1377,12 @@ export class Sim {
           rt.on = true;
           rt.onTick = this.tick;
           this.log('Fan switched on');
+        }
+      } else if (d.type === 'vent' && !rt.on && d.startBy) {
+        if (this.parts.get(d.startBy)?.pressed) {
+          rt.on = true;
+          rt.onTick = this.tick;
+          this.log('Vent switched on');
         }
       } else if (d.type === 'spout' && !rt.on && d.startBy) {
         if (this.parts.get(d.startBy)?.pressed) {
@@ -1153,6 +1418,131 @@ export class Sim {
         this.log('Goal reached!');
       }
     }
+  }
+
+  /** Where a burnable thing is (x0, x1, y0, y1), or null if it can't burn now. */
+  private burnBox(rt: PartRuntime): [number, number, number, number] | null {
+    const d = rt.def;
+    if (rt.popped || rt.soaked) return null;
+    if (d.type === 'paper' || d.type === 'log') return rt.box!;
+    if (d.type === 'plane') {
+      const [px, py] = this.pos(rt.body);
+      return [px - PLANE.hw, px + PLANE.hw, py - PLANE.r, py + PLANE.r];
+    }
+    if (d.type === 'rocket' && rt.litTick === undefined) {
+      // its fuse curls round the fins: a flame anywhere near the rocket lights it
+      const [px, py] = this.pos(rt.body);
+      return [px - ROCKET.fins.hw, px + ROCKET.fuse.x + 0.1, py + ROCKET.fins.y - ROCKET.fins.hh, py + ROCKET.body.y + ROCKET.body.hh];
+    }
+    return null;
+  }
+
+  /**
+   * Fire: candle flames and burning things light whatever burnable thing touches them
+   * (more easily above them: heat rises). Paper burns away fast, logs slowly, ropes snap.
+   * Water puts fire out, and wet things won't burn.
+   */
+  private burn() {
+    const b2 = this.b2;
+    const zones: [number, number, number, number][] = [];
+    const ordered = [...this.parts.values()].sort((a, b) => (a.def.id < b.def.id ? -1 : 1));
+    for (const rt of ordered) {
+      const d = rt.def;
+      if (d.type === 'candle') {
+        const fx = d.x * CELL, fy = d.y * CELL + CANDLE.flame, H = CANDLE.heat;
+        zones.push([fx - H.hw, fx + H.hw, fy - H.below, fy + H.above]);
+      } else if (d.type === 'rocket' && !rt.popped && rt.litTick !== undefined && this.tick - rt.litTick >= ROCKET.delay) {
+        const [px, py] = this.pos(rt.body);
+        const b = py + ROCKET.fins.y - ROCKET.fins.hh;
+        zones.push([px - 0.1, px + 0.1, b - 0.4, b]);
+      } else if (rt.fireTick !== undefined && !rt.popped && this.tick - rt.fireTick >= FIRE.spreadAfter) {
+        const box = this.burnBox(rt);
+        if (box) zones.push([box[0] - FIRE.margin, box[1] + FIRE.margin, box[2] - FIRE.margin, box[3] + FIRE.rise]);
+      }
+    }
+    const hot = (b: [number, number, number, number]) => zones.some((z) => b[0] <= z[1] && b[1] >= z[0] && b[2] <= z[3] && b[3] >= z[2]);
+    const pools = this.level.parts.filter((p) => p.type === 'water');
+    const canWet = pools.length > 0 || this.level.parts.some((p) => p.type === 'spout');
+    const wetAt = (b: [number, number, number, number]) => {
+      for (const w of pools) {
+        if (w.type !== 'water') continue;
+        if (b[0] <= (w.x + w.w) * CELL && b[1] >= w.x * CELL && b[2] <= (w.y + w.h) * CELL && b[3] >= w.y * CELL) return true;
+      }
+      for (const t of this.parts.values()) {
+        const d = t.def;
+        if (d.type !== 'spout' || !t.on) continue;
+        const x = d.x * CELL;
+        if (b[0] <= x + 0.06 && b[1] >= x - 0.06 && b[3] >= (t.streamEnd ?? 0) - 0.02 && b[2] <= d.y * CELL) return true;
+      }
+      return false;
+    };
+    for (const rt of ordered) {
+      const d = rt.def;
+      const box = this.burnBox(rt);
+      if (!box) continue;
+      if (canWet && d.type !== 'rocket' && wetAt(box)) {
+        if (rt.fireTick !== undefined) this.log('Psssh! The water put the fire out');
+        rt.fireTick = undefined;
+        rt.soaked = true; // wet things won't burn
+        continue;
+      }
+      if (d.type === 'rocket') {
+        if (hot(box)) {
+          rt.litTick = this.tick;
+          this.log('Ssss… the fuse is lit!');
+        }
+        continue;
+      }
+      if (rt.fireTick === undefined) {
+        if (hot(box)) {
+          rt.fireTick = this.tick;
+          this.log(d.type === 'paper' ? 'The paper caught fire!' : d.type === 'log' ? 'The log caught fire!' : 'The plane caught fire!');
+        }
+        continue;
+      }
+      const life = d.type === 'paper' ? PAPER.burn : d.type === 'log' ? LOG.burn : PLANE.burn;
+      if (this.tick - rt.fireTick >= life) this.burnAway(rt);
+    }
+    // Ropes burn through where a flame touches them.
+    for (const [id, r] of [...this.ropes].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+      if (r.cut) continue;
+      const A = this.parts.get(r.link.a)!, B = this.parts.get(r.link.b)!;
+      const [ax, ay] = this.worldPoint(A.body, ropePoint(A.def.type));
+      const [bx, by] = this.worldPoint(B.body, ropePoint(B.def.type));
+      const touching = zones.some((z) => segHitsBox(ax, ay, bx, by, z));
+      const rr = r as typeof r & { heat?: number };
+      rr.heat = touching ? (rr.heat ?? 0) + 1 : Math.max(0, (rr.heat ?? 0) - 1);
+      if (rr.heat >= FIRE.rope) {
+        b2.b2DestroyJoint(r.joint);
+        r.cut = true;
+        r.cutTick = this.tick;
+        (r as typeof r & { burnt?: boolean }).burnt = true;
+        this.log('The rope burned through!');
+      }
+      void id;
+    }
+    // Rockets: lift off after the fuse burns down; bang when the fuel runs out.
+    for (const rt of ordered) {
+      if (rt.def.type !== 'rocket' || rt.popped || rt.litTick === undefined) continue;
+      const t = this.tick - rt.litTick;
+      if (t === ROCKET.delay) this.log('Whoosh! Rocket away!');
+      const [, vy] = this.vel(rt.def.id);
+      // out of fuel: it coasts up to the top of its flight, then bursts
+      if (t >= ROCKET.delay + ROCKET.burnTicks && (vy < 0.3 || t >= ROCKET.delay + ROCKET.burnTicks + 60)) {
+        this.burnAway(rt);
+        this.log('Bang! Fireworks!');
+      }
+    }
+  }
+
+  /** Burnt up (or exploded): the thing is gone. */
+  private burnAway(rt: PartRuntime) {
+    rt.lastPose = this.poseOf(rt.body);
+    this.dynamics = this.dynamics.filter((b) => b.index1 !== rt.body.index1);
+    this.loose = this.loose.filter((l) => l.body.index1 !== rt.body.index1);
+    this.b2.b2DestroyBody(rt.body);
+    rt.popped = true;
+    rt.popTick = this.tick;
   }
 
   /** Something hit the water: note it (for the splash sound and ripples). */
@@ -1243,12 +1633,13 @@ export class Sim {
       const end = (P: PartRuntime): [number, number] => {
         const lp = ropePoint(P.def.type);
         if (!P.popped) return this.worldPoint(P.body, lp);
+      if (!P.lastPose) return [P.def.x * CELL, P.def.y * CELL];
         const q = P.lastPose!;
         return [q.x + lp[0], q.y + lp[1]];
       };
       const [ax, ay] = end(A);
       const [bx, by] = end(B);
-      out.push({ id, ax, ay, bx, by, maxLen: r.len, cut: r.cut, cutTick: r.cutTick, popped: r.popped });
+      out.push({ id, ax, ay, bx, by, maxLen: r.len, cut: r.cut, cutTick: r.cutTick, popped: r.popped, burnt: (r as { burnt?: boolean }).burnt, heat: (r as { heat?: number }).heat });
     }
     return out;
   }

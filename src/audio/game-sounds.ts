@@ -5,7 +5,7 @@ import type { Sim } from '../sim/sim.ts';
 import { sound, type LoopHandle, type Sfx } from './sound.ts';
 import { STRIKE, barFreq, bellFreq } from '../sim/geometry.ts';
 
-const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout', 'bell', 'battery', 'magnet', 'socket', 'motor']);
+const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout', 'bell', 'battery', 'magnet', 'socket', 'motor', 'vent', 'candle']);
 
 /** The sound a loose thing makes when it hits something. */
 function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
@@ -26,8 +26,12 @@ function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
       return { sfx: 'crate', heavy: 0.3 };
     case 'apple':
       return { sfx: 'crate', heavy: 0.1 };
-    case 'leaf':
+    case 'leaf': case 'plane':
       return null;
+    case 'cart':
+      return { sfx: 'crate', heavy: 0.2 };
+    case 'rocket':
+      return { sfx: 'crate', heavy: 0.1 };
     default:
       return null;
   }
@@ -42,6 +46,8 @@ export class GameSounds {
   private pulleyQuiet = new Map<string, number>();
   private fans = new Map<string, LoopHandle>(); // fans and taps
   private beam = new Map<string, { a: number; w: number }>();
+  private swished = new Set<string>();
+  private fire: LoopHandle | null = null;
 
   /** Impacts → clunks, boings and clicks, louder for faster hits. */
   hits(sim: Sim) {
@@ -100,6 +106,13 @@ export class GameSounds {
     else if (text.startsWith('The sunflower')) sound.play('grow');
     else if (text.startsWith('Splash')) sound.play('splash', 1, { rate: 0.9 + Math.random() * 0.2 });
     else if (text.startsWith('Pop!')) sound.play('pop', 1, { rate: 0.95 + Math.random() * 0.1 });
+    else if (text.includes('caught fire')) sound.play('ignite', 0.9, { rate: 0.9 + Math.random() * 0.2 });
+    else if (text.startsWith('The rope burned')) sound.play('snip', 0.6, { rate: 0.8 });
+    else if (text.startsWith('Psssh')) sound.play('hiss');
+    else if (text.startsWith('Ssss')) sound.play('fizz');
+    else if (text.startsWith('Whoosh! Rocket')) sound.play('rocket', 1, { rate: 0.95 + Math.random() * 0.1 });
+    else if (text.startsWith('Bang!')) sound.play('bang', 1, { rate: 0.9 + Math.random() * 0.2 });
+    else if (text.startsWith('Vent switched')) sound.play('button', 0.5, { rate: 0.8 });
   }
 
   /** Every frame while running: engines hum with their speed, pulleys creak when they move. */
@@ -115,6 +128,18 @@ export class GameSounds {
       } else if (d.type === 'spout' && rt.on) {
         if (!this.fans.has(d.id)) this.fans.set(d.id, sound.loop('pour-loop'));
         this.fans.get(d.id)?.setVolume(Math.min(1, (sim.tick - (rt.onTick ?? 0)) / 20));
+      } else if (d.type === 'vent' && rt.on) {
+        if (!this.fans.has(d.id)) this.fans.set(d.id, sound.loop('fan-loop'));
+        this.fans.get(d.id)?.setVolume(0.7 * Math.min(1, (sim.tick - (rt.onTick ?? 0)) / 20));
+      } else if (d.type === 'pinwheel') {
+        const w = Math.abs(sim.omega(d.id));
+        if (w > 0.5 && !this.wheels.has(d.id)) this.wheels.set(d.id, sound.loop('whirr-loop'));
+        this.wheels.get(d.id)?.setVolume(Math.min(1, w / 10));
+      } else if (d.type === 'plane' && !rt.popped) {
+        // a swish as it takes off (first time it's moving fast)
+        const [vx, vy] = sim.vel(d.id);
+        const fast = vx * vx + vy * vy > 4;
+        if (fast && !this.swished.has(d.id)) { this.swished.add(d.id); sound.play('swish', 0.8); }
       } else if (d.type === 'motor') {
         const w = Math.abs(sim.omega(d.id));
         if (w > 0.5 && !this.wheels.has(d.id)) this.wheels.set(d.id, sound.loop('motor-loop'));
@@ -139,6 +164,10 @@ export class GameSounds {
         this.belts.get(d.id)?.setVolume(Math.min(1, v / 1.8));
       }
     }
+    let burning = 0;
+    for (const rt of sim.parts.values()) if (rt.fireTick !== undefined && !rt.popped) burning++;
+    if (burning && !this.fire) this.fire = sound.loop('fire-loop');
+    this.fire?.setVolume(Math.min(1, burning * 0.45));
     const now = performance.now();
     for (const p of sim.pulleyViews()) {
       const len = Math.hypot(p.ga[0] - p.a[0], p.ga[1] - p.a[1]);
@@ -159,6 +188,9 @@ export class GameSounds {
     this.belts.clear();
     this.fans.clear();
     this.beam.clear();
+    this.swished.clear();
+    this.fire?.stop();
+    this.fire = null;
     this.pulleyLen.clear();
     this.lastPair.clear();
   }

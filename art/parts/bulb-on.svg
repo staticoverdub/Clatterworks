@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-19 -51 38 54" width="38" height="54"><defs><clipPath id="c"><circle cx="0" cy="-32.64" r="12.32" fill="#000" /></clipPath></defs>
+    <rect x="-8.64" y="-17.28" width="17.28" height="17.28" rx="1.92" fill="#2B2420" /><rect x="-5.640000000000001" y="-14.280000000000001" width="11.280000000000001" height="11.280000000000001" rx="0" fill="#9AA0A8" />
+    <path d="M -5.640000000000001 -11.46 h 11.280000000000001 M -5.640000000000001 -7.640000000000001 h 11.280000000000001 M -5.640000000000001 -3.8200000000000003 h 11.280000000000001" stroke="#6B7077" stroke-width="2"/>
+    <circle cx="0" cy="-32.64" r="16.32" fill="#2B2420" /><circle cx="0" cy="-32.64" r="12.32" fill="#FFD77A" />
+    <g clip-path="url(#c)">
+      <circle cx="0" cy="-32.64" r="8.623999999999999" fill="#FFF6C8"/>
+      <path d="M -5 -20.32 L -4 -30.64 M 5 -20.32 L 4 -30.64" stroke="#6B7077" stroke-width="1.6"/>
+      <path d="M -4 -30.64 q 2 -6 4 0 q 2 6 4 0" fill="none" stroke="#E8553D" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="-5.1744" cy="-37.568" rx="2.7104" ry="1.4784" fill="#fff" opacity="0.9" transform="rotate(-35 -5.1744 -37.568)"/>
+    </g></svg>

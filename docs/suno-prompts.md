@@ -190,3 +190,17 @@ guitar fingerpicking, recorder or wooden flute melody, birdsong-like piccolo tri
 soft, light pizzicato, upright bass, brushed hand drums. Warm, leafy, afternoon-sun
 feeling. Major key, 92 BPM, gentle lilt. Consistent energy, no intro, no outro, no fade
 out, steady throughout so it loops seamlessly.
+
+## 18. Windy Hill (`set15-wind.mp3`): paper planes, pinwheels, vents and sail carts
+Instrumental breezy, soaring, light-hearted music for a kids' game about wind and flying
+paper planes. Airy flute and whistle melody, bright acoustic guitar strums, soft accordion,
+gentle glockenspiel sparkles, light swishing brushed drums, bouncy bass. Feels like a kite
+day on a grassy hill. Major key, 108 BPM. Consistent energy, no intro, no outro, no fade
+out, steady throughout so it loops seamlessly.
+
+## 19. Hot Stuff (`set16-fire.mp3`): candles, burning paper, logs and firework rockets
+Instrumental warm, playful, slightly mischievous music for a kids' game about fire and
+fireworks (cosy, never scary). Plucky pizzicato strings, campfire acoustic guitar, muted
+trumpet melody, woodblock and shaker percussion, warm upright bass, little sparkly celesta
+flourishes like fizzing sparklers. Major key, 112 BPM, light swing. Consistent energy, no
+intro, no outro, no fade out, steady throughout so it loops seamlessly.
