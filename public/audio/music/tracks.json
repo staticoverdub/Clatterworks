@@ -39,5 +39,89 @@
     "file": "finale.mp3",
     "gain": 1,
     "once": true
+  },
+  "set:bounce": {
+    "file": "set-bounce.mp3",
+    "loopStart": 18.3902,
+    "loopEnd": 91.72163,
+    "gain": 1
+  },
+  "set:levers": {
+    "file": "set-levers.mp3",
+    "loopStart": 20.52644,
+    "loopEnd": 111.72565,
+    "gain": 1
+  },
+  "set:dominoes": {
+    "file": "set-dominoes.mp3",
+    "loopStart": 37.89497,
+    "loopEnd": 111.74322,
+    "gain": 1
+  },
+  "set:balloons": {
+    "file": "set-balloons.mp3",
+    "loopStart": 37.98785,
+    "loopEnd": 111.62281,
+    "gain": 1
+  },
+  "set:fans": {
+    "file": "set-fans.mp3",
+    "loopStart": 41.8888,
+    "loopEnd": 111.70993,
+    "gain": 1
+  },
+  "set:grand": {
+    "file": "set-grand.mp3",
+    "loopStart": 53.77741,
+    "loopEnd": 111.71249,
+    "gain": 1
+  },
+  "set:advanced": {
+    "file": "set-advanced.mp3",
+    "loopStart": 16.71837,
+    "loopEnd": 107.9156,
+    "gain": 1
+  },
+  "set:water": {
+    "file": "set-water.mp3",
+    "loopStart": 27.86395,
+    "loopEnd": 109.78095,
+    "gain": 1
+  },
+  "set:music": {
+    "file": "set-music.mp3",
+    "loopStart": 51.73406,
+    "loopEnd": 111.7351,
+    "gain": 1
+  },
+  "set:electric": {
+    "file": "set-electric.mp3",
+    "loopStart": 32.41506,
+    "loopEnd": 111.73499,
+    "gain": 1
+  },
+  "set:garden": {
+    "file": "set-garden.mp3",
+    "loopStart": 15.51093,
+    "loopEnd": 109.42469,
+    "gain": 1
+  },
+  "set:wind": {
+    "file": "set-wind.mp3",
+    "loopStart": 45.04671,
+    "loopEnd": 111.7149,
+    "gain": 1
+  },
+  "set:fire": {
+    "file": "set-fire.mp3",
+    "loopStart": 51.73406,
+    "loopEnd": 111.73676,
+    "gain": 1
+  },
+  "set:mine": {
+    "file": "set-mine.mp3",
+    "loopStart": 31.95066,
+    "loopEnd": 110.49955,
+    "gain": 1
   }
 }

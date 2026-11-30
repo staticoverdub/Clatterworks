@@ -7,7 +7,7 @@
 // Needs ffmpeg. Usage:
 //   node tools/process-music.mjs <input.mp3> <key> [--gain 0.9] [--slack 1.3]
 //   (lower --slack, e.g. 1.0, if a loop seam hiccups: shorter loop, closer match)
-//   keys: title, levels, set:workshop, set:hamster, set:pulleys, sandbox, finale
+//   keys: title, levels, set:<set id> (see SETS in src/game/levels.ts), sandbox, finale
 //   e.g.  node tools/process-music.mjs audio/music/set1-workshop.mp3 set:workshop
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';

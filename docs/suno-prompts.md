@@ -104,8 +104,9 @@ plays once and is allowed a big ending.
 
 # New level sets (added with the 100-puzzle pack)
 
-Until these exist, each set borrows an earlier tune (see `SETS` in `src/game/levels.ts`).
-Name the files like the others and drop them in `audio/music/`; I'll loop and level them.
+Every set now has a stand-in track made with ElevenLabs Music (from these same prompts, Nov 2026).
+To replace one with a Suno version, drop it in `audio/music/` under the same name and run
+`node tools/process-music.mjs audio/music/<file>.mp3 set:<id> --slack 2`.
 
 ## 7. Set 4 · Boing Boing (`set4-bounce.mp3`): rubber balls, bouncing over walls
 Instrumental bouncy, springy music for a children's physics puzzle game about bouncing
