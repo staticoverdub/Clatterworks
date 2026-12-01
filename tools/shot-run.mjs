@@ -8,7 +8,7 @@ await page.goto('http://localhost:5173/');
 await page.evaluate(async (id) => {
   const m = await import('/src/game/levels.ts');
   const l = m.LEVELS.find((q) => q.id === id);
-  localStorage.setItem('clatterworks.save.v1', JSON.stringify({ v: 1, current: 'p', players: [{ id: 'p', name: 'Shot', colour: '#E8553D', solved: Object.fromEntries(m.LEVELS.map((q) => [q.id, { parts: 1, at: 0 }])), layouts: { [id]: m.solutionPlacements(l) } }] }));
+  localStorage.setItem('clatterworks.save.v1', JSON.stringify({ v: 1, era: 2, current: 'p', players: [{ id: 'p', name: 'Shot', colour: '#E8553D', solved: Object.fromEntries(m.LEVELS.map((q) => [q.id, { parts: 1, at: 0 }])), layouts: { [id]: m.solutionPlacements(l) } }] }));
 }, id);
 await page.goto(`http://localhost:5173/#/play/${id}`);
 await page.reload();

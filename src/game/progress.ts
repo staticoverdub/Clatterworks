@@ -11,7 +11,9 @@ export interface Player {
   layouts: Record<string, Placement[]>;
 }
 
-interface Save { v: 1; players: Player[]; current: string | null }
+/** era 2 = Clatterworks 2.0: the puzzles were all redone, so older stars and machines were cleared. */
+interface Save { v: 1; era?: number; players: Player[]; current: string | null }
+const ERA = 2;
 
 const KEY = 'clatterworks.save.v1';
 export const COLOURS = ['#E8553D', '#5B8C85', '#F2B33D', '#8A6BBF', '#4C9BD6', '#6BBF59'];
@@ -19,11 +21,19 @@ export const COLOURS = ['#E8553D', '#5B8C85', '#F2B33D', '#8A6BBF', '#4C9BD6', '
 function read(): Save {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Save | null;
-    if (s && s.v === 1 && Array.isArray(s.players)) return s;
+    if (s && s.v === 1 && Array.isArray(s.players)) {
+      if ((s.era ?? 1) < ERA) {
+        // Version 2.0: keep the builders (names and colours), start everyone's puzzles fresh.
+        for (const p of s.players) { p.solved = {}; p.layouts = {}; }
+        s.era = ERA;
+        localStorage.setItem(KEY, JSON.stringify(s));
+      }
+      return s;
+    }
   } catch {
     /* fall through to a fresh save */
   }
-  return { v: 1, players: [], current: null };
+  return { v: 1, era: ERA, players: [], current: null };
 }
 
 let save = read();

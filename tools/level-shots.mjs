@@ -20,7 +20,7 @@ for (const [k, mode] of [['empty', false], ['solved', true]]) {
   await page.evaluate(({ ids, sols, mode }) => {
     const layouts = mode ? sols : {};
     const solved = Object.fromEntries(ids.map((id) => [id, { parts: 1, at: 0 }]));
-    localStorage.setItem('clatterworks.save.v1', JSON.stringify({ v: 1, current: 'p', players: [{ id: 'p', name: 'Shots', colour: '#E8553D', solved, layouts }] }));
+    localStorage.setItem('clatterworks.save.v1', JSON.stringify({ v: 1, era: 2, current: 'p', players: [{ id: 'p', name: 'Shots', colour: '#E8553D', solved, layouts }] }));
   }, { ids: LEVELS.map(([id]) => id), sols: solutions, mode });
   for (const set of SETS) {
     let i = 0;

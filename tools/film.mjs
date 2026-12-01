@@ -35,7 +35,7 @@ if (what.endsWith('.json')) {
     const m = await import('/src/game/levels.ts');
     const l = m.LEVELS.find((q) => q.id === id);
     if (!l) throw new Error(`no level ${id}`);
-    localStorage.setItem('clatterworks.save.v1', JSON.stringify({ v: 1, current: 'p', players: [{ id: 'p', name: 'Film', colour: '#E8553D', solved: Object.fromEntries(m.LEVELS.map((q) => [q.id, { parts: 1, at: 0 }])), layouts: { [id]: empty ? [] : m.solutionPlacements(l) } }] }));
+    localStorage.setItem('clatterworks.save.v1', JSON.stringify({ v: 1, era: 2, current: 'p', players: [{ id: 'p', name: 'Film', colour: '#E8553D', solved: Object.fromEntries(m.LEVELS.map((q) => [q.id, { parts: 1, at: 0 }])), layouts: { [id]: empty ? [] : m.solutionPlacements(l) } }] }));
   }, { id: what, empty });
   url = `http://localhost:5173/#/play/${what}`;
 }
