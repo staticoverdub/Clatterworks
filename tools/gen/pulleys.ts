@@ -104,7 +104,9 @@ const heavierWins: Family = {
       [
         { slot: 0, space: space(px - 4, px, 8, pyl - 8, [0], 1), hint: { x: px - 2, y: ph, rot: 0 } },
         { slot: 2, space: space(px - 4, px, 10, pyl - 4, [0], 1), hint: { x: px - 2, y: ph + 4, rot: 0 } },
-      ], { maxRandom: 0.4, sample: 100, wrongSwap: [2, 1] } as Partial<Candidate>);
+      // the puzzle is the choice of ball (the decoys are proven wrong by wrongSwap and wrong), not the spot, so
+      // a random spot in the small space under the pulley may well work
+      ], { maxRandom: 0.5, sample: 100, wrongSwap: [2, 1] } as Partial<Candidate>);
     c.links = [{ id: 'rope', type: 'pulleyRope', pulley: 'pulley', a: 'pail', b: 'star' }];
     c.wrong = [[{ slot: 0, x: px - 2, y: ph, rot: 0 }, { slot: 3, x: px - 2, y: ph + 4, rot: 0 }]];
     return R.chance(0.5) && !NOMIRROR ? mirror(c) : c;
@@ -162,12 +164,14 @@ const doubleClick: Family = {
   ],
   make(seed) {
     const R = rng(seed);
-    const b1 = R.int(5, 9);
-    const dx = R.int(15, 19), dy = R.int(25, 28);
+    const b1 = R.int(3, 8);
+    const dx = R.int(14, 22), dy = R.int(22, 30);
     const sx0 = dx + 1, sy0 = dy - R.int(5, 7), slen = R.int(10, 12);
     const sx1 = sx0 + slen * 0.866, sy1 = sy0 - slen * 0.5;
     const b2 = Math.round(sx1) - R.int(2, 4); // under the slide: the ball has to be turned back
-    const wx = R.int(50, 54);
+    const wx = R.int(47, 55);
+    const wy = R.int(18, 26), gy = wy - R.int(4, 6);
+    if (b2 + 6 > wx - 4) return null;
     const parts: PartDef[] = [
       { id: 'button1', type: 'button', x: b1, y: 0 },
       plank('perchL', dx - 2.5, dy, 4, 0),
@@ -180,9 +184,9 @@ const doubleClick: Family = {
       wall('fence', wx - 4, 0, 3),
       { id: 'hookT', type: 'hook', x: wx, y: 34 },
       { id: 'pulley', type: 'pulley', x: wx + 3, y: 32 },
-      { id: 'weight', type: 'weight', x: wx, y: 22 },
+      { id: 'weight', type: 'weight', x: wx, y: wy },
       { id: 'star', type: 'crate', x: wx + 6, y: 1, star: true },
-      goal(wx + 4, 18, 6, 8, 'star'),
+      goal(wx + 4, gy, 6, 8, 'star'),
     ];
     const c = cand(`double-click-${seed}`, 'pulleys', 'Two buttons! Drop the crate on the first button to open the trapdoor. Then steer the falling ball onto the second button with the plank.', parts,
       [{ part: { type: 'crate' }, count: 1 }, { part: { type: 'plank', rot: 0, len: 12 }, count: 1 }],
@@ -209,18 +213,18 @@ const pailElevator: Family = {
   ],
   make(seed) {
     const R = rng(seed);
-    const px = R.int(40, 46), pyl = 31;
-    const pegY = R.int(22, 25);
+    const px = R.int(34, 48), pyl = 31;
+    const pegY = R.int(18, 25);
     const shY = pegY - 2, sh0 = px - R.int(13, 15), sh1 = px - 5;
     const gx1 = sh0 - R.int(8, 10), gy = shY - R.int(3, 5);
-    const btx = R.int(53, 59);
+    const btx = R.int(px + 8, 60);
     if (gx1 < 6) return null;
     const parts: PartDef[] = [
       { id: 'pulley', type: 'pulley', x: px, y: pyl, big: true },
       { id: 'pail', type: 'pail', x: px - 2, y: 0 },
       { id: 'star', type: 'ball', x: px - 2, y: 1.7, kind: 'rubber' },
       { id: 'hookT', type: 'hook', x: px + 2, y: 34 },
-      { id: 'stone', type: 'weight', x: px + 2, y: 24 },
+      { id: 'stone', type: 'weight', x: px + 2, y: pegY + 2 },
       plank('peg', px - 4.5, pegY, 2.6, 0),
       plank('shelf', (sh0 + sh1) / 2, shY - (sh1 - sh0) * 0.134 + 0.6, Math.round((sh1 - sh0) / 0.966), 1),
       plank('ledge', gx1 / 2, gy, gx1, 0),
