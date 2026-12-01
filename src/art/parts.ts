@@ -20,6 +20,8 @@ import {
   BELL, DRUM, BAR, bellShape, drumShape, barShape,
   DUCK, RAFT, SPOUT, WATERWHEEL, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
   HEAVY, FLAPDOOR, WINCH, PAIL, PULLEY_BIG, flapdoorPinShape, flapdoorPanelShape, winchShape, pailShape,
+  TIMER, WBALLOON, SUNWINDOW, MIRROR, SUNPANEL, MAGNIFIER, LANTERN,
+  timerShape, waterballoonShape, sunwindowShape, mirrorShape, sunpanelShape, magnifierStandShape, magnifierLensShape, lanternShape,
   type BallKind, type Prim,
 } from '../sim/geometry.ts';
 
@@ -1439,6 +1441,157 @@ export function pailHandleArt(): Art {
     <circle cx="${x}" cy="${y0}" r="4" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2"/>`);
 }
 
+// ---------- version 2.0: sand timer, water balloon, sunbeam kit, sky lantern ----------
+
+/**
+ * A sand timer: an hourglass in a wooden frame. Dots on its foot show the setting (one per 2 s).
+ * The sand itself is drawn live (it runs). origin = bottom centre.
+ */
+export function timerArt(secs = 4): Art {
+  const prims = timerShape();
+  const box = bounds(prims);
+  const T = TIMER;
+  const hw = m(T.hw) - 4, top = -m(T.h) + 4, bot = -4, cap = m(T.cap);
+  const gw = m(T.glassHw), yt = -m(T.h - T.cap), yb = -m(T.cap), yw = -m(T.h / 2);
+  const glass = `M ${-gw} ${yt} L ${gw} ${yt} Q ${gw} ${yw - 14} 3 ${yw} Q ${gw} ${yw + 14} ${gw} ${yb} L ${-gw} ${yb} Q ${-gw} ${yw + 14} -3 ${yw} Q ${-gw} ${yw - 14} ${-gw} ${yt} Z`;
+  const n = Math.max(1, Math.min(4, Math.round(secs / 2)));
+  let dots = '';
+  for (let i = 0; i < n; i++) dots += `<circle cx="${(i - (n - 1) / 2) * 7}" cy="${bot - cap / 2 + 2}" r="2.6" fill="${PAL.cream}" stroke="${PAL.ink}" stroke-width="1"/>`;
+  return doc(box, `
+    ${base(prims, PAL.cream)}
+    <g clip-path="url(#c)">
+      <path d="${glass}" fill="${PAL.skyLt}" stroke="${PAL.ink}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M ${-gw + 4} ${yt + 6} Q ${-gw + 4} ${yw - 16} -3 ${yw - 6}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+      <rect x="${-hw}" y="${top - 2}" width="${2 * hw}" height="${cap - 2}" fill="${PAL.wood}"/>
+      <rect x="${-hw}" y="${top + cap - 6}" width="${2 * hw}" height="2" fill="${PAL.ink}"/>
+      <rect x="${-hw}" y="${bot - cap + 4}" width="${2 * hw}" height="${cap}" fill="${PAL.wood}"/>
+      <rect x="${-hw}" y="${bot - cap + 4}" width="${2 * hw}" height="2" fill="${PAL.ink}"/>
+      <rect x="${-hw}" y="${top}" width="4" height="${bot - top}" fill="${PAL.woodDk}"/>
+      <rect x="${hw - 4}" y="${top}" width="4" height="${bot - top}" fill="${PAL.woodDk}"/>
+      <rect x="${-hw}" y="${top - 2}" width="${2 * hw}" height="3" fill="${PAL.woodLt}"/>
+      ${dots}
+    </g>`, 'c', clipOf(prims));
+}
+
+/** A water balloon: a round, wobbly bag of water with its knot on top. origin = centre. */
+export function waterballoonArt(): Art {
+  const prims = waterballoonShape();
+  const box = bounds(prims);
+  const R = m(WBALLOON.r) - 4;
+  return doc(box, `
+    ${base(prims, PAL.sky)}
+    <g clip-path="url(#c)">
+      <path d="M ${-R - 2} ${R * 0.15} Q ${-R * 0.5} ${R * 0.02} 0 ${R * 0.12} T ${R + 2} ${R * 0.1} V ${R + 2} H ${-R - 2} Z" fill="${PAL.skyDk}" opacity="0.7"/>
+      <path d="M ${-R * 0.7} ${R * 0.3} Q ${-R * 0.3} ${R * 0.22} ${R * 0.1} ${R * 0.32}" fill="none" stroke="${PAL.skyLt}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+      <path d="M ${-R * 0.62} ${-R * 0.12} Q ${-R * 0.6} ${-R * 0.6} ${-R * 0.12} ${-R * 0.7}" fill="none" stroke="${PAL.skyLt}" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="${-R * 0.34}" cy="${-R * 0.48}" rx="${R * 0.15}" ry="${R * 0.09}" fill="#fff" opacity="0.9" transform="rotate(-35 ${-R * 0.34} ${-R * 0.48})"/>
+      <path d="M -5 ${-R + 1} L 0 ${-R + 9} L 5 ${-R + 1} Z" fill="${PAL.skyDk}" stroke="${PAL.ink}" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="0" cy="${-R + 2}" r="3" fill="${PAL.skyDk}" stroke="${PAL.ink}" stroke-width="1.5"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/** A sun window: a little wooden window with a bright sun in it. origin = centre. */
+export function sunwindowArt(): Art {
+  const prims = sunwindowShape();
+  const box = bounds(prims);
+  const s = m(SUNWINDOW.hw) - 4, f = 7;
+  let rays = '';
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    rays += `<path d="M ${(Math.cos(a) * 9).toFixed(1)} ${(Math.sin(a) * 9).toFixed(1)} L ${(Math.cos(a) * 14).toFixed(1)} ${(Math.sin(a) * 14).toFixed(1)}" stroke="${PAL.mustardDk}" stroke-width="2.4" stroke-linecap="round"/>`;
+  }
+  return doc(box, `
+    ${base(prims, PAL.wood)}
+    <g clip-path="url(#c)">
+      <rect x="${-s + f}" y="${-s + f}" width="${2 * (s - f)}" height="${2 * (s - f)}" fill="${PAL.skyLt}" stroke="${PAL.ink}" stroke-width="2"/>
+      <rect x="${-s + f}" y="${2}" width="${2 * (s - f)}" height="${s - f - 2}" fill="${PAL.sky}" opacity="0.5"/>
+      ${rays}
+      <circle cx="0" cy="0" r="8" fill="${PAL.mustardLt}" stroke="${PAL.mustardDk}" stroke-width="2"/>
+      <path d="M 0 ${-s + f} V ${s - f} M ${-s + f} 0 H ${s - f}" stroke="${PAL.woodDk}" stroke-width="3"/>
+      <path d="M 0 ${-s + f} V ${s - f} M ${-s + f} 0 H ${s - f}" stroke="${PAL.ink}" stroke-width="1" opacity="0.5"/>
+      <rect x="${-s}" y="${-s}" width="${2 * s}" height="3" fill="${PAL.woodLt}"/>
+      <rect x="${s - 3}" y="${-s}" width="3" height="${2 * s}" fill="${PAL.woodDk}"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/** A mirror: shiny silver on its face (the top, at rot 0), a wooden back. origin = centre. */
+export function mirrorArt(): Art {
+  const prims = mirrorShape();
+  const box = bounds(prims);
+  const hw = m(MIRROR.hw) - 3, hh = m(MIRROR.hh) - 3;
+  return doc(box, `
+    ${base(prims, PAL.woodDk, 3)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="${hh + 0.5}" fill="${PAL.steelLt}"/>
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="2" fill="#fff"/>
+      <path d="M ${-hw + 8} ${-hh + 4} l 6 -2 M ${-hw + 30} ${-hh + 4} l 9 -3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="${-hw}" y="0" width="${2 * hw}" height="1.6" fill="${PAL.ink}" opacity="0.6"/>
+    </g>`, 'c', clipOf(prims, 3));
+}
+
+/** A sun panel: shiny dark cells in a steel frame. Its face is the top (at rot 0). origin = middle of its back. */
+export function sunpanelArt(): Art {
+  const prims = sunpanelShape();
+  const box = bounds(prims);
+  const hw = m(SUNPANEL.hw) - 4, y0 = -m(2 * SUNPANEL.hh) + 4, y1 = -4;
+  let cells = '';
+  for (let x = -hw + 2; x < hw - 6; x += 9) cells += `<rect x="${x}" y="${y0 + 1}" width="7.5" height="${y1 - y0 - 4}" fill="${PAL.skyDk}" stroke="${PAL.navyDk}" stroke-width="1"/>`;
+  return doc(box, `
+    ${base(prims, PAL.navy)}
+    <g clip-path="url(#c)">
+      ${cells}
+      <rect x="${-hw}" y="${y1 - 3}" width="${2 * hw}" height="3" fill="${PAL.steel}"/>
+      <path d="M ${-hw + 6} ${y0 + 2} l 8 0 M ${hw - 22} ${y0 + 2} l 10 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/** The magnifier's brass stand (the lens is a separate drawing that turns). origin = bottom centre. */
+export function magnifierStandArt(): Art {
+  const prims = magnifierStandShape();
+  const box = bounds(prims);
+  return doc(box, `
+    ${base([prims[1]], PAL.mustardDk, 2.5)}
+    ${base([prims[0]], PAL.mustard, 2.5)}
+    <rect x="${-m(MAGNIFIER.base.hw) + 3}" y="${-m(MAGNIFIER.base.y + MAGNIFIER.base.hh) + 2.5}" width="${m(2 * MAGNIFIER.base.hw) - 6}" height="1.6" fill="${PAL.mustardLt}"/>`);
+}
+
+/** The magnifier's lens, seen edge-on, in a brass rim. Drawn upright (axis level, rot 0). origin = its middle. */
+export function magnifierLensArt(): Art {
+  const L = MAGNIFIER.lens;
+  const prims: Prim[] = [{ k: 'capsule', x1: 0, y1: -L.half, x2: 0, y2: L.half, r: L.r }];
+  const box = bounds(prims);
+  const h = m(L.half), w = m(L.r) - 3;
+  return doc(box, `
+    ${base(prims, PAL.sky, 3)}
+    <g clip-path="url(#c)">
+      <ellipse cx="0" cy="0" rx="${w * 0.55}" ry="${h}" fill="${PAL.skyLt}"/>
+      <path d="M ${-w * 0.45} ${-h * 0.75} Q ${-w * 0.75} 0 ${-w * 0.45} ${h * 0.6}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <rect x="${-w - 3}" y="${-h - w - 3}" width="${2 * w + 6}" height="${w + 6}" fill="${PAL.mustard}"/>
+      <rect x="${-w - 3}" y="${h - 3}" width="${2 * w + 6}" height="${w + 6}" fill="${PAL.mustard}"/>
+      <path d="M ${-w - 3} ${-h + 3} H ${w + 3} M ${-w - 3} ${h - 3} H ${w + 3}" stroke="${PAL.ink}" stroke-width="2"/>
+    </g>`, 'c', clipOf(prims, 3));
+}
+
+/** A paper sky lantern: red paper on bamboo ribs, open at the bottom. origin = centre. */
+export function lanternArt(lit = false): Art {
+  const prims = lanternShape();
+  const box = bounds(prims);
+  const hw = m(LANTERN.hw) - 4, hh = m(LANTERN.hh) - 4;
+  const paper = lit ? PAL.mustardLt : PAL.tomato, shade = lit ? PAL.mustard : PAL.tomatoDk, light = lit ? '#FFF6C8' : PAL.tomatoLt;
+  let ribs = '';
+  for (const x of [-hw * 0.5, 0, hw * 0.5]) ribs += `<path d="M ${x} ${-hh} Q ${x * 1.25} 0 ${x} ${hh}" fill="none" stroke="${shade}" stroke-width="2"/>`;
+  return doc(box, `
+    ${base(prims, paper)}
+    <g clip-path="url(#c)">
+      ${lit ? `<ellipse cx="0" cy="${hh * 0.5}" rx="${hw * 0.8}" ry="${hh * 0.7}" fill="#FFF6C8" opacity="0.8"/>` : `<rect x="${hw * 0.35}" y="${-hh}" width="${hw * 0.65}" height="${2 * hh}" fill="${shade}" opacity="0.45"/>`}
+      ${ribs}
+      <path d="M ${-hw * 0.7} ${-hh + 6} Q ${-hw * 0.72} 0 ${-hw * 0.6} ${hh * 0.4}" fill="none" stroke="${light}" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="5" fill="${PAL.mustardDk}"/>
+      <rect x="${-hw}" y="${hh - 6}" width="${2 * hw}" height="6" fill="${PAL.ink}" opacity="0.75"/>
+      <path d="${starPath(0, -hh * 0.15, 6, 2.6)}" fill="${lit ? PAL.tomato : PAL.mustardLt}" stroke="${PAL.ink}" stroke-width="1"/>
+    </g>`, 'c', clipOf(prims));
+}
+
 // ---------- composite icons (parts box) ----------
 
 /** Several drawings in one picture (for the parts box). Each gets its own clip ids. */
@@ -1479,6 +1632,10 @@ export function winchIconArt(): Art {
 
 export function pailIconArt(): Art {
   return composite([{ art: pailHandleArt() }, { art: pailBackArt() }, { art: pailArt() }]);
+}
+
+export function magnifierIconArt(rot: number): Art {
+  return composite([{ art: magnifierStandArt() }, { art: magnifierLensArt(), dy: -m(MAGNIFIER.lens.y), rot: -rot * 15 }]);
 }
 
 export function fanIconArt(): Art {
@@ -1609,5 +1766,15 @@ export function catalogue(): CatalogueEntry[] {
     { id: 'pail', name: 'Pail', note: 'Catches things, hangs on ropes, fills with water.', art: pailArt(), shape: pailShape() },
     { id: 'pail-back', name: 'Pail (inside)', note: 'Seen past its open front.', art: pailBackArt(), shape: null },
     { id: 'pail-handle', name: 'Pail handle', note: 'Ropes tie on at the top.', art: pailHandleArt(), shape: null },
+    ...[2, 4, 6, 8].map((k) => ({ id: `timer-${k}`, name: `Sand timer (${k} s)`, note: k === 2 ? 'Knock it and the sand runs; when it runs out, it sets something off. Tap to change the time.' : '', art: timerArt(k), shape: timerShape() })),
+    { id: 'waterballoon', name: 'Water balloon', note: 'Heavy and wobbly. Pop it and it splashes!', art: waterballoonArt(), shape: waterballoonShape() },
+    { id: 'sunwindow', name: 'Sun window', note: 'Sunlight shines out of it in a straight line.', art: sunwindowArt(), shape: sunwindowShape() },
+    { id: 'mirror', name: 'Mirror', note: 'Its shiny side bounces the sunbeam. Turn it to aim.', art: mirrorArt(), shape: mirrorShape() },
+    { id: 'sunpanel', name: 'Sun panel', note: 'Makes electricity while the sunbeam shines on it.', art: sunpanelArt(), shape: sunpanelShape() },
+    { id: 'magnifier-stand', name: 'Magnifier stand', note: '', art: magnifierStandArt(), shape: magnifierStandShape() },
+    { id: 'magnifier-lens', name: 'Magnifier lens', note: 'Bends sunlight to one hot spot. Turn it to face the beam.', art: magnifierLensArt(), shape: magnifierLensShape(0).map((p) => (p.k === 'capsule' ? { ...p, y1: p.y1 - MAGNIFIER.lens.y, y2: p.y2 - MAGNIFIER.lens.y } : p)) },
+    { id: 'magnifier-icon', name: 'Magnifier (parts box)', note: '', art: magnifierIconArt(0), shape: null },
+    { id: 'lantern', name: 'Sky lantern', note: 'Hold it over a flame: it fills with hot air and floats up.', art: lanternArt(false), shape: lanternShape() },
+    { id: 'lantern-lit', name: 'Sky lantern (lit)', note: '', art: lanternArt(true), shape: lanternShape() },
   ];
 }

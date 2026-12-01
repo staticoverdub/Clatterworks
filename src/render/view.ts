@@ -4,7 +4,7 @@
 
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { CELL, WORLD_H, WORLD_W, type Level, type PartDef, type Trigger } from '../sim/level.ts';
-import { HEAVY, FLAPDOOR, WINCH, PAIL, pulleyR, flapdoorPanelShape, pailShape, BLOCK, KEG, MINECART, minecartShape, cartShape, PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, SPOUT, WATERWHEEL, MOTOR, BULB, MAGNET, BATTERY, POT, potHeadShape, balloonShape, dominoShape, seesawBeamShape, waterwheelShape, type Prim } from '../sim/geometry.ts';
+import { TIMER, MAGNIFIER, LANTERN, WARM, HEAVY, FLAPDOOR, WINCH, PAIL, pulleyR, flapdoorPanelShape, pailShape, BLOCK, KEG, MINECART, minecartShape, cartShape, PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, SPOUT, WATERWHEEL, MOTOR, BULB, MAGNET, BATTERY, POT, potHeadShape, balloonShape, dominoShape, seesawBeamShape, waterwheelShape, type Prim } from '../sim/geometry.ts';
 import { partPrims } from '../sim/placement.ts';
 import { stripOf, type Hit, type Sim } from '../sim/sim.ts';
 import {
@@ -16,6 +16,7 @@ import {
   blockArt, kegArt, minecartArt, minecartWheelArt,
   flapdoorPinArt, flapdoorPanelArt, flapdoorIconArt, winchArt, winchDrumArt, winchIconArt, pailArt, pailBackArt, pailHandleArt, pailIconArt,
   planeArt, pinwheelStandArt, pinwheelBladesArt, ventArt, cartArt, cartWheelArt, candleArt, paperArt, logArt, rocketArt,
+  timerArt, waterballoonArt, sunwindowArt, mirrorArt, sunpanelArt, magnifierStandArt, magnifierLensArt, magnifierIconArt, lanternArt,
 } from '../art/parts.ts';
 
 export const PPM = 96;
@@ -102,6 +103,14 @@ function artFor(key: string): Art {
     case 'keg': return kegArt();
     case 'minecart': return minecartArt();
     case 'mcwheel': return minecartWheelArt();
+    case 'timer': return timerArt(Number(a));
+    case 'wballoon': return waterballoonArt();
+    case 'sunwindow': return sunwindowArt();
+    case 'mirror': return mirrorArt();
+    case 'sunpanel': return sunpanelArt();
+    case 'magstand': return magnifierStandArt();
+    case 'maglens': return magnifierLensArt();
+    case 'lantern': return lanternArt(a === 'lit');
   }
   throw new Error(`no art for ${key}`);
 }
@@ -177,6 +186,13 @@ function keysFor(d: PartDef): string[] {
     case 'block': return [`block:${d.kind}`];
     case 'keg': return ['keg'];
     case 'minecart': return ['minecart', 'mcwheel'];
+    case 'timer': return [`timer:${d.secs}`, ...[2, 4, 6, 8].filter((k) => k !== d.secs).map((k) => `timer:${k}`)]; // (all loaded: a tap changes it)
+    case 'waterballoon': return ['wballoon'];
+    case 'sunwindow': return ['sunwindow'];
+    case 'mirror': return ['mirror'];
+    case 'sunpanel': return ['sunpanel'];
+    case 'magnifier': return ['magstand', 'maglens'];
+    case 'lantern': return ['lantern', 'lantern:lit'];
   }
 }
 
@@ -203,6 +219,8 @@ export function artForPart(d: PartDef): Art {
   if (d.type === 'cart') return composite([{ art: cartArt() }, { art: cartWheelArt(), dx: -m(CART.wheel.x), dy: -m(CART.wheel.y) }, { art: cartWheelArt(), dx: m(CART.wheel.x), dy: -m(CART.wheel.y) }]);
   if (d.type === 'minecart') return composite([{ art: minecartArt() }, { art: minecartWheelArt(), dx: -m(MINECART.wheel.x), dy: -m(MINECART.wheel.y) }, { art: minecartWheelArt(), dx: m(MINECART.wheel.x), dy: -m(MINECART.wheel.y) }]);
   if (d.type === 'plane' && d.dir === -1) return composite([{ art: planeArt(), rot: 180 }]);
+  if (d.type === 'magnifier') return magnifierIconArt(d.rot);
+  if (d.type === 'mirror' && d.rot) return composite([{ art: mirrorArt(), rot: -d.rot * 15 }]);
   return artFor(keysFor(d)[0]);
 }
 
@@ -362,6 +380,7 @@ export class View {
   private windG = new Graphics();
   private waterG = new Graphics(); // pools and pouring taps, over the parts so things in the water look wet
   private fireG = new Graphics(); // flames, smoke, sparks
+  private beamG = new Graphics(); // sunbeams (always shown, building too)
   private fxG = new Graphics(); // dust, confetti, flashes (presentation only)
   private fx: { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; color: number; kind: 'dust' | 'confetti' | 'ring' | 'spark'; spin: number }[] = [];
   private seenEvents = 0;
@@ -383,7 +402,7 @@ export class View {
     this.root.addChild(this.inner); // the inner layer can shake without moving the layout
     this.inner.addChild(this.bg, this.grid, this.back, this.parts, this.front);
     this.back.addChild(this.beltG, this.windG);
-    this.front.addChild(this.waterG, this.fireG, this.fxG, this.wireG, this.ropeG, this.selG, this.debugG);
+    this.front.addChild(this.beamG, this.waterG, this.fireG, this.fxG, this.wireG, this.ropeG, this.selG, this.debugG);
     this.drawRoom();
   }
 
@@ -434,7 +453,7 @@ export class View {
     this.scissors.forEach((s) => s.destroy());
     this.scissors.clear();
     this.pulleyStart.clear();
-    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'vent', 'pinwheel', 'candle', 'log', 'paper', 'tree', 'pot', 'mushroom', 'battery', 'bulb', 'motor', 'magnet', 'socket', 'bell', 'bar', 'drum', 'hook', 'pulley', 'winch', 'spout', 'waterwheel', 'fan', 'plank', 'flapdoor', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'pail', 'weight', 'crate', 'ball', 'apple', 'leaf', 'duck', 'balloon', 'cart', 'rocket', 'plane', 'block', 'keg', 'minecart'];
+    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'vent', 'pinwheel', 'candle', 'log', 'paper', 'tree', 'pot', 'mushroom', 'battery', 'bulb', 'motor', 'magnet', 'socket', 'bell', 'bar', 'drum', 'hook', 'pulley', 'winch', 'spout', 'waterwheel', 'fan', 'plank', 'flapdoor', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'pail', 'weight', 'crate', 'ball', 'apple', 'leaf', 'duck', 'balloon', 'cart', 'rocket', 'plane', 'block', 'keg', 'minecart', 'sunwindow', 'sunpanel', 'mirror', 'magnifier', 'timer', 'waterballoon', 'lantern'];
     const defs = [...sim.level.parts].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
     for (const d of defs) {
       const it = this.makeItem(d);
@@ -572,6 +591,22 @@ export class View {
         it.main = add('fanbody');
         it.spin = add('fanblades');
         it.spin.y = -m(FAN.head.y);
+        break;
+      case 'timer':
+        it.main = add(keysFor(d)[0]);
+        it.treads = new Graphics(); // the sand
+        node.addChild(it.treads);
+        break;
+      case 'magnifier':
+        it.main = add('magstand');
+        it.spin = add('maglens');
+        it.spin.position.set(0, -m(MAGNIFIER.lens.y));
+        it.spin.rotation = -d.rot * (Math.PI / 12);
+        break;
+      case 'lantern':
+        it.main = add('lantern');
+        it.cap = add('lantern:lit');
+        it.cap.visible = false;
         break;
       default:
         it.main = add(keysFor(d)[0]);
@@ -845,6 +880,40 @@ export class View {
           if (!sim.tick) it.spin!.rotation = 0;
           break;
         }
+        case 'timer': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          drawSand(it.treads!, d.secs, rt.startTick === undefined ? 0 : Math.min(1, (sim.tick - rt.startTick) / (d.secs * 60)), rt.startTick !== undefined && !rt.fired, sim.tick);
+          const age = rt.startTick === undefined ? 99 : sim.tick - rt.startTick;
+          it.node.rotation = age < 16 ? Math.sin(age * 1.7) * (1 - age / 16) * 0.05 : 0; // knocked: a little wobble
+          break;
+        }
+        case 'waterballoon': {
+          if (rt.popped) { it.node.visible = false; break; }
+          it.node.visible = true;
+          const p = sim.pose(d.id)!;
+          it.node.position.set(sx(p.x), sy(p.y));
+          it.node.rotation = -p.a;
+          // a wobble: squashes a little as it rolls and lands
+          const [vx, vy] = sim.vel(d.id);
+          const k = Math.min(0.08, Math.hypot(vx, vy) * 0.01) * Math.sin(sim.tick * 0.9);
+          it.main!.scale.set((1 + k) / RES, (1 - k) / RES);
+          break;
+        }
+        case 'magnifier': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          it.spin!.rotation = -d.rot * (Math.PI / 12);
+          break;
+        }
+        case 'lantern': {
+          if (rt.popped) { it.node.visible = false; break; }
+          it.node.visible = true;
+          const p = sim.pose(d.id)!;
+          it.node.position.set(sx(p.x), sy(p.y));
+          const lit = rt.liftTick !== undefined;
+          it.cap!.visible = lit || (rt.warmth ?? 0) > 0;
+          it.cap!.alpha = lit ? 1 : Math.min(1, (rt.warmth ?? 0) / LANTERN.warm);
+          break;
+        }
         default: {
           const p = sim.pose(d.id)!;
           it.node.position.set(sx(p.x), sy(p.y));
@@ -858,6 +927,7 @@ export class View {
     this.drawWind(editing);
     this.drawWater(editing);
     this.drawFire(editing);
+    this.drawBeam(editing);
     this.drawFx();
     this.drawRopes();
     this.drawSelection(selected, editing, blocked);
@@ -1040,11 +1110,25 @@ export class View {
         g.circle(x, y, 26 + Math.sin(t * 0.21 + d.x) * 2).fill({ color: hex(PAL.flameLt), alpha: 0.14 });
         g.moveTo(x, sy(d.y * CELL + CANDLE.wax.y + CANDLE.wax.hh) + 2).lineTo(x + 1, y + 6).stroke({ width: 2.4, color: hex(PAL.ink), cap: 'round' });
         flame(g, x, y + 10, 1, t, d.x);
+        // T6: warm air shimmering up above the flame
+        for (let k = 0; k < 3; k++) {
+          const ph = ((t * 0.9 + k * 30 + d.x * 7) % 90) / 90;
+          const yy = y - 24 - ph * WARM.reach * PPM * 0.8, wob = Math.sin(ph * 8 + k) * 5;
+          g.moveTo(x - 7 + wob, yy).quadraticCurveTo(x + wob, yy - 7, x + 7 + wob, yy);
+          g.stroke({ width: 2.2, color: hex(PAL.flame), alpha: 0.35 * (1 - ph), cap: 'round' });
+        }
         if (editing) {
           const H = CANDLE.heat;
           dashedRect(g, sx(d.x * CELL - H.hw), sy(d.y * CELL + CANDLE.flame + H.above), 2 * H.hw * PPM, (H.above + H.below) * PPM, 6, 6);
           g.stroke({ width: 2, color: hex(PAL.tomato), alpha: 0.35 });
         }
+      } else if (d.type === 'lantern') {
+        if (rt.popped || rt.liftTick === undefined) continue;
+        // its little flame, in the open bottom
+        const p = sim.pose(d.id)!;
+        const x = sx(p.x), y = sy(p.y - LANTERN.hh) + 2;
+        g.circle(x, y - 10, 30 + Math.sin(t * 0.25) * 3).fill({ color: hex(PAL.flameLt), alpha: 0.18 });
+        flame(g, x, y + 6, 0.55, t, d.x);
       } else if (d.type === 'keg') {
         if (!rt.popped && rt.litTick !== undefined) {
           const p = sim.pose(d.id)!;
@@ -1210,6 +1294,62 @@ export class View {
     }
   }
 
+  /**
+   * Sunbeams: always drawn (while building too), so kids see the light move as they turn a mirror.
+   * A soft wide glow with a bright core; lit sun panels glow; magnifiers' hot spots shimmer.
+   */
+  private drawBeam(editing: boolean) {
+    const g = this.beamG;
+    g.clear();
+    const sim = this.sim, t = sim.tick;
+    if (!sim.level.parts.some((p) => p.type === 'sunwindow')) return;
+    const bv = sim.beamView();
+    for (const [w, col, a] of [[24, PAL.mustardLt, 0.3], [12, PAL.mustard, 0.45], [5, PAL.mustardLt, 1], [2, 0xffffff, 0.9]] as const) {
+      for (const L of bv.legs) g.moveTo(sx(L.ax), sy(L.ay)).lineTo(sx(L.bx), sy(L.by));
+      g.stroke({ width: w, color: typeof col === 'string' ? hex(col) : col, alpha: a, cap: 'round' });
+    }
+    // little motes drifting along the beam (it's moving light)
+    for (const L of bv.legs) {
+      const len = Math.hypot(L.bx - L.ax, L.by - L.ay) * PPM;
+      for (let k = 0; k < len / 70; k++) {
+        const q = (((t * 2.5 + k * 70) % len) + len) % len / len;
+        g.circle(sx(L.ax + (L.bx - L.ax) * q), sy(L.ay + (L.by - L.ay) * q), 2.5).fill({ color: 0xffffff, alpha: 0.8 });
+      }
+    }
+    for (const id of bv.lit) {
+      const d = sim.level.parts.find((p) => p.id === id);
+      if (d?.type !== 'sunpanel') continue;
+      const p = sim.pose(id)!;
+      const r = d.rot ?? 0;
+      const cx = p.x - Math.sin((r * Math.PI) / 12) * 0.12, cy = p.y + Math.cos((r * Math.PI) / 12) * 0.12;
+      g.circle(sx(cx), sy(cy), 34 + Math.sin(t * 0.2) * 3).fill({ color: hex(PAL.mustardLt), alpha: 0.35 });
+    }
+    for (const s of bv.spots) {
+      // the light bent by the lens into a cone that meets at the spot
+      const md = sim.level.parts.find((p) => p.id === s.id);
+      if (md) {
+        const lx = md.x * CELL, ly = md.y * CELL + MAGNIFIER.lens.y;
+        const L = Math.hypot(s.x - lx, s.y - ly) || 1, nx = -(s.y - ly) / L * MAGNIFIER.lens.half, ny = (s.x - lx) / L * MAGNIFIER.lens.half;
+        g.poly([sx(lx + nx), sy(ly + ny), sx(s.x), sy(s.y), sx(lx - nx), sy(ly - ny)]).fill({ color: hex(PAL.mustardLt), alpha: 0.55 });
+      }
+      const rt = sim.parts.get(s.id);
+      const hotNow = !!rt?.spot && rt.spot.dwell >= MAGNIFIER.dwell;
+      const x = sx(s.x), y = sy(s.y), R = MAGNIFIER.spot * PPM;
+      if (editing || !hotNow) {
+        // where the hot spot will be
+        g.circle(x, y, R).fill({ color: hex(PAL.flameLt), alpha: 0.25 });
+        for (let k = 0; k < 12; k++) {
+          const a0 = (k / 12) * Math.PI * 2;
+          g.moveTo(x + Math.cos(a0) * R, y + Math.sin(a0) * R).arc(x, y, R, a0, a0 + 0.3);
+        }
+        g.stroke({ width: 3, color: hex(PAL.tomato), alpha: 0.7, cap: 'round' });
+      } else {
+        g.circle(x, y, R * (1.1 + 0.1 * Math.sin(t * 0.6))).fill({ color: hex(PAL.flame), alpha: 0.35 });
+        g.circle(x, y, R * 0.45).fill({ color: 0xffffff, alpha: 0.9 });
+      }
+    }
+  }
+
   /** The tune card: one bubble per note, filled in as each one is played. */
   private drawTune(g: Graphics, d: Extract<PartDef, { type: 'tune' }>, rt: { played?: string[]; done?: boolean }) {
     g.clear();
@@ -1220,7 +1360,8 @@ export class View {
     d.notes.forEach((id, i) => {
       const p = this.sim.level.parts.find((q) => q.id === id);
       const col = p?.type === 'bar' ? BAR_COLOURS[barColour(p.len)][0] : PAL.mustard;
-      const on = rt.played?.includes(id);
+      // (a note can repeat: its i-th bubble fills once it has been played that many times)
+      const on = (rt.played ?? []).filter((q) => q === id).length > d.notes.slice(0, i).filter((q) => q === id).length;
       const x = x0 + i * gap;
       g.circle(x, y, 16).fill({ color: hex(on ? col : PAL.paper) });
       g.circle(x, y, 16).stroke({ width: 3, color: hex(col) });
@@ -1239,7 +1380,13 @@ export class View {
     const t = this.sim.tick;
     for (const d of this.sim.level.parts) {
       if (d.type !== 'water') continue;
-      const x0 = sx(d.x * CELL), x1 = sx((d.x + d.w) * CELL), yb = sy(d.y * CELL), yt = sy((d.y + d.h) * CELL);
+      const x0 = sx(d.x * CELL), x1 = sx((d.x + d.w) * CELL), yb = sy(d.y * CELL), yt = sy(this.sim.waterTop(d));
+      if (d.fillTo !== undefined && editing) {
+        // a tank: how high it can fill
+        dashedLine(g, x0 + 4, sy((d.y + d.fillTo) * CELL), x1 - 4, sy((d.y + d.fillTo) * CELL), 10, 8);
+        g.stroke({ width: 3, color: hex(PAL.skyDk), alpha: 0.4, cap: 'round' });
+      }
+      if (yb - yt < 1) continue;
       const wave = (x: number) => yt + Math.sin(x * 0.035 + t * 0.08) * 3 + Math.sin(x * 0.011 - t * 0.05) * 2;
       const top: number[] = [];
       for (let x = x0; x <= x1; x += 12) top.push(x, wave(x));
@@ -1274,7 +1421,7 @@ export class View {
       // the stream ends where it lands, or at the water's surface
       let yEnd = rt.streamEnd ?? 0;
       for (const w of this.sim.level.parts) {
-        if (w.type === 'water' && d.x >= w.x && d.x <= w.x + w.w) yEnd = Math.max(yEnd, (w.y + w.h) * CELL);
+        if (w.type === 'water' && d.x >= w.x && d.x <= w.x + w.w) yEnd = Math.max(yEnd, this.sim.waterTop(w));
       }
       const y1 = sy(Math.min(yEnd, d.y * CELL));
       const half = 7 * ramp;
@@ -1559,6 +1706,38 @@ function posCells(sim: Sim, id: string): { x: number; y: number } {
   return p ? { x: p.x / CELL, y: p.y / CELL } : { x: 0, y: 0 };
 }
 
+/**
+ * The sand in a sand timer (its frame and glass are the sprite). It holds secs/8 of a full top bulb;
+ * q = how much has run through (0..1); a thin stream falls while it runs.
+ */
+function drawSand(g: Graphics, secs: number, q: number, running: boolean, tick: number) {
+  g.clear();
+  const T = TIMER;
+  const A = Math.max(0.15, Math.min(1, secs / 8));
+  const gw = m(T.glassHw) - 3, yw = -m(T.h / 2), H = m(T.h / 2 - T.cap) - 3;
+  const col = 0xe8c06a, dk = 0xc99a3c;
+  // top bulb: a funnel that narrows to the waist; the sand sits in its bottom
+  const top = A * (1 - q);
+  if (top > 0.01) {
+    const h = H * Math.sqrt(top); // (a funnel's sand level rises slower as it widens)
+    const w = gw * (h / H);
+    g.poly([-w, yw - h, w, yw - h, 1.5, yw - 2, -1.5, yw - 2]).fill(col);
+    g.moveTo(-w, yw - h).lineTo(w, yw - h).stroke({ width: 1.5, color: dk });
+  }
+  // bottom bulb: a pile growing up from the foot
+  const bot = A * q;
+  if (bot > 0.01) {
+    const h = H * bot * 0.85, yb = -m(T.cap) - 1;
+    g.poly([-gw, yb, gw, yb, gw * 0.25, yb - h, -gw * 0.25, yb - h]).fill(col);
+    g.moveTo(-gw * 0.25, yb - h).lineTo(gw * 0.25, yb - h).stroke({ width: 1.5, color: dk });
+  }
+  if (running && top > 0.01) {
+    g.moveTo(0, yw - 2).lineTo(0, -m(T.cap) - 2 - H * bot * 0.85).stroke({ width: 2, color: col });
+    const yy = yw + ((tick * 3) % Math.max(4, H - H * bot * 0.85));
+    g.circle(0.5, yy, 1.5).fill(dk);
+  }
+}
+
 function drawTreads(g: Graphics, lenM: number, dist: number) {
   g.clear();
   const x2 = (lenM - 2 * CONVEYOR.r) * PPM;
@@ -1649,7 +1828,7 @@ function livePrims(sim: Sim, d: PartDef): Prim[] {
   if (d.type === 'cart') { const [deck, , , mast, sail] = cartShape(); return [...at(rt.body, [deck, mast, sail]), ...rt.bodies!.flatMap((b: unknown) => at(b, [{ k: 'circle', x: 0, y: 0, r: CART.wheel.r }]))]; }
   if (d.type === 'pin' || d.type === 'fan' || d.type === 'spout' || d.type === 'bell' || d.type === 'drum' || d.type === 'bar' || d.type === 'battery' || d.type === 'bulb' || d.type === 'magnet' || d.type === 'socket' || d.type === 'motor' || d.type === 'tree' || d.type === 'mushroom' || d.type === 'candle' || d.type === 'vent' || d.type === 'pinwheel' || d.type === 'paper' || d.type === 'log') return partPrims(d);
   if (d.type === 'pot') return [...partPrims(d).slice(0, 1), ...at(rt.head, potHeadShape())];
-  if (d.type === 'winch') return partPrims(d);
+  if (d.type === 'winch' || d.type === 'timer' || d.type === 'sunwindow' || d.type === 'mirror' || d.type === 'sunpanel' || d.type === 'magnifier') return partPrims(d);
   if (d.type === 'flapdoor') return [...partPrims(d).slice(0, 1), ...at(rt.panel, flapdoorPanelShape(d.len * CELL))];
   if (d.type === 'waterwheel') return [...partPrims(d).slice(0, 3), ...at(rt.rotor, waterwheelShape())];
   const start = partPrims(d);

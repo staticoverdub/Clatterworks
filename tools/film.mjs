@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+const HOST = process.env.CW_URL ?? 'http://localhost:5173'; // the dev server (CW_URL for another port)
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
@@ -23,13 +24,13 @@ const empty = flag('--empty');
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-await page.goto('http://localhost:5173/');
+await page.goto(`${HOST}/`);
 let url;
 if (what.endsWith('.json')) {
   const scene = JSON.parse(readFileSync(what, 'utf8'));
   if (empty) scene.solution = [];
   await page.evaluate((s) => localStorage.setItem('clatterworks.scene', JSON.stringify(s)), scene);
-  url = 'http://localhost:5173/?scene';
+  url = `${HOST}/?scene`;
 } else {
   await page.evaluate(async ({ id, empty }) => {
     const m = await import('/src/game/levels.ts');
@@ -37,7 +38,7 @@ if (what.endsWith('.json')) {
     if (!l) throw new Error(`no level ${id}`);
     localStorage.setItem('clatterworks.save.v1', JSON.stringify({ v: 1, era: 2, current: 'p', players: [{ id: 'p', name: 'Film', colour: '#E8553D', solved: Object.fromEntries(m.LEVELS.map((q) => [q.id, { parts: 1, at: 0 }])), layouts: { [id]: empty ? [] : m.solutionPlacements(l) } }] }));
   }, { id: what, empty });
-  url = `http://localhost:5173/#/play/${what}`;
+  url = `${HOST}/#/play/${what}`;
 }
 await page.goto(url);
 await page.reload();

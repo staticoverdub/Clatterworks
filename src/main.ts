@@ -9,7 +9,7 @@ import { DT, Sim } from './sim/sim.ts';
 import { normRot } from './sim/rot.ts';
 import { PPM, STAGE_H, STAGE_W, View, artForPart, loadLevelArt, partBoundsPx, sy } from './render/view.ts';
 import { overlapping } from './sim/placement.ts';
-import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, flipDoor, solutionPlacements, lessonKey, quizKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
+import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, flipDoor, timerSecs, solutionPlacements, lessonKey, quizKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
 import * as progress from './game/progress.ts';
 import { SET_NAMES, buildTitleHamster, maker, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
 import { plankArt } from './art/parts.ts';
@@ -450,7 +450,7 @@ function renderTray() {
 }
 
 function partName(t: string) {
-  return ({ plank: 'Plank', ball: 'Ball', crate: 'Crate', weight: 'Weight', bowl: 'Snack bowl', button: 'Button', flapdoor: 'Trapdoor', winch: 'Winch', pail: 'Pail' } as Record<string, string>)[t] ?? t;
+  return ({ plank: 'Plank', ball: 'Ball', crate: 'Crate', weight: 'Weight', bowl: 'Snack bowl', button: 'Button', flapdoor: 'Trapdoor', winch: 'Winch', pail: 'Pail', timer: 'Sand timer', waterballoon: 'Water balloon', mirror: 'Mirror', magnifier: 'Magnifier', lantern: 'Sky lantern' } as Record<string, string>)[t] ?? t;
 }
 
 function freeCopy(slot: number) {
@@ -463,7 +463,7 @@ function addPart(slot: number, x: number, y: number): PartDef | null {
   const n = freeCopy(slot);
   if (n < 0) return null;
   const t = def.bin[slot].part;
-  const d = placedPart(def, { slot, n, x, y, rot: t.type === 'plank' || t.type === 'pin' ? t.rot : 0 });
+  const d = placedPart(def, { slot, n, x, y, rot: t.type === 'plank' || t.type === 'pin' || t.type === 'mirror' || t.type === 'magnifier' ? t.rot : 0 });
   level.parts.push(d);
   placedMeta.set(d.id, { slot, n });
   return d;
@@ -663,6 +663,8 @@ function rotateSelected(dir: number) {
   else if (d.type === 'fan' || d.type === 'plane') d.dir = d.dir === 1 ? -1 : 1; // turn it round
   else if (d.type === 'winch') d.dir = d.dir === -1 ? 1 : -1; // the rope comes off the other side
   else if (d.type === 'flapdoor') Object.assign(d, flipDoor(d)); // hinged at the other end
+  else if (d.type === 'mirror' || d.type === 'magnifier') d.rot = normRot(d.rot + dir);
+  else if (d.type === 'timer') d.secs = timerSecs(d.secs, 1); // the next setting: 2, 4, 6, 8 seconds
   if (overlapping(level, d).length) {
     Object.assign(d, undo);
     bump(tools);
@@ -674,7 +676,7 @@ function rotateSelected(dir: number) {
 
 /** Planks and pins tilt; seesaws, fans, winches and trapdoors flip round. */
 function turnable(d: PartDef): boolean {
-  return ['plank', 'pin', 'seesaw', 'fan', 'bar', 'plane', 'paper', 'log', 'winch', 'flapdoor'].includes(d.type);
+  return ['plank', 'pin', 'seesaw', 'fan', 'bar', 'plane', 'paper', 'log', 'winch', 'flapdoor', 'mirror', 'magnifier', 'timer'].includes(d.type);
 }
 
 function nudgeSelected(dx: number, dy: number) {
@@ -725,9 +727,10 @@ function placeTools() {
   tools.classList.toggle('no-rotate', !turnable(d));
   // Seesaws and fans don't tilt, they flip round: one ⇆ button.
   const flips = d.type === 'seesaw' || d.type === 'fan' || d.type === 'winch' || d.type === 'flapdoor';
-  tools.classList.toggle('flip', flips);
-  $('rotL').textContent = flips ? '⇆' : '⟲';
-  $('rotL').setAttribute('aria-label', flips ? 'Flip it round' : 'Tilt left');
+  const timer = d.type === 'timer'; // one button: change the time
+  tools.classList.toggle('flip', flips || timer);
+  $('rotL').textContent = timer ? '⏳' : flips ? '⇆' : '⟲';
+  $('rotL').setAttribute('aria-label', timer ? 'Change the time' : flips ? 'Flip it round' : 'Tilt left');
   tools.classList.toggle('no-remove', !placedMeta.has(d.id));
   const b = partBoundsPx(d);
   const s = view.root.scale.x;
@@ -808,6 +811,17 @@ const EMOJI: Record<string, string> = {
   'The winch is all wound up': '🪝',
   'The pail is full!': '🪣',
   'Splash! The pail spilled': '💦',
+  'The sand timer started': '⏳',
+  "Time's up! The sand ran out": '⌛',
+  'Splash! The water balloon burst': '💦',
+  'The tank is filling up': '🚰',
+  'The tank is full': '🌊',
+  'The sun panel lit up!': '☀️',
+  'The magnifier made a hot spot!': '🔍',
+  'The lantern is warming up': '🏮',
+  'Up, up and away! The lantern is floating': '🏮',
+  'The lantern cooled down': '🏮',
+  'Rip! The lantern tore on a pin': '📌',
 };
 
 app.ticker.add((t) => {
