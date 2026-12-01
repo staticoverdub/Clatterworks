@@ -18,6 +18,8 @@ import {
   WATER, RAFT, DUCK, SPOUT, WATERWHEEL, DRUM, STRIKE, BULB, MOTOR, MAGNET, SOCKET, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, pulleyR, ropePoint, weightShape,
+  TIMER, WBALLOON, SUNWINDOW, BEAM, MIRROR, MAGNIFIER, GLASS_BITS, LANTERN, WARM, TANK, REPEAT_GAP,
+  timerShape, waterballoonShape, sunwindowShape, mirrorShape, sunpanelShape, magnifierStandShape, magnifierLensShape, lanternShape,
   type Prim,
 } from './geometry.ts';
 
@@ -36,7 +38,7 @@ const SAFETY = 0.1;
 // Every loose object (ball, crate, weight) is a Box2D "bullet": swept collision against
 // moving parts as well as static ones, so a fast crate cannot pass into a light plunger.
 
-interface Mat { friction?: number; restitution?: number; density?: number; rolling?: number; group?: number; ghost?: boolean }
+interface Mat { friction?: number; restitution?: number; density?: number; rolling?: number; group?: number; ghost?: boolean; glass?: boolean }
 
 export interface PartRuntime {
   def: PartDef;
@@ -99,6 +101,23 @@ export interface PartRuntime {
   odo?: number; // mouse: how far its wheels have rolled (for drawing)
   riders?: string[]; // mouse: candles riding on its back
   mount?: string; // candle: the mouse it rides on
+  startTick?: number; // sand timer: when its sand started running
+  hardHit?: boolean; // water balloon: hit something hard enough to burst
+  burst?: string; // water balloon: why it is bursting now ('pin', 'hit', 'heat')
+  lit?: boolean; // sun panel: the beam is on its face now
+  spot?: { x: number; y: number; dwell: number }; // magnifier: its hot spot, and ticks it has stayed put
+  warmth?: number; // sky lantern: ticks of heat so far
+  liftTick?: number; // sky lantern: when it filled with hot air
+  depth?: number; // a filling tank (water with fillTo): how deep it is now (m)
+  streamHit?: string; // tap: the part its stream lands on
+  noteTick?: Record<string, number>; // tune: when each note last counted (for repeats)
+}
+
+/** The sunbeam as it is now: its straight legs, and where magnifiers focus it. */
+export interface BeamView {
+  legs: { ax: number; ay: number; bx: number; by: number; from: string }[];
+  spots: { id: string; x: number; y: number; hot: boolean }[];
+  lit: string[]; // sun panels whose face it reaches
 }
 
 /**
@@ -181,6 +200,8 @@ function lowReach(d: PartDef): number {
   if (d.type === 'keg') return KEG.hh;
   if (d.type === 'minecart') return -(MINECART.wheel.y - MINECART.wheel.r);
   if (d.type === 'mouse') return MOUSE.cy;
+  if (d.type === 'waterballoon') return WBALLOON.r;
+  if (d.type === 'lantern') return LANTERN.hh;
   return 0; // (a pail's origin is its bottom)
 }
 
@@ -201,6 +222,8 @@ function areaOf(d: PartDef): { area: number; round: boolean } {
   if (d.type === 'keg') return { area: 4 * KEG.hw * KEG.hh, round: false };
   if (d.type === 'minecart') return { area: 0.12, round: false };
   if (d.type === 'mouse') return { area: 0.09, round: false };
+  if (d.type === 'waterballoon') return { area: Math.PI * WBALLOON.r * WBALLOON.r, round: true };
+  if (d.type === 'lantern') return { area: 4 * LANTERN.hw * LANTERN.hh, round: false };
   return { area: 0, round: true };
 }
 
@@ -223,6 +246,8 @@ function windWidth(d: PartDef): number {
   if (d.type === 'minecart') return 2 * MINECART.side.hh;
   if (d.type === 'pail') return PAIL.wall;
   if (d.type === 'mouse') return 2 * MOUSE.body.r;
+  if (d.type === 'waterballoon') return 2 * WBALLOON.r;
+  if (d.type === 'lantern') return 2 * LANTERN.hh;
   return 0;
 }
 
@@ -404,6 +429,7 @@ export class Sim {
       if (m.density !== undefined) sd.density = m.density;
       if (m.group) sd.filter.groupIndex = m.group;
       if (m.ghost) sd.filter.setMaskBits64('0');
+      if (m.glass) sd.filter.setCategoryBits64(GLASS_BITS); // sunlight passes it
       sd.enableHitEvents = true;
       if (p.k === 'circle') {
         const c = new b2.b2Circle();
@@ -457,7 +483,7 @@ export class Sim {
     this.addPrims(right, [{ k: 'rbox', x: 0, y: 0, hw: 0.5, hh: 7, r: 0 }]);
     // A ceiling, wherever the newer parts are (older levels keep their exact behaviour):
     // balloons float up to it and a seesaw can fling a ball that high.
-    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin', 'plane', 'vent', 'pinwheel', 'cart', 'rocket', 'candle', 'paper', 'log', 'block', 'keg', 'minecart', 'flapdoor', 'winch', 'pail', 'flipflap', 'spring', 'mouse'].includes(p.type))) {
+    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin', 'plane', 'vent', 'pinwheel', 'cart', 'rocket', 'candle', 'paper', 'log', 'block', 'keg', 'minecart', 'flapdoor', 'winch', 'pail', 'flipflap', 'spring', 'mouse', 'timer', 'waterballoon', 'sunwindow', 'mirror', 'sunpanel', 'magnifier', 'lantern'].includes(p.type))) {
       const top = this.makeBody('static', 8, 9.5);
       this.addPrims(top, [{ k: 'rbox', x: 0, y: 0, hw: 9, hh: 0.5, r: 0 }]);
     }
@@ -889,6 +915,40 @@ export class Sim {
         rt.riders = [];
         this.addLoose(p, rt.body);
         break;
+      case 'timer':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, timerShape(), { friction: 0.6, restitution: 0.1 });
+        break;
+      case 'waterballoon':
+        rt.body = this.makeBody('dynamic', x, y, 0, true);
+        rt.shapes = this.addPrims(rt.body, waterballoonShape(), { density: WBALLOON.density, friction: WBALLOON.friction, restitution: WBALLOON.restitution, rolling: WBALLOON.rolling });
+        this.addLoose(p, rt.body);
+        break;
+      case 'sunwindow':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, sunwindowShape(), { friction: 0.5 });
+        break;
+      case 'mirror':
+        rt.body = this.makeBody('static', x, y, p.rot);
+        rt.shapes = this.addPrims(rt.body, mirrorShape(), { friction: 0.3 });
+        break;
+      case 'sunpanel':
+        rt.body = this.makeBody('static', x, y, p.rot ?? 0);
+        rt.shapes = this.addPrims(rt.body, sunpanelShape(), { friction: 0.6 });
+        rt.lit = false;
+        rt.closed = !!p.whenDark;
+        break;
+      case 'magnifier':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, [...magnifierStandShape(), ...magnifierLensShape(p.rot)], { friction: 0.5, glass: true });
+        break;
+      case 'lantern':
+        rt.body = this.makeBody('dynamic', x, y, 0, true, { damping: LANTERN.damping, lockRotation: true });
+        rt.shapes = this.addPrims(rt.body, lanternShape(), { density: LANTERN.density, friction: 0.1, restitution: 0.1 });
+        rt.warmth = 0;
+        rt.mass = this.massOf(rt.body);
+        this.addLoose(p, rt.body);
+        break;
       case 'goal':
         break;
     }
@@ -922,12 +982,6 @@ export class Sim {
       m.riders!.push(rt.def.id);
       m.mass = this.massOf(m.body);
     }
-  }
-
-  /** A riding candle's flame (T4: it follows the candle's body). */
-  private candleFlame(id: string): [number, number] {
-    const [x, y] = this.candleAt(id);
-    return [x, y + CANDLE.flame];
   }
 
   /** Bottom centre of a candle, in metres (it moves if it rides a mouse). */
@@ -1364,6 +1418,8 @@ export class Sim {
       this.drive();
       this.flapsShut();
       this.springPrime();
+      this.loft();
+      this.warmAir();
       this.b2.b2World_Step(this.world, h, SUBSTEPS);
       this.collectHits();
       this.springWatch();
@@ -1385,6 +1441,9 @@ export class Sim {
         this.strike(a);
         this.strike(b);
       }
+      if (h.approachSpeed >= WBALLOON.burst) {
+        for (const id of [a, b]) if (this.parts.get(id)?.def.type === 'waterballoon') this.parts.get(id)!.hardHit = true;
+      }
       h.delete?.();
     }
     ev.delete?.();
@@ -1396,6 +1455,7 @@ export class Sim {
     const rt = this.parts.get(id);
     const t = rt?.def.type;
     if (rt && t === 'tree') return this.shake(rt);
+    if (rt && t === 'timer') return this.startTimer(rt);
     if (!rt || (t !== 'bell' && t !== 'bar' && t !== 'drum' && t !== 'mushroom')) return;
     if (rt.rungTick === this.tick) return; // one note per tick, however many contact points
     rt.rungTick = this.tick;
@@ -1406,9 +1466,14 @@ export class Sim {
       const d = tr.def;
       if (d.type !== 'tune' || tr.done) continue;
       const played = tr.played!;
+      // A note that repeats counts once per hit, the hits at least REPEAT_GAP ticks apart.
+      const last = tr.noteTick?.[id];
+      if (last !== undefined && this.tick - last < REPEAT_GAP) continue;
+      const before = played.length;
       if (d.ordered) {
         if (d.notes[played.length] === id) played.push(id);
-      } else if (d.notes.includes(id) && !played.includes(id)) played.push(id);
+      } else if (d.notes.includes(id) && played.filter((q) => q === id).length < d.notes.filter((q) => q === id).length) played.push(id);
+      if (played.length > before) (tr.noteTick ??= {})[id] = this.tick;
       if (played.length === d.notes.length) {
         tr.done = true;
         this.log(d.notes.length > 1 ? 'The tune is played!' : 'Rang it!');
@@ -1576,6 +1641,13 @@ export class Sim {
         s += (1 - h / VENT.reach) * ramp;
       }
     }
+    // T6: warm air rising above flames turns a pinwheel too (gently).
+    for (const c of this.warmColumns()) {
+      const h = py - c.y;
+      if (h < 0 || h > WARM.reach || Math.abs(px - c.x) > Math.min(WARM.maxHw, c.hw + WARM.spread * h) + PINWHEEL.disk) continue;
+      if (this.airBlocked(px, c.y + 0.03, px, py, target)) continue;
+      s += WARM.spin * (1 - h / WARM.reach);
+    }
     return s;
   }
 
@@ -1638,6 +1710,13 @@ export class Sim {
       if (this.airBlocked(px, y0 + 0.03, px, py, rt.body)) continue;
       w += VENT.rise * (1 - h / VENT.reach) * Math.min(1, (this.tick - vt.onTick! + 1) / VENT.spinUp);
     }
+    // T6: warm air rising above flames carries a plane up too (gently).
+    for (const c of this.warmColumns()) {
+      const h = py - c.y;
+      if (h < 0 || h > WARM.reach || Math.abs(px - c.x) > Math.min(WARM.maxHw, c.hw + WARM.spread * h)) continue;
+      if (this.airBlocked(px, c.y + 0.03, px, py, rt.body)) continue;
+      w += WARM.rise * (1 - h / WARM.reach);
+    }
     return w;
   }
 
@@ -1681,7 +1760,7 @@ export class Sim {
     const b2 = this.b2;
     for (const w of this.level.parts) {
       if (w.type !== 'water') continue;
-      const x0 = w.x * CELL, x1 = (w.x + w.w) * CELL, y0 = w.y * CELL, top = (w.y + w.h) * CELL;
+      const x0 = w.x * CELL, x1 = (w.x + w.w) * CELL, y0 = w.y * CELL, top = this.waterTop(w);
       for (const l of this.loose) {
         if (!l.floats || this.parts.get(l.id)!.popped) continue;
         const [px, py] = this.pos(l.body);
@@ -1730,11 +1809,13 @@ export class Sim {
       const f = b2.b2DefaultQueryFilter();
       const r = b2.b2World_CastRayClosest(this.world, o, t, f);
       rt.streamEnd = 0;
+      rt.streamHit = undefined;
       if (r.hit) {
         rt.streamEnd = r.point.y;
         this.intoPail(r.point.x, r.point.y);
         const body = b2.b2Shape_GetBody(r.shapeId);
         const owner = this.ownerOf(body);
+        rt.streamHit = owner;
         const target = this.parts.get(owner);
         const vw = SPOUT.speed * ramp;
         if (target?.def.type === 'pot') {
@@ -2002,9 +2083,13 @@ export class Sim {
   private postStep() {
     const b2 = this.b2;
     this.splashes();
+    this.sunbeams();
     this.circuits();
     this.burn();
+    this.waterBalloons();
     this.pails();
+    this.timers();
+    this.fillTanks();
     for (const rt of this.parts.values()) {
       const d = rt.def;
       if (d.type === 'bowl') {
@@ -2171,13 +2256,24 @@ export class Sim {
   private burn() {
     const b2 = this.b2;
     const zones: [number, number, number, number][] = [];
+    const lanternZones = new Map<number, string>(); // zone index → lantern (it doesn't warm itself)
     const ordered = [...this.parts.values()].sort((a, b) => (a.def.id < b.def.id ? -1 : 1));
     for (const rt of ordered) {
       const d = rt.def;
       if (d.type === 'candle') {
-        const [fx, fy] = rt.mount ? this.candleFlame(d.id) : [d.x * CELL, d.y * CELL + CANDLE.flame];
-        const H = CANDLE.heat;
+        const [fx, fy] = this.candleFlame(rt), H = CANDLE.heat;
         zones.push([fx - H.hw, fx + H.hw, fy - H.below, fy + H.above]);
+      } else if (d.type === 'magnifier') {
+        if (rt.spot && rt.spot.dwell >= MAGNIFIER.dwell) {
+          const S = MAGNIFIER.spot;
+          zones.push([rt.spot.x - S, rt.spot.x + S, rt.spot.y - S, rt.spot.y + S]);
+        }
+      } else if (d.type === 'lantern') {
+        if (!rt.popped && this.lanternLit(rt)) {
+          const [px, py] = this.pos(rt.body), H = LANTERN.heat;
+          lanternZones.set(zones.length, d.id);
+          zones.push([px - LANTERN.hw - H.side, px + LANTERN.hw + H.side, py - LANTERN.hh - H.below, py + LANTERN.hh + H.above]);
+        }
       } else if (d.type === 'rocket' && !rt.popped && rt.litTick !== undefined && this.tick - rt.litTick >= ROCKET.delay) {
         const [px, py] = this.pos(rt.body);
         const b = py + ROCKET.fins.y - ROCKET.fins.hh;
@@ -2189,12 +2285,38 @@ export class Sim {
     }
     const hitZone = (b: [number, number, number, number]) => zones.find((z) => b[0] <= z[1] && b[1] >= z[0] && b[2] <= z[3] && b[3] >= z[2]);
     const hot = (b: [number, number, number, number]) => hitZone(b) !== undefined;
+    // Sky lanterns fill with hot air over heat (a flame, a fire, warm air, a hot spot); water
+    // balloons burst in a flame.
+    const columns = this.warmColumns();
+    for (const rt of ordered) {
+      const d = rt.def;
+      if (rt.popped || (d.type !== 'lantern' && d.type !== 'waterballoon')) continue;
+      const [px, py] = this.pos(rt.body);
+      if (d.type === 'waterballoon') {
+        const R = WBALLOON.r;
+        if (hot([px - R, px + R, py - R, py + R])) rt.burst ??= 'heat';
+        continue;
+      }
+      const box: [number, number, number, number] = [px - LANTERN.hw, px + LANTERN.hw, py - LANTERN.hh, py + LANTERN.hh];
+      const warm = zones.some((z, i) => lanternZones.get(i) !== d.id && box[0] <= z[1] && box[1] >= z[0] && box[2] <= z[3] && box[3] >= z[2])
+        || columns.some((c) => box[0] <= c.x + WARM.maxHw && box[1] >= c.x - WARM.maxHw && box[2] <= c.y + WARM.reach && box[3] >= c.y);
+      if (rt.liftTick !== undefined) continue;
+      rt.warmth = warm ? rt.warmth! + 1 : Math.max(0, rt.warmth! - 1);
+      if (warm && !rt.on) {
+        rt.on = true;
+        this.log('The lantern is warming up');
+      }
+      if (rt.warmth >= LANTERN.warm) {
+        rt.liftTick = this.tick;
+        this.log('Up, up and away! The lantern is floating');
+      }
+    }
     const pools = this.level.parts.filter((p) => p.type === 'water');
     const canWet = pools.length > 0 || this.splashList.length > 0 || this.level.parts.some((p) => p.type === 'spout');
     const wetAt = (b: [number, number, number, number]) => {
       for (const w of pools) {
         if (w.type !== 'water') continue;
-        if (b[0] <= (w.x + w.w) * CELL && b[1] >= w.x * CELL && b[2] <= (w.y + w.h) * CELL && b[3] >= w.y * CELL) return true;
+        if (b[0] <= (w.x + w.w) * CELL && b[1] >= w.x * CELL && b[2] <= this.waterTop(w) && b[3] >= w.y * CELL) return true;
       }
       for (const t of this.parts.values()) {
         const d = t.def;
@@ -2255,6 +2377,7 @@ export class Sim {
     // Ropes burn through where a flame touches them.
     for (const [id, r] of [...this.ropes].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
       if (r.cut || r.link.chain) continue;
+      if (this.parts.get(r.a)?.def.type === 'lantern' || this.parts.get(r.b)?.def.type === 'lantern') continue; // a lantern's string is fire-safe
       const [bodyA, la] = this.ropeEnd(r.a), [bodyB, lb] = this.ropeEnd(r.b);
       const [ax, ay] = this.worldPoint(bodyA, la);
       const [bx, by] = this.worldPoint(bodyB, lb);
@@ -2300,6 +2423,7 @@ export class Sim {
       const [px, py] = this.pos(o.body);
       const dx = px - kx, dy = py - ky;
       const dist = Math.sqrt(dx * dx + dy * dy);
+      if (d.type === 'block' && this.blastShadow(kx, ky, px, py, d.id)) continue; // a stone block shields it
       if (d.type === 'block' && d.kind !== 'stone' && d.kind !== 'crystal' && dist <= R + 1.4 * BLOCK.hw) { // its nearest corner within reach
         this.burnAway(o);
         broke = true;
@@ -2336,7 +2460,7 @@ export class Sim {
       const rt = this.parts.get(l.id)!;
       if (!l.floats || rt.popped) continue;
       const [px, py] = this.pos(l.body);
-      const wet = pools.some((w) => w.type === 'water' && px >= w.x * CELL && px <= (w.x + w.w) * CELL && py - l.reach <= (w.y + w.h) * CELL && py + l.reach >= w.y * CELL);
+      const wet = pools.some((w) => w.type === 'water' && px >= w.x * CELL && px <= (w.x + w.w) * CELL && py - l.reach <= this.waterTop(w) && py + l.reach >= w.y * CELL);
       if (wet && !rt.wet) {
         const v = this.b2.b2Body_GetLinearVelocity(l.body);
         if (v.x * v.x + v.y * v.y > WATER.splashSpeed * WATER.splashSpeed) this.log('Splash!');
@@ -2373,6 +2497,331 @@ export class Sim {
       rt.popTick = this.tick;
       this.log('Pop! A balloon burst');
       return;
+    }
+  }
+
+  // ---------- version 2.0 themed parts: sand timer, water balloon, tanks, sunbeam, sky lantern ----------
+
+  /** Where a candle's flame is (m, the middle of the flame). The one place this is worked out. */
+  candleFlame(rt: PartRuntime): [number, number] {
+    const [x, y] = this.candleAt(rt.def.id); // (it moves if it rides a mouse: T4)
+    return [x, y + CANDLE.flame];
+  }
+
+  /**
+   * T6 warm air: a column rising above every candle flame and everything burning (x, the bottom y,
+   * half its width). In id order.
+   */
+  warmColumns(): { x: number; y: number; hw: number; from: string }[] {
+    const out: { x: number; y: number; hw: number; from: string }[] = [];
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type === 'candle') {
+        const [fx, fy] = this.candleFlame(rt);
+        out.push({ x: fx, y: fy, hw: WARM.hw, from: d.id });
+      } else if (rt.fireTick !== undefined && !rt.popped) {
+        const box = rt.front ? this.frontBox(rt) : this.burnBox(rt);
+        if (box) out.push({ x: (box[0] + box[1]) / 2, y: box[3], hw: Math.max(WARM.hw, (box[1] - box[0]) / 2), from: d.id });
+      }
+    }
+    return out;
+  }
+
+  /** Warm air pushes leaves up a little (pinwheels, planes and lanterns feel it elsewhere). */
+  private warmAir() {
+    let cols: ReturnType<Sim['warmColumns']> | null = null;
+    for (const l of this.loose) {
+      const rt = this.parts.get(l.id)!;
+      if (rt.def.type !== 'leaf' || rt.popped) continue;
+      cols ??= this.warmColumns();
+      const [px, py] = this.pos(l.body);
+      let f = 0;
+      for (const c of cols) {
+        const h = py - c.y;
+        if (h < 0 || h > WARM.reach || Math.abs(px - c.x) > Math.min(WARM.maxHw, c.hw + WARM.spread * h)) continue;
+        if (this.airBlocked(px, c.y + 0.03, px, py, l.body)) continue;
+        f += WARM.push * l.up * (1 - h / WARM.reach);
+      }
+      if (!f) continue;
+      const F = new this.b2.b2Vec2(0, f);
+      this.b2.b2Body_ApplyForceToCenter(l.body, F, true);
+      F.delete();
+    }
+  }
+
+  /** A sky lantern full of hot air: lifted while it rises, held level while it hovers. */
+  private loft() {
+    for (const rt of this.parts.values()) {
+      if (rt.def.type !== 'lantern' || rt.popped || rt.liftTick === undefined) continue;
+      const t = this.tick - rt.liftTick;
+      const f = t < LANTERN.rise ? LANTERN.lift : rt.mass! * 10;
+      const F = new this.b2.b2Vec2(0, f);
+      this.b2.b2Body_ApplyForceToCenter(rt.body, F, true);
+      F.delete();
+    }
+  }
+
+  /** Is the lantern's little flame burning (while it rises and hovers)? */
+  private lanternLit(rt: PartRuntime): boolean {
+    return rt.liftTick !== undefined;
+  }
+
+  /** Is a pin's point within `reach` of (x, y)? */
+  private pinNear(x: number, y: number, reach: number): boolean {
+    for (const o of this.parts.values()) {
+      const d = o.def;
+      if (d.type !== 'pin') continue;
+      const tx = d.x * CELL - rotSin(d.rot) * PIN.tip, ty = d.y * CELL + rotCos(d.rot) * PIN.tip;
+      if ((tx - x) * (tx - x) + (ty - y) * (ty - y) <= reach * reach) return true;
+    }
+    return false;
+  }
+
+  /** A thing is gone (burst, torn): ropes tied to it go slack, then its body is removed. */
+  private vanish(rt: PartRuntime) {
+    rt.lastPose = this.poseOf(rt.body);
+    for (const r of this.ropes.values()) {
+      if (!r.cut && (r.a === rt.def.id || r.b === rt.def.id)) {
+        this.b2.b2DestroyJoint(r.joint);
+        r.cut = true;
+        r.cutTick = this.tick;
+        r.popped = true;
+      }
+    }
+    this.dynamics = this.dynamics.filter((b) => b.index1 !== rt.body.index1);
+    this.loose = this.loose.filter((l) => l.body.index1 !== rt.body.index1);
+    this.b2.b2DestroyBody(rt.body);
+    rt.popped = true;
+    rt.popTick = this.tick;
+  }
+
+  /**
+   * Water balloons burst on a pin's point, a hard landing or a flame: the water splashes out (soaks
+   * burnables, waters pots, fills pails). Lanterns tear on pins, and cool down after their flight.
+   */
+  private waterBalloons() {
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (rt.popped) continue;
+      if (d.type === 'waterballoon') {
+        const [bx, by] = this.pos(rt.body);
+        if (!rt.burst && this.pinNear(bx, by, WBALLOON.r + WBALLOON.pinReach)) rt.burst = 'pin';
+        if (!rt.burst && rt.hardHit) rt.burst = 'hit';
+        rt.hardHit = false;
+        if (!rt.burst) continue;
+        this.vanish(rt);
+        this.splashList.push({ x0: bx - SPLASH.hw, x1: bx + SPLASH.hw, y0: by - WBALLOON.splashDown, y1: by + SPLASH.up, tick: this.tick, from: d.id, gave: new Set() });
+        this.log('Splash! The water balloon burst');
+      } else if (d.type === 'lantern') {
+        const [px, py] = this.pos(rt.body);
+        const R = LANTERN.pinReach;
+        let torn = false;
+        for (const o of this.parts.values()) {
+          const q = o.def;
+          if (q.type !== 'pin') continue;
+          const tx = q.x * CELL - rotSin(q.rot) * PIN.tip, ty = q.y * CELL + rotCos(q.rot) * PIN.tip;
+          if (Math.abs(tx - px) <= LANTERN.hw + R && Math.abs(ty - py) <= LANTERN.hh + R) torn = true;
+        }
+        if (torn) {
+          this.vanish(rt);
+          this.log('Rip! The lantern tore on a pin');
+        } else if (rt.liftTick !== undefined && this.tick - rt.liftTick >= LANTERN.rise + LANTERN.hover) {
+          rt.liftTick = undefined;
+          rt.warmth = 0;
+          this.log('The lantern cooled down');
+        }
+      }
+    }
+  }
+
+  /** Sand timers: started by a trigger (or a knock, see strike); they fire when the sand runs out. */
+  private timers() {
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'timer' || rt.fired) continue;
+      if (rt.startTick === undefined) {
+        if (d.startBy !== undefined && this.firedAll(d.startBy)) this.startTimer(rt);
+        continue;
+      }
+      if (this.tick - rt.startTick >= Math.round(d.secs * 60)) {
+        rt.fired = true;
+        this.log("Time's up! The sand ran out");
+      }
+    }
+  }
+
+  private startTimer(rt: PartRuntime) {
+    if (rt.startTick !== undefined) return;
+    rt.startTick = this.tick;
+    this.log('The sand timer started');
+  }
+
+  /** The water's surface (m): a filling tank's rises as it fills. */
+  waterTop(w: PartDef): number {
+    if (w.type !== 'water') return 0;
+    const rt = this.parts.get(w.id);
+    return w.fillTo !== undefined && rt?.depth !== undefined ? w.y * CELL + rt.depth : (w.y + w.h) * CELL;
+  }
+
+  /** T5: tanks (water with fillTo) rise while a running tap pours into them. */
+  private fillTanks() {
+    for (const rt of this.parts.values()) {
+      const w = rt.def;
+      if (w.type !== 'water' || w.fillTo === undefined) continue;
+      const depth = rt.depth ?? w.h * CELL, max = w.fillTo * CELL;
+      if (depth >= max) continue;
+      const x0 = w.x * CELL, x1 = (w.x + w.w) * CELL, top = w.y * CELL + depth;
+      let pouring = false;
+      for (const t of this.parts.values()) {
+        const d = t.def;
+        if (d.type !== 'spout' || !t.on || pouring) continue;
+        const x = d.x * CELL;
+        if (x < x0 || x > x1 || d.y * CELL < top) continue;
+        // into the water, or onto something floating in it
+        const on = t.streamHit !== undefined ? this.loose.find((l) => l.id === t.streamHit) : undefined;
+        const floating = on !== undefined && this.pos(on.body)[1] - on.reach <= top + 0.05;
+        if ((t.streamEnd ?? 0) <= top + 0.02 || floating) pouring = true;
+      }
+      if (!pouring) continue;
+      if (!rt.on) {
+        rt.on = true;
+        this.log('The tank is filling up');
+      }
+      rt.pourTick = this.tick;
+      rt.depth = Math.min(max, depth + TANK.rate * DT);
+      if (rt.depth >= max) this.log('The tank is full');
+    }
+  }
+
+  /** Is a stone block in the way between a keg (kx, ky) and a block's middle? Then the blast can't reach it. */
+  private blastShadow(kx: number, ky: number, px: number, py: number, target: string): boolean {
+    for (const o of this.parts.values()) {
+      const d = o.def;
+      if (d.type !== 'block' || d.kind !== 'stone' || o.popped || d.id === target || !o.box) continue;
+      const e = 0.01;
+      if (segHitsBox(kx, ky, px, py, [o.box[0] + e, o.box[1] - e, o.box[2] + e, o.box[3] - e])) return true;
+    }
+    return false;
+  }
+
+  /** A ray that light follows: the first solid thing it meets (magnifiers are see-through). */
+  private lightRay(ox: number, oy: number, tx: number, ty: number): { x: number; y: number; nx: number; ny: number; owner: string } | null {
+    const b2 = this.b2;
+    const o = new b2.b2Vec2(ox, oy);
+    const t = new b2.b2Vec2(tx, ty);
+    const f = b2.b2DefaultQueryFilter();
+    f.setMaskBits64('18446744073709551613'); // everything but GLASS_BITS (2)
+    const r = b2.b2World_CastRayClosest(this.world, o, t, f);
+    const out = r.hit ? { x: r.point.x, y: r.point.y, nx: r.normal.x, ny: r.normal.y, owner: this.ownerOf(b2.b2Shape_GetBody(r.shapeId)) } : null;
+    r.delete?.();
+    f.delete?.();
+    o.delete();
+    t.delete();
+    return out;
+  }
+
+  /**
+   * Trace the sunlight (read-only: safe to call any time, e.g. to draw the beam while building).
+   * From each Sun Window along its rot: mirrors' silver faces bounce it (angle in = angle out, up to
+   * BEAM.bounces times); anything else solid stops it (a shadow); magnifiers let it through and focus
+   * it to a hot spot; a Sun Panel's face catches it. Fixed order, square roots only.
+   */
+  castBeams(): BeamView {
+    const out: BeamView = { legs: [], spots: [], lit: [] };
+    const lenses: { id: string; x: number; y: number; ax: number; ay: number }[] = [];
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type === 'magnifier') lenses.push({ id: d.id, x: d.x * CELL, y: d.y * CELL + MAGNIFIER.lens.y, ax: rotCos(d.rot), ay: rotSin(d.rot) });
+    }
+    const accept = rotCos(MAGNIFIER.accept);
+    for (const rt of this.parts.values()) {
+      const w = rt.def;
+      if (w.type !== 'sunwindow') continue;
+      let dx = rotCos(w.rot), dy = rotSin(w.rot);
+      let ox = w.x * CELL + dx * SUNWINDOW.start, oy = w.y * CELL + dy * SUNWINDOW.start;
+      let from = w.id;
+      for (let leg = 0; leg <= BEAM.bounces; leg++) {
+        const hit = this.lightRay(ox, oy, dx * BEAM.reach, dy * BEAM.reach);
+        const ex = hit ? hit.x : ox + dx * BEAM.reach, ey = hit ? hit.y : oy + dy * BEAM.reach;
+        const len = (ex - ox) * dx + (ey - oy) * dy;
+        // magnifiers this leg passes through, nearest first
+        const crossed: { id: string; t: number }[] = [];
+        for (const L of lenses) {
+          const t = (L.x - ox) * dx + (L.y - oy) * dy;
+          const off = (L.x - ox) * dy - (L.y - oy) * dx;
+          if (t < 0 || t > len || off > MAGNIFIER.catch || off < -MAGNIFIER.catch) continue;
+          const along = dx * L.ax + dy * L.ay;
+          if (along < accept && -along < accept) continue; // too far off its axis: passes unfocused
+          crossed.push({ id: L.id, t });
+        }
+        crossed.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
+        for (const c of crossed) {
+          if (out.spots.some((s) => s.id === c.id)) continue;
+          const st = len <= c.t + MAGNIFIER.focus + MAGNIFIER.depth ? Math.min(len, c.t + MAGNIFIER.focus + MAGNIFIER.depth) : c.t + MAGNIFIER.focus;
+          out.spots.push({ id: c.id, x: ox + dx * st, y: oy + dy * st, hot: false });
+        }
+        out.legs.push({ ax: ox, ay: oy, bx: ex, by: ey, from });
+        if (!hit) break;
+        const P = this.parts.get(hit.owner);
+        const pd = P?.def;
+        if (pd?.type === 'mirror') {
+          const nx = -rotSin(pd.rot), ny = rotCos(pd.rot); // the silver face's normal
+          const dn = dx * nx + dy * ny, hn = hit.nx * nx + hit.ny * ny;
+          if (dn < 0 && hn > MIRROR.face) {
+            dx -= 2 * dn * nx;
+            dy -= 2 * dn * ny;
+            ox = ex + dx * 1e-3;
+            oy = ey + dy * 1e-3;
+            from = pd.id;
+            continue;
+          }
+        } else if (pd?.type === 'sunpanel') {
+          const r = pd.rot ?? 0;
+          if (hit.nx * -rotSin(r) + hit.ny * rotCos(r) > 0.5 && !out.lit.includes(pd.id)) out.lit.push(pd.id);
+        }
+        break;
+      }
+    }
+    return out;
+  }
+
+  private beamNow: BeamView | null = null;
+
+  /** The beam as the machine last saw it (or as it would be now, before the first tick). For drawing. */
+  beamView(): BeamView {
+    return this.beamNow ?? this.castBeams();
+  }
+
+  /** Every tick: light the sun panels the beam reaches, and let magnifiers' hot spots heat up. */
+  private sunbeams() {
+    let any = false;
+    for (const rt of this.parts.values()) if (rt.def.type === 'sunwindow' || rt.def.type === 'sunpanel' || rt.def.type === 'magnifier') any = true;
+    if (!any) return;
+    const bv = this.castBeams();
+    this.beamNow = bv;
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type === 'sunpanel') {
+        const lit = bv.lit.includes(d.id);
+        if (lit && !rt.lit) this.log('The sun panel lit up!');
+        rt.lit = lit;
+        rt.closed = d.whenDark ? !lit : lit;
+        if (rt.closed && !rt.fired) rt.fired = true;
+      } else if (d.type === 'magnifier') {
+        const s = bv.spots.find((q) => q.id === d.id);
+        if (!s) {
+          rt.spot = undefined;
+          continue;
+        }
+        const p = rt.spot;
+        const still = p !== undefined && (p.x - s.x) * (p.x - s.x) + (p.y - s.y) * (p.y - s.y) <= MAGNIFIER.still * MAGNIFIER.still;
+        rt.spot = { x: s.x, y: s.y, dwell: still ? p!.dwell + 1 : 0 };
+        s.hot = rt.spot.dwell >= MAGNIFIER.dwell;
+        if (rt.spot.dwell === MAGNIFIER.dwell && !rt.on) {
+          rt.on = true;
+          this.log('The magnifier made a hot spot!');
+        }
+      }
     }
   }
 
@@ -2456,6 +2905,13 @@ export class Sim {
     }
     for (const r of this.ropes.values()) if (!r.cut && r.heat) return true;
     for (const rt of this.parts.values()) if (rt.def.type === 'pail' && rt.pourTick !== undefined && rt.pourTick >= this.tick - 1 && rt.water! < PAIL.full) return true;
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type === 'timer' && rt.startTick !== undefined && !rt.fired) return true; // sand running
+      if (d.type === 'lantern' && !rt.popped && (rt.liftTick !== undefined || rt.warmth! > 0)) return true; // warming or aloft
+      if (d.type === 'magnifier' && rt.spot && rt.spot.dwell < MAGNIFIER.dwell) return true; // a hot spot heating up
+      if (d.type === 'water' && rt.pourTick !== undefined && rt.pourTick >= this.tick - 1) return true; // a tank filling
+    }
     return false;
   }
 

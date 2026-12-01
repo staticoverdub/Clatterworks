@@ -374,6 +374,63 @@ export const MOUSE = {
   candle: { dx: -0.12, reach: 1 }, // a candle rides this far back from the middle; snaps on from up to 1 cell above
 };
 
+// ---- Version 2.0 themed parts: sand timer, water balloon, sunbeam kit, sky lantern ----
+// A Sand Timer: an hourglass in a wooden frame. origin = bottom centre.
+export const TIMER = {
+  hw: 0.18, h: 0.62, r: 0.04, // 1.5 × 2.5 cells
+  cap: 0.08, // the wooden top and bottom
+  glassHw: 0.12, // half the glass's width (drawing only: the whole frame is solid)
+  steps: [2, 4, 6, 8], // the settings, in seconds
+};
+// A Water Balloon. origin = centre.
+export const WBALLOON = {
+  r: 0.25, density: 1, restitution: 0.1, friction: 0.7, rolling: 0.02,
+  burst: 6, // m/s: a landing this hard bursts it (a straight drop of about 1.8 m, 7 cells)
+  pinReach: 0.03, // its skin reaching a pin's point
+  splashDown: 3, // m: its water falls this far below where it burst (a splash 1.5 m wide)
+};
+// The sunbeam kit. A Sun Window (2 × 2 cells, on a wall) shines a beam along its rot.
+export const SUNWINDOW = { hw: 0.25, r: 0.04, start: 0.37 /* the beam starts this far out from its middle */ };
+export const BEAM = { bounces: 8, reach: 24 /* m per leg */ };
+// A Mirror: a thin plank 4 cells long, silvered on one face. origin = centre.
+export const MIRROR = { hw: 0.5, hh: 0.05, r: 0.03, face: 0 /* hit normal · face normal above this: the silver side (its rounded ends count too) */ };
+// A Sun Panel: 4 cells wide. origin = the middle of its back.
+export const SUNPANEL = { hw: 0.5, hh: 0.08, r: 0.03 };
+// A Magnifier: a lens on a stand. The lens turns (rot = its axis); the stand stays upright. Light
+// passes the whole magnifier (its shapes are on GLASS_BITS, which the beam ignores).
+export const MAGNIFIER = {
+  base: { y: 0.03, hw: 0.14, hh: 0.03, r: 0.015 },
+  post: { y1: 0.06, y2: 0.3, r: 0.03 },
+  lens: { y: 0.52, half: 0.2, r: 0.1 }, // a lens seen edge-on: a capsule across the axis
+  accept: 2, // the beam must come within 2 steps (30°) of its axis
+  catch: 0.36, // m: a beam passing this close to the lens's middle goes through it (a bit more than the lens)
+  focus: 1, // m from the lens to the hot spot
+  depth: 0.4, // …or, on a surface up to this much further, the spot is on that surface (a little out of focus is still hot)
+  spot: 0.15, // half-size of the hot spot
+  dwell: 30, // ticks the spot must stay put before it lights anything
+  still: 0.02, // m: the spot counts as staying put if it moves less than this in a tick
+};
+export const GLASS_BITS = '2';
+// A Sky Lantern: a paper lantern. origin = centre.
+export const LANTERN = {
+  hw: 0.19, hh: 0.25, r: 0.09,
+  density: 0.27, // about 50 g
+  damping: 12, // the air holds it back: it floats up at about 2 m/s, slides up a 30° ceiling at about 0.5 m/s, drifts down at 0.8 m/s
+  warm: 120, // ticks of heat to fill it with hot air
+  lift: 1.75, // N of hot-air lift while it rises (it can carry about 0.12 kg: a marble or a duck, not a crate)
+  rise: 600, // ticks it rises for
+  hover: 120, // then ticks it just floats
+  heat: { side: 0.25, below: 0.25, above: 0.3 }, // its little flame's heat zone, round the lantern (more above: heat rises)
+  pinReach: 0.03,
+};
+// T6 warm air: a candle (or anything burning) makes a weak column of rising air above its flame.
+// Only light things feel it: pinwheels, sky lanterns, leaves and paper planes.
+export const WARM = { hw: 0.4, spread: 0.8 /* it widens by this much per metre it rises… */, maxHw: 0.8 /* …up to this half-width */, reach: 1.5, push: 0.25, rise: 1.5, spin: 1 };
+// T5 tanks: a water part with fillTo rises this fast while a tap pours into it.
+export const TANK = { rate: 0.1 /* m/s = 0.4 cells/s */ };
+// Tunes with repeats: hits of the same note count only this many ticks apart.
+export const REPEAT_GAP = 10;
+
 // ---------- primitives per part ----------
 
 export function crateShape(): Prim[] {
@@ -760,6 +817,42 @@ export function ropePoint(type: string): [number, number] {
     case 'crate': return [0, CRATE.hw];
     case 'balloon': return [0, BALLOON.knot.y - BALLOON.knot.r + 0.01];
     case 'pail': return [0, PAIL.handle];
+    case 'lantern': return [0, -LANTERN.hh + 0.02];
     default: return [0, 0];
   }
+}
+
+// ---- Version 2.0 themed parts ----
+
+/** The Sand Timer: one solid box (frame, glass and all). */
+export function timerShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: TIMER.h / 2, hw: TIMER.hw, hh: TIMER.h / 2, r: TIMER.r }];
+}
+export function waterballoonShape(): Prim[] {
+  return [{ k: 'circle', x: 0, y: 0, r: WBALLOON.r }];
+}
+export function sunwindowShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, hw: SUNWINDOW.hw, hh: SUNWINDOW.hw, r: SUNWINDOW.r }];
+}
+/** The mirror in its own frame (the silver face is +y). */
+export function mirrorShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, hw: MIRROR.hw, hh: MIRROR.hh, r: MIRROR.r }];
+}
+/** The sun panel in its own frame (the face is +y, the origin is its back). */
+export function sunpanelShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: SUNPANEL.hh, hw: SUNPANEL.hw, hh: SUNPANEL.hh, r: SUNPANEL.r }];
+}
+/** The magnifier's stand (upright whatever the lens's rot). */
+export function magnifierStandShape(): Prim[] {
+  const M = MAGNIFIER;
+  return [{ k: 'rbox', x: 0, ...M.base }, { k: 'capsule', x1: 0, y1: M.post.y1, x2: 0, y2: M.post.y2, r: M.post.r }];
+}
+/** The lens, edge-on, turned so its axis points along rot (rot 0: axis level, lens upright). */
+export function magnifierLensShape(rot: number): Prim[] {
+  const L = MAGNIFIER.lens;
+  const px = -rotSin(rot) * L.half, py = rotCos(rot) * L.half; // along the lens, square to its axis
+  return [{ k: 'capsule', x1: -px, y1: L.y - py, x2: px, y2: L.y + py, r: L.r }];
+}
+export function lanternShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, y: 0, hw: LANTERN.hw, hh: LANTERN.hh, r: LANTERN.r }];
 }

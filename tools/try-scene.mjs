@@ -6,7 +6,7 @@ const lv = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const secs = +(process.argv[3] ?? 6);
 const b2 = await Box2DFactory();
 const sim = new Sim(b2, lv);
-const watch = lv.parts.filter((p) => ['ball', 'crate', 'weight', 'balloon', 'dominoes', 'seesaw', 'raft', 'duck', 'waterwheel', 'leaf', 'apple', 'plane', 'cart', 'rocket', 'pinwheel', 'mouse'].includes(p.type));
+const watch = lv.parts.filter((p) => ['ball', 'crate', 'weight', 'balloon', 'dominoes', 'seesaw', 'raft', 'duck', 'waterwheel', 'leaf', 'apple', 'plane', 'cart', 'rocket', 'pinwheel', 'mouse', 'waterballoon', 'lantern', 'pail'].includes(p.type));
 for (let i = 0; i < secs * 60; i++) {
   sim.step();
   if (i % 30 === 29) {

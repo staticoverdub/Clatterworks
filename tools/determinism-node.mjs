@@ -2,7 +2,7 @@
 // Usage: node --experimental-strip-types --no-warnings tools/determinism-node.mjs
 import Box2DFactory from 'box2d3-wasm/compat';
 import { Sim } from '../src/sim/sim.ts';
-import { TEST_BENCH, PARTS_BENCH, THEMES_BENCH, LAB_BENCH, SKY_BENCH, QUARRY_BENCH, MACHINE_BENCH, TOY_BENCH } from '../src/sim/level.ts';
+import { TEST_BENCH, PARTS_BENCH, THEMES_BENCH, LAB_BENCH, SKY_BENCH, QUARRY_BENCH, MACHINE_BENCH, TOY_BENCH, SUN_BENCH, SPLASH_BENCH } from '../src/sim/level.ts';
 
 const results = [];
 for (let i = 0; i < 3; i++) {
@@ -12,7 +12,7 @@ for (let i = 0; i < 3; i++) {
     for (let t = 0; t < 12 * 60; t++) sim.step();
     return `${sim.stateHash()}@${sim.successTick}`;
   };
-  results.push(`${one(TEST_BENCH)} ${one(PARTS_BENCH)} ${one(THEMES_BENCH)} ${one(LAB_BENCH)} ${one(SKY_BENCH)} ${one(QUARRY_BENCH)} ${one(MACHINE_BENCH)} ${one(TOY_BENCH)}`);
+  results.push(`${one(TEST_BENCH)} ${one(PARTS_BENCH)} ${one(THEMES_BENCH)} ${one(LAB_BENCH)} ${one(SKY_BENCH)} ${one(QUARRY_BENCH)} ${one(MACHINE_BENCH)} ${one(TOY_BENCH)} ${one(SUN_BENCH)} ${one(SPLASH_BENCH)}`);
 }
 console.log('node:', results.join(' '));
 console.log(new Set(results).size === 1 ? 'DETERMINISTIC ✓' : 'MISMATCH ✗');

@@ -2,7 +2,7 @@
 // Used by edit mode (no dropping a part inside another) and the debug overlay.
 // Not part of the simulation, so ordinary Math.sin/cos is fine here.
 
-import { flapdoorPinShape, flapdoorPanelShape, winchShape, pailShape, HEAVY, blockShape, kegShape, minecartShape, MINECART, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape, BALLS, BUTTON, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
+import { timerShape, waterballoonShape, sunwindowShape, mirrorShape, sunpanelShape, magnifierStandShape, magnifierLensShape, lanternShape, flapdoorPinShape, flapdoorPanelShape, winchShape, pailShape, HEAVY, blockShape, kegShape, minecartShape, MINECART, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape, BALLS, BUTTON, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape, type Prim } from './geometry.ts';
 import { MOUSE, SPRING, flipflapFrameShape, flipflapBoardShape, springHousingShape, springPlateShape, mouseShape } from './geometry.ts';
 import { CELL, type Level, type PartDef } from './level.ts';
@@ -89,6 +89,13 @@ export function partPrims(d: PartDef): Prim[] {
     case 'flipflap': local = [...flipflapFrameShape(), ...flipflapBoardShape()]; rot = d.rot; break;
     case 'spring': local = [...springHousingShape(), ...springPlateShape().map((p) => shift(p, 0, SPRING.rest))]; rot = d.rot; break;
     case 'mouse': local = mouseShape(d.dir); break;
+    case 'timer': local = timerShape(); break;
+    case 'waterballoon': local = waterballoonShape(); break;
+    case 'sunwindow': local = sunwindowShape(); break;
+    case 'mirror': local = mirrorShape(); rot = d.rot; break;
+    case 'sunpanel': local = sunpanelShape(); rot = d.rot ?? 0; break;
+    case 'magnifier': local = [...magnifierStandShape(), ...magnifierLensShape(d.rot)]; break;
+    case 'lantern': local = lanternShape(); break;
     case 'water': case 'tune': return [];
     case 'goal': return [];
   }

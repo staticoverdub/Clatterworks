@@ -22,7 +22,7 @@ const [what, secs = '6', out = 'film'] = pos;
 const frames = +opt('--frames', 12);
 const empty = flag('--empty');
 const PORT = opt('--port', process.env.FILM_PORT ?? '5173');
-const BASE = `http://localhost:${PORT}`;
+const BASE = process.env.CW_URL ?? `http://localhost:${PORT}`; // the dev server (CW_URL or --port for another one)
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });

@@ -4,13 +4,13 @@
 
 import type { Level, LinkDef, PartDef } from '../sim/level.ts';
 import { TEST_BENCH } from '../sim/level.ts';
-import { defaultSwing } from '../sim/geometry.ts';
+import { defaultSwing, TIMER } from '../sim/geometry.ts';
 import { normRot, rotCos } from '../sim/rot.ts';
 import { GENERATED } from './levels-gen.ts';
 
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 /** Parts a player can place from the bin: loose things and planks. */
-export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' | 'plane' | 'pinwheel' | 'vent' | 'cart' | 'candle' | 'paper' | 'log' | 'rocket' | 'block' | 'keg' | 'minecart' | 'button' | 'flapdoor' | 'winch' | 'pail' }> | ClockworkPlaceable;
+export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' | 'plane' | 'pinwheel' | 'vent' | 'cart' | 'candle' | 'paper' | 'log' | 'rocket' | 'block' | 'keg' | 'minecart' | 'button' | 'flapdoor' | 'winch' | 'pail' | 'timer' | 'waterballoon' | 'mirror' | 'magnifier' | 'lantern' }> | ClockworkPlaceable;
 /**
  * The clockwork toys. How the player sets them (Placement.rot):
  * - Flip Flap: rot 0, 6, 12 or 18 is its quarter turn (⟲ ⟳); add 24 when it's flipped (⇆) from how
@@ -92,7 +92,15 @@ export function placedPart(level: LevelDef, p: Placement): PartDef {
     d.rot = p.rot % 24;
     if (p.rot >= 24) d.dir = d.dir === 1 ? -1 : 1;
   }
+  if (d.type === 'mirror' || d.type === 'magnifier') d.rot = p.rot;
+  if (d.type === 'timer') d.secs = timerSecs(d.secs, p.rot);
   return d;
+}
+
+/** A sand timer's setting after `taps` taps from `secs` (2 → 4 → 6 → 8 → 2…). */
+export function timerSecs(secs: number, taps: number): number {
+  const i = TIMER.steps.indexOf(secs);
+  return TIMER.steps[(((i < 0 ? 0 : i) + taps) % TIMER.steps.length + TIMER.steps.length) % TIMER.steps.length];
 }
 
 /**
@@ -117,6 +125,11 @@ export function placementRot(level: LevelDef, slot: number, d: PartDef): number 
   if (d.type === 'spring') return d.rot;
   if (d.type === 'mouse' && t.type === 'mouse') return d.dir !== t.dir ? 12 : 0;
   if (d.type === 'flipflap' && t.type === 'flipflap') return d.rot + (d.dir !== t.dir ? 24 : 0);
+  if (d.type === 'mirror' || d.type === 'magnifier') return d.rot;
+  if (d.type === 'timer' && t.type === 'timer') {
+    const n = TIMER.steps.length;
+    return (((TIMER.steps.indexOf(d.secs) - Math.max(0, TIMER.steps.indexOf(t.secs))) % n) + n) % n; // taps from the bin's setting
+  }
   return 0;
 }
 

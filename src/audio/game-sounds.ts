@@ -42,6 +42,10 @@ function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
       return { sfx: 'metal', heavy: 0.3 }; // a tin pail clanks
     case 'mouse': // a little tin toy
       return { sfx: 'metal', heavy: 0.1 };
+    case 'waterballoon':
+      return { sfx: 'boing', heavy: 0.8 }; // a squishy, low boing
+    case 'lantern':
+      return null; // paper: hardly a sound
     default:
       return null;
   }
@@ -91,6 +95,7 @@ export class GameSounds {
       const pan = (h.x / 16) * 1.2 - 0.6;
       let rate = (0.94 + Math.random() * 0.12) * (1 - 0.06 * v.heavy * loud);
       if ((va ? A : B)?.type === 'balloon') rate *= 1.5; // a soft, high bonk
+      if ((va ? A : B)?.type === 'waterballoon') rate *= 0.6; // a heavy, wobbly squelch
       if (other && other.type === 'bowl') continue; // the bowl has its own plink (event)
       sound.play(v.sfx, loud, { rate, pan });
       if (other && METAL.has(other.type)) sound.play('metal', loud * 0.8, { rate, pan });
@@ -135,6 +140,13 @@ export class GameSounds {
       sound.play('boing', 1, { rate: 0.7 + Math.random() * 0.06 });
       sound.play('whoosh', 0.5);
     } else if (text.startsWith('The mouse turned')) sound.play('squeak', 0.45, { rate: 1.5 + Math.random() * 0.2 });
+    else if (text.startsWith('The sand timer started')) sound.play('fizz', 0.4, { rate: 0.6 }); // sand trickling
+    else if (text.startsWith("Time's up")) sound.tone('bell', bellFreq(9), 0.7, 0);
+    else if (text.startsWith('The sun panel lit')) sound.play('zap', 0.7, { rate: 1.3 });
+    else if (text.startsWith('The magnifier made')) sound.play('fizz', 0.6, { rate: 1.2 });
+    else if (text.startsWith('The lantern is warming')) sound.play('ignite', 0.4, { rate: 1.2 });
+    else if (text.startsWith('Up, up and away')) sound.play('whoosh', 0.6, { rate: 0.7 });
+    else if (text.startsWith('Rip!')) sound.play('snip', 0.8, { rate: 0.7 });
   }
 
   /** Every frame while running: engines hum with their speed, pulleys creak when they move. */

@@ -11,7 +11,8 @@ export const WORLD_H = 9;
 /**
  * What sets something off: the id of a trigger source, or a list of ids that must ALL have fired.
  * Sources (each latches once it fires): a button (pressed), a bowl (something landed in it), a
- * bell, drum or xylophone bar (struck), a bulb (lit), a pail (full of water).
+ * bell, drum or xylophone bar (struck), a bulb (lit), a pail (full of water), a sand timer (run
+ * out), a sun panel (lit, or dark if `whenDark`).
  */
 export type Trigger = string | string[];
 
@@ -43,7 +44,9 @@ export type PartDef =
   | { id: string; type: 'fan'; x: number; y: number; dir: 1 | -1; startBy?: Trigger; movable?: boolean }
   // ---- Splash Lab ----
   // A body of water (no walls of its own). origin = bottom-left corner; w × h cells.
-  | { id: string; type: 'water'; x: number; y: number; w: number; h: number }
+  // fillTo: a tank that fills: while a running tap pours into it, the water rises (0.4 cells/s) until
+  // it is fillTo cells deep (h is how deep it starts; 0 = empty).
+  | { id: string; type: 'water'; x: number; y: number; w: number; h: number; fillTo?: number }
   // A floating wooden raft, len cells long. origin = centre.
   | { id: string; type: 'raft'; x: number; y: number; len: number; movable?: boolean }
   // A rubber duck: floats high, the star of many water puzzles. origin = centre of its body.
@@ -61,6 +64,7 @@ export type PartDef =
   // A xylophone bar: plays a note when hit; shorter bars play higher notes. origin = centre.
   | { id: string; type: 'bar'; x: number; y: number; len: number; rot: number; movable?: boolean }
   // The tune to play: these parts must be struck, in this order if `ordered`. Not a solid part.
+  // An id may repeat (['drum', 'drum', 'drum']): each hit counts once, at least 10 ticks apart.
   | { id: string; type: 'tune'; x: number; y: number; notes: string[]; ordered?: boolean }
   // ---- Spark Factory ---- (wires are links: battery → switches → a device)
   | { id: string; type: 'battery'; x: number; y: number }
@@ -132,7 +136,32 @@ export type PartDef =
   | { id: string; type: 'spring'; x: number; y: number; rot: number; coils: 1 | 2 | 3; startBy?: Trigger; movable?: boolean }
   // A clockwork toy mouse: walks the way it faces (dir), turns round at walls, runs for 8 s.
   // A candle placed on (or up to 1 cell above) its back rides along. origin = bottom centre.
-  | { id: string; type: 'mouse'; x: number; y: number; dir: 1 | -1; movable?: boolean };
+  | { id: string; type: 'mouse'; x: number; y: number; dir: 1 | -1; movable?: boolean }
+  // ---- Version 2.0 themed parts: sand timer, water balloon, sunbeam kit, sky lantern ----
+  // A Sand Timer (hourglass). Knock it (a hit at STRIKE or more) or fire its `startBy` and the sand
+  // starts running; `secs` later it runs out and fires as a trigger. secs: 2, 4, 6 or 8 (the player
+  // taps it to change). origin = bottom centre.
+  | { id: string; type: 'timer'; x: number; y: number; secs: number; startBy?: Trigger; movable?: boolean }
+  // A Water Balloon: heavy, rolls; bursts on a pin, a hard landing or a flame, and splashes.
+  // origin = centre.
+  | { id: string; type: 'waterballoon'; x: number; y: number; movable?: boolean }
+  // A Sun Window: sunlight shines out of it in a straight beam, direction `rot` (15° steps, 0 = to the
+  // right, 18 = straight down). origin = centre.
+  | { id: string; type: 'sunwindow'; x: number; y: number; rot: number }
+  // A Mirror: a thin silvered plank. Its silver face (the top at rot 0) bounces the beam; its back
+  // blocks it. origin = centre.
+  | { id: string; type: 'mirror'; x: number; y: number; rot: number; movable?: boolean }
+  // A Sun Panel: lit while the beam reaches its face (the top at rot 0). Lit = a closed switch in a
+  // wire's `via`, and a trigger the moment it's first lit. whenDark: the other way round (closed and
+  // fired while it is NOT lit). origin = bottom centre (the panel's back).
+  | { id: string; type: 'sunpanel'; x: number; y: number; rot?: number; whenDark?: boolean }
+  // A Magnifier: a lens on a stand. A beam passing through it within 30° of its axis (direction
+  // `rot`) is focused into a hot spot 1 m beyond it that lights burnables. Light passes the whole
+  // magnifier. origin = bottom centre of its stand.
+  | { id: string; type: 'magnifier'; x: number; y: number; rot: number; movable?: boolean }
+  // A Sky Lantern: a paper lantern. Held over heat for 2 s it fills with hot air, floats up with a
+  // little flame (lighting fuses and ropes it rises into), then cools and drifts down. origin = centre.
+  | { id: string; type: 'lantern'; x: number; y: number; movable?: boolean };
 
 export type LinkDef =
   | { id: string; type: 'rope'; a: string; b: string; cutBy?: Trigger; chain?: boolean } // chain: iron, so it won't burn
@@ -392,4 +421,71 @@ export const MACHINE_BENCH: Level = {
     { id: 'hold', type: 'rope', a: 'hook2', b: 'bridge' },
     { id: 'pull', type: 'pulleyRope', pulley: 'pulley', a: 'pail2', b: 'lifted' },
   ],
+};
+
+// The eighth bench: sunlight and warm air. The sun window's beam goes through a magnifier whose hot
+// spot burns away a paper blind; then it bounces off a mirror onto a sun panel that runs a motor (and
+// starts a fan). A leaf drifts down into a candle's warm air. A candle's warm air turns a pinwheel belted to a
+// winch, and fills a sky lantern that floats up and lights a rocket on a high shelf.
+export const SUN_BENCH: Level = {
+  name: 'Sun bench',
+  parts: [
+    { id: 'win', type: 'sunwindow', x: 1, y: 24, rot: 0 },
+    { id: 'lens', type: 'magnifier', x: 10, y: 22, rot: 0 },
+    { id: 'blind', type: 'paper', x: 15.5, y: 24, len: 8, rot: 6 },
+    { id: 'mirror', type: 'mirror', x: 30, y: 24, rot: 9 },
+    { id: 'panel', type: 'sunpanel', x: 30, y: 0 },
+    { id: 'battery', type: 'battery', x: 22, y: 0 },
+    { id: 'motor', type: 'motor', x: 36, y: 1.2 },
+    { id: 'conveyor', type: 'conveyor', x: 34, y: 8, len: 10 },
+    { id: 'box', type: 'crate', x: 36, y: 10 },
+    { id: 'fan', type: 'fan', x: 2, y: 0, dir: 1, startBy: 'panel' },
+    { id: 'leaf', type: 'leaf', x: 13, y: 9 },
+    { id: 'candle3', type: 'candle', x: 13, y: 0 },
+    { id: 'candle', type: 'candle', x: 46, y: 0 },
+    { id: 'pw', type: 'pinwheel', x: 49, y: 4 },
+    { id: 'winch', type: 'winch', x: 52, y: 33 },
+    { id: 'lifted', type: 'crate', x: 53, y: 1 },
+    { id: 'candle2', type: 'candle', x: 60, y: 0 },
+    { id: 'lantern', type: 'lantern', x: 60, y: 4 },
+    { id: 'shelf', type: 'plank', x: 60, y: 26, len: 6, rot: 0 },
+    { id: 'rocket', type: 'rocket', x: 62, y: 27.4 },
+  ],
+  links: [
+    { id: 'w', type: 'wire', from: 'battery', to: 'motor', via: ['panel'] },
+    { id: 'belt', type: 'belt', from: 'motor', to: 'conveyor' },
+    { id: 'belt2', type: 'belt', from: 'pw', to: 'winch' },
+    { id: 'lift', type: 'winch', winch: 'winch', b: 'lifted', stop: 8 },
+  ],
+};
+
+// The ninth bench: timing and water. A crate knocks a sand timer that starts a tap filling a tank (the
+// duck rises); a water balloon flies off a slide onto a pin and splashes into a pail; a keg's blast breaks dirt but not the wood behind a stone block; a rubber ball plays
+// a drum roll (three hits of one drum).
+export const SPLASH_BENCH: Level = {
+  name: 'Splash bench',
+  parts: [
+    { id: 'drop', type: 'crate', x: 4, y: 8 },
+    { id: 'timer', type: 'timer', x: 4, y: 0, secs: 2 },
+    { id: 'tankL', type: 'plank', x: 7.5, y: 6, len: 12, rot: 6 },
+    { id: 'tankR', type: 'plank', x: 18.5, y: 6, len: 12, rot: 6 },
+    { id: 'water', type: 'water', x: 8, y: 0, w: 10, h: 1, fillTo: 9 },
+    { id: 'duck', type: 'duck', x: 13, y: 2 },
+    { id: 'tap', type: 'spout', x: 11, y: 22, startBy: 'timer' },
+    { id: 'slide', type: 'plank', x: 26, y: 18, len: 10, rot: 22 },
+    { id: 'wb', type: 'waterballoon', x: 23, y: 22 },
+    { id: 'pin', type: 'pin', x: 36, y: 8, rot: 0 },
+    { id: 'pail', type: 'pail', x: 36, y: 0 },
+    { id: 'candle', type: 'candle', x: 41, y: 0 },
+    { id: 'keg', type: 'keg', x: 43, y: 1 },
+    { id: 'stone', type: 'block', x: 45, y: 1, kind: 'stone' },
+    { id: 'wood', type: 'block', x: 47, y: 1, kind: 'wood' },
+    { id: 'dirt', type: 'block', x: 43, y: 3, kind: 'dirt' },
+    { id: 'drum', type: 'drum', x: 57, y: 0 },
+    { id: 'wl', type: 'plank', x: 54, y: 8, len: 14, rot: 6 },
+    { id: 'wr', type: 'plank', x: 60, y: 8, len: 14, rot: 6 },
+    { id: 'rubber', type: 'ball', x: 57, y: 20, kind: 'rubber' },
+    { id: 'tune', type: 'tune', x: 0, y: 0, notes: ['drum', 'drum', 'drum'] },
+  ],
+  links: [],
 };
