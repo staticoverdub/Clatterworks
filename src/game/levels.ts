@@ -60,6 +60,27 @@ export interface Lesson {
   quiz?: { q: string; a: string[] };
 }
 
+/** Deterministic answer order for a question (so the narrator's recording matches the buttons). */
+export function quizOrder(n: number, key: string): number[] {
+  let h = 0;
+  for (const ch of key) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
+  const order = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) {
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+    const j = h % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+/** What the narrator says for a question: the question, then the answers in button order. */
+export function quizScript(l: Lesson): string {
+  const qz = l.quiz!;
+  const a = quizOrder(qz.a.length, quizKey(l)).map((i) => qz.a[i]);
+  const tidy = (t: string) => t.replace(/[.!?]+$/, '');
+  return `${qz.q} Is it… ${a.slice(0, -1).map(tidy).join('? ')}? Or ${tidy(a[a.length - 1])}?`;
+}
+
 /** The narrator file for a lesson's question (question, then the answers in button order). */
 export function quizKey(l: Lesson): string {
   return `quiz-${lessonKey(l).slice(7)}`;

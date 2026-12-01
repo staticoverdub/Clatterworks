@@ -9,7 +9,7 @@ import { DT, Sim } from './sim/sim.ts';
 import { normRot } from './sim/rot.ts';
 import { PPM, STAGE_H, STAGE_W, View, artForPart, loadLevelArt, partBoundsPx, sy } from './render/view.ts';
 import { overlapping } from './sim/placement.ts';
-import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, flipDoor, timerSecs, solutionPlacements, lessonKey, quizKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
+import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, flipDoor, timerSecs, solutionPlacements, lessonKey, quizKey, quizOrder, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
 import * as progress from './game/progress.ts';
 import { SET_NAMES, buildTitleHamster, maker, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
 import { plankArt } from './art/parts.ts';
@@ -303,19 +303,6 @@ function showLesson(lv: LevelDef, gate: boolean, onHeard: () => void) {
     if (has && sound.mode !== 'off') lessonTimer = window.setTimeout(() => talk(finish), 1900);
     else lessonTimer = window.setTimeout(finish, (1.5 + readTime(lv.lesson!.text)) * 1000);
   });
-}
-
-/** Deterministic answer order for a question (so the narrator's recording matches the buttons). */
-export function quizOrder(n: number, key: string): number[] {
-  let h = 0;
-  for (const ch of key) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
-  const order = [...Array(n).keys()];
-  for (let i = n - 1; i > 0; i--) {
-    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
-    const j = h % (i + 1);
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  return order;
 }
 
 /** One question about the lesson. A wrong answer reads the lesson again; the right one finishes the puzzle. */
