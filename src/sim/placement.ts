@@ -2,7 +2,7 @@
 // Used by edit mode (no dropping a part inside another) and the debug overlay.
 // Not part of the simulation, so ordinary Math.sin/cos is fine here.
 
-import { blockShape, kegShape, minecartShape, MINECART, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape, BALLS, BUTTON, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
+import { flapdoorPinShape, flapdoorPanelShape, winchShape, pailShape, HEAVY, blockShape, kegShape, minecartShape, MINECART, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape, BALLS, BUTTON, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape, type Prim } from './geometry.ts';
 import { CELL, type Level, type PartDef } from './level.ts';
 import { rotCos, rotSin } from './rot.ts';
@@ -22,8 +22,8 @@ export function partPrims(d: PartDef): Prim[] {
     case 'conveyor': local = conveyorShape(d.len * CELL); break;
     case 'gear': local = gearShape(); break;
     case 'hook': local = hookShape(); break;
-    case 'pulley': local = pulleyShape(); break;
-    case 'button': local = [...buttonBaseShape(), ...buttonCapShape().map((p) => shift(p, 0, BUTTON.cap.y))]; break;
+    case 'pulley': local = pulleyShape(d.big); break;
+    case 'button': local = [...buttonBaseShape(d.heavy), ...buttonCapShape(d.heavy).map((p) => shift(p, 0, (d.heavy ? HEAVY : BUTTON).cap.y))]; break;
     case 'seesaw': {
       const t = seesawTilt(d.len, d.pivot);
       const beam = seesawBeamShape(d.len * CELL, d.pivot * CELL).map((p) => transform(p, 0, 0, rotCos(t), rotSin(t)));
@@ -64,6 +64,9 @@ export function partPrims(d: PartDef): Prim[] {
     case 'block': local = blockShape(); break;
     case 'keg': local = kegShape(); break;
     case 'minecart': local = [...minecartShape(), ...[-1, 1].map((k): Prim => ({ k: 'circle', x: k * MINECART.wheel.x, y: MINECART.wheel.y, r: MINECART.wheel.r }))]; break;
+    case 'flapdoor': local = [...flapdoorPinShape(), ...flapdoorPanelShape(d.len * CELL).map((p) => transform(p, 0, 0, rotCos(d.rot), rotSin(d.rot)))]; break;
+    case 'winch': local = winchShape(); break;
+    case 'pail': local = pailShape(); break;
     case 'water': case 'tune': return [];
     case 'goal': return [];
   }

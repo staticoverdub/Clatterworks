@@ -19,6 +19,7 @@ import {
   BATTERY, BULB, MOTOR, MAGNET, SOCKET, batteryShape, bulbShape, motorShape, magnetShape, socketShape,
   BELL, DRUM, BAR, bellShape, drumShape, barShape,
   DUCK, RAFT, SPOUT, WATERWHEEL, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
+  HEAVY, FLAPDOOR, WINCH, PAIL, PULLEY_BIG, flapdoorPinShape, flapdoorPanelShape, winchShape, pailShape,
   type BallKind, type Prim,
 } from '../sim/geometry.ts';
 
@@ -461,10 +462,10 @@ export function gearArt(): Art {
 
 // ---------- pulley: frame + wheel ----------
 
-export function pulleyFrameArt(): Art {
-  const prims = pulleyShape();
+export function pulleyFrameArt(big = false): Art {
+  const prims = pulleyShape(big);
   const box = bounds(prims);
-  const P = PULLEY.plate;
+  const P = big ? PULLEY_BIG.plate : PULLEY.plate;
   const py = -m(P.y);
   return doc(box, `
     ${base(prims.slice(1), PAL.steel, 3)}
@@ -473,14 +474,17 @@ export function pulleyFrameArt(): Art {
     <circle cx="${-m(P.hw) + 8}" cy="${py}" r="2" fill="${PAL.ink}"/><circle cx="${m(P.hw) - 8}" cy="${py}" r="2" fill="${PAL.ink}"/>`);
 }
 
-export function pulleyWheelArt(): Art {
-  const prims: Prim[] = [{ k: 'circle', x: 0, y: 0, r: PULLEY.r }];
+export function pulleyWheelArt(big = false): Art {
+  const prims: Prim[] = [{ k: 'circle', x: 0, y: 0, r: big ? PULLEY_BIG.r : PULLEY.r }];
   const box = bounds(prims);
-  const R = m(PULLEY.r) - 4;
+  const R = m(prims[0].k === 'circle' ? prims[0].r : 0) - 4;
+  const spokes = big
+    ? `<path d="M ${-R + 9} 0 H ${R - 9} M 0 ${-R + 9} V ${R - 9} M ${-(R - 9) * 0.707} ${-(R - 9) * 0.707} L ${(R - 9) * 0.707} ${(R - 9) * 0.707} M ${-(R - 9) * 0.707} ${(R - 9) * 0.707} L ${(R - 9) * 0.707} ${-(R - 9) * 0.707}" stroke="${PAL.mustardDk}" stroke-width="4" stroke-linecap="round"/>`
+    : `<path d="M ${-R + 9} 0 H ${R - 9} M 0 ${-R + 9} V ${R - 9}" stroke="${PAL.mustardDk}" stroke-width="4" stroke-linecap="round"/>`;
   return doc(box, `
     ${base(prims, PAL.mustard)}
     <circle r="${R - 5}" fill="none" stroke="${PAL.mustardDk}" stroke-width="3"/>
-    <path d="M ${-R + 9} 0 H ${R - 9} M 0 ${-R + 9} V ${R - 9}" stroke="${PAL.mustardDk}" stroke-width="4" stroke-linecap="round"/>
+    ${spokes}
     <circle r="6" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2.5"/>
     <circle r="2" fill="${PAL.ink}"/>`);
 }
@@ -501,23 +505,39 @@ export function hookArt(): Art {
 
 // ---------- button: base + cap ----------
 
-export function buttonBaseArt(): Art {
-  const prims = buttonBaseShape();
-  const box = bounds([...prims, { k: 'rbox', x: 0, y: BUTTON.cap.y, hw: BUTTON.cap.hw, hh: BUTTON.cap.hh, r: BUTTON.cap.r }]);
-  const B = BUTTON.base;
+export function buttonBaseArt(heavy = false): Art {
+  const prims = buttonBaseShape(heavy);
+  const K = heavy ? HEAVY : BUTTON;
+  const box = bounds([...prims, { k: 'rbox', x: 0, y: K.cap.y, hw: K.cap.hw, hh: K.cap.hh, r: K.cap.r }]);
+  const B = K.base;
   const y = -m(B.y), hw = m(B.hw) - 4, hh = m(B.hh) - 4;
+  const [body, lt, dk] = heavy ? [PAL.ironDk, PAL.iron, PAL.ink] : [PAL.steel, PAL.steelLt, PAL.steelDk];
   return doc(box, `
-    ${base(prims, PAL.steel)}
-    <rect x="${-hw}" y="${y - hh}" width="${2 * hw}" height="2.5" fill="${PAL.steelLt}"/>
-    <rect x="${-hw}" y="${y + hh - 2.5}" width="${2 * hw}" height="2.5" fill="${PAL.steelDk}"/>
+    ${base(prims, body)}
+    <rect x="${-hw}" y="${y - hh}" width="${2 * hw}" height="2.5" fill="${lt}"/>
+    <rect x="${-hw}" y="${y + hh - 2.5}" width="${2 * hw}" height="2.5" fill="${dk}"/>
     <circle cx="${-hw + 5}" cy="${y}" r="1.8" fill="${PAL.ink}"/><circle cx="${hw - 5}" cy="${y}" r="1.8" fill="${PAL.ink}"/>`);
 }
 
-export function buttonCapArt(): Art {
-  const prims = buttonCapShape();
+export function buttonCapArt(heavy = false): Art {
+  const prims = buttonCapShape(heavy);
   const box = bounds(prims);
-  const C = BUTTON.cap;
+  const C = (heavy ? HEAVY : BUTTON).cap;
   const hw = m(C.hw) - 4, hh = m(C.hh) - 4;
+  if (heavy) {
+    // A heavy iron plate: diamond tread, and a HEAVY tag in the middle.
+    let tread = '';
+    for (let x = -hw + 5, i = 0; x < hw - 3; x += 9, i++) tread += `<path d="M ${x} ${i % 2 ? -1.5 : 1.5} l 4 ${i % 2 ? 3 : -3}" stroke="${PAL.ironLt}" stroke-width="1.6" stroke-linecap="round"/>`;
+    return doc(box, `
+      ${base(prims, PAL.iron)}
+      <g clip-path="url(#c)">
+        <rect x="${-hw}" y="${-hh}" width="${2 * hw}" height="2.5" fill="${PAL.ironLt}"/>
+        <rect x="${-hw}" y="${hh - 2.5}" width="${2 * hw}" height="2.5" fill="${PAL.ironDk}"/>
+        ${tread}
+        <rect x="-20" y="${-hh + 0.5}" width="40" height="${2 * hh - 1}" rx="2" fill="${PAL.mustard}" stroke="${PAL.ink}" stroke-width="1.6"/>
+        <text x="0" y="${hh - 1.6}" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${2 * hh - 2.5}" text-anchor="middle" fill="${PAL.ink}" textLength="32" lengthAdjust="spacingAndGlyphs">HEAVY</text>
+      </g>`, 'c', clipOf(prims));
+  }
   return doc(box, `
     ${base(prims, PAL.tomato)}
     <g clip-path="url(#c)">
@@ -1300,6 +1320,125 @@ export function minecartWheelArt(): Art {
     <circle r="3" fill="${PAL.steelLt}" stroke="${PAL.ink}" stroke-width="1.5"/>`);
 }
 
+// ---------- machine parts: flap door, winch, pail ----------
+
+/** The flap door's hinge pin: an iron knuckle with a bolt. origin = the hinge. */
+export function flapdoorPinArt(): Art {
+  const prims = flapdoorPinShape();
+  const box = bounds(prims);
+  const R = m(FLAPDOOR.pin) - 3;
+  return doc(box, `
+    ${base(prims, PAL.iron, 3)}
+    <path d="M ${-R * 0.7} ${-R * 0.45} A ${R * 0.85} ${R * 0.85} 0 0 1 ${R * 0.55} ${-R * 0.7}" fill="none" stroke="${PAL.ironLt}" stroke-width="2.4" stroke-linecap="round"/>
+    <circle r="3.6" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="1.8"/>
+    <circle r="1.3" fill="${PAL.ink}"/>`);
+}
+
+/** The door panel, origin = the hinge, reaching lenM along +x: boards with red iron straps. */
+export function flapdoorPanelArt(lenM: number): Art {
+  const prims = flapdoorPanelShape(lenM);
+  const box = bounds(prims);
+  const L = m(lenM), hh = m(FLAPDOOR.hh) - 4;
+  // board seams across the panel, and two painted straps
+  let seams = '';
+  for (let x = 26; x < L - 16; x += 24) seams += `<path d="M ${x} ${-hh} V ${hh}" stroke="${PAL.woodDk}" stroke-width="1.6"/>`;
+  const strap = (x: number) => `<rect x="${x - 5}" y="${-hh}" width="10" height="${2 * hh}" fill="${PAL.tomato}"/><rect x="${x - 5}" y="${-hh}" width="10" height="2.5" fill="${PAL.tomatoLt}"/><circle cx="${x}" cy="0" r="1.8" fill="${PAL.ink}"/>`;
+  return doc(box, `
+    ${base(prims, PAL.wood)}
+    <g clip-path="url(#c)">
+      <rect x="0" y="${-hh}" width="${L}" height="3" fill="${PAL.woodLt}"/>
+      <rect x="0" y="${hh - 3.5}" width="${L}" height="3.5" fill="${PAL.woodDk}"/>
+      ${seams}
+      ${strap(L * 0.38)}${strap(L - 22)}
+      <rect x="-12" y="${-hh}" width="${Math.min(L * 0.3, 34) + 12}" height="${2 * hh}" fill="${PAL.iron}"/>
+      <rect x="-12" y="${-hh}" width="${Math.min(L * 0.3, 34) + 12}" height="2.5" fill="${PAL.ironLt}"/>
+      <circle cx="${Math.min(L * 0.3, 34) - 5}" cy="0" r="1.8" fill="${PAL.ink}"/>
+    </g>`, 'c', `<rect x="${-m(FLAPDOOR.hh) + 4}" y="${-hh}" width="${L + m(FLAPDOOR.hh) - 8}" height="${2 * hh}" rx="${hh}"/>`);
+}
+
+/** The winch: a wooden drum with iron rims on a ceiling bracket. origin = the axle. */
+export function winchArt(): Art {
+  const prims = winchShape();
+  const box = bounds(prims);
+  const W = WINCH;
+  const py = -m(W.plate.y), phw = m(W.plate.hw) - 3;
+  const R = m(W.drum) - 4;
+  return doc(box, `
+    ${base(prims.slice(1), PAL.steel, 3)}
+    <rect x="${-phw}" y="${py - m(W.plate.hh) + 3}" width="${2 * phw}" height="3" fill="${PAL.steelLt}"/>
+    <circle cx="${-phw + 5}" cy="${py}" r="2" fill="${PAL.ink}"/><circle cx="${phw - 5}" cy="${py}" r="2" fill="${PAL.ink}"/>
+    ${base([prims[0]], PAL.wood)}
+    <g clip-path="url(#c)">
+      <circle r="${R}" fill="none" stroke="${PAL.woodDk}" stroke-width="4"/>
+      <circle r="${R - 6}" fill="${PAL.woodLt}"/>
+    </g>`, 'c', clipOf([prims[0]]));
+}
+
+/** The winch's turning face: ratchet teeth round the edge and the belt pulley (inside the drum). */
+export function winchDrumArt(): Art {
+  const R = m(WINCH.drum) - 5, hub = m(WINCH.hubR);
+  const e = Math.ceil(R + 2);
+  let teeth = '';
+  for (let k = 0; k < 10; k++) {
+    const a = (k * Math.PI) / 5, a2 = a + Math.PI / 10;
+    teeth += `L ${(Math.cos(a) * R).toFixed(2)} ${(Math.sin(a) * R).toFixed(2)} L ${(Math.cos(a2) * (R - 4)).toFixed(2)} ${(Math.sin(a2) * (R - 4)).toFixed(2)} `;
+  }
+  return doc({ x: -e, y: -e, w: 2 * e, h: 2 * e }, `
+    <path d="M ${R} 0 ${teeth} Z" fill="${PAL.mustard}" stroke="${PAL.ink}" stroke-width="2" stroke-linejoin="round"/>
+    <circle r="${hub}" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2.5"/>
+    <path d="M ${-hub + 3} 0 H ${hub - 3} M 0 ${-hub + 3} V ${hub - 3}" stroke="${PAL.steelDk}" stroke-width="2.4" stroke-linecap="round"/>
+    <circle r="2.2" fill="${PAL.ink}"/>`);
+}
+
+/** A pail (bucket): a tin pail painted teal, with steel bands. origin = bottom centre. */
+export function pailArt(): Art {
+  const prims = pailShape();
+  const box = bounds(prims);
+  const P = PAIL;
+  const iw = m(P.inner), ow = m(P.inner + P.t) - 4, top = -m(P.wall) + 4, t = m(P.t);
+  const band = (y: number) => `<rect x="${-ow}" y="${y}" width="${2 * ow}" height="4" fill="${PAL.steelLt}"/><rect x="${-ow}" y="${y + 3}" width="${2 * ow}" height="1.5" fill="${PAL.steelDk}"/>`;
+  return doc(box, `
+    ${base(prims, PAL.teal)}
+    <g clip-path="url(#c)">
+      <rect x="${-ow}" y="${top}" width="5" height="${m(P.wall)}" fill="${PAL.tealLt}"/>
+      <rect x="${iw + 1}" y="${top}" width="${ow - iw - 1}" height="${m(P.wall)}" fill="${PAL.tealDk}"/>
+      ${band(top)}${band(-t - 2)}
+      <circle cx="${-iw - t / 2}" cy="${top + 12}" r="1.6" fill="${PAL.ink}"/><circle cx="${iw + t / 2}" cy="${top + 12}" r="1.6" fill="${PAL.ink}"/>
+    </g>`, 'c', clipOf(prims));
+}
+
+/**
+ * The inside of the pail, seen past its open front (decoration: in 2D only its floor and sides are
+ * solid, so things drop in front of this). Drawn behind everything in it.
+ */
+export function pailBackArt(): Art {
+  const P = PAIL;
+  const iw = m(P.inner), top = -m(P.wall), bot = -m(P.t);
+  const box = { x: Math.floor(-iw - 1), y: Math.floor(top - 1), w: Math.ceil(2 * iw + 2), h: Math.ceil(bot - top + 2) };
+  let ribs = '';
+  for (let x = -iw + 14; x < iw - 6; x += 14) ribs += `<path d="M ${x} ${top + 9} V ${bot}" stroke="${PAL.teal}" stroke-width="2" opacity="0.5"/>`;
+  return doc(box, `
+    <rect x="${-iw}" y="${top}" width="${2 * iw}" height="${bot - top}" fill="${PAL.tealDk}"/>
+    ${ribs}
+    <rect x="${-iw}" y="${top}" width="${2 * iw}" height="7" fill="${PAL.tealLt}"/>
+    <rect x="${-iw}" y="${top + 6}" width="${2 * iw}" height="2" fill="${PAL.ink}" opacity="0.5"/>`);
+}
+
+/** The pail's wire handle (drawn, not solid: things drop in past it). Ropes tie on at its top. */
+export function pailHandleArt(): Art {
+  const P = PAIL;
+  const x = m(P.inner + P.t / 2), y0 = -m(P.wall) + 6, yt = -m(P.handle);
+  const box = { x: Math.floor(-x - 6), y: Math.floor(yt - 6), w: Math.ceil(2 * x + 12), h: Math.ceil(y0 - yt + 12) };
+  // a cubic's middle is at ¼ (ends) + ¾ (controls): put the controls so its top is the rope point
+  const yc = ((4 * yt - y0) / 3).toFixed(2);
+  const d = `M ${-x} ${y0} C ${-x} ${yc}, ${x} ${yc}, ${x} ${y0}`;
+  return doc(box, `
+    <path d="${d}" fill="none" stroke="${PAL.ink}" stroke-width="6" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="${PAL.steel}" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="${-x}" cy="${y0}" r="4" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2"/>
+    <circle cx="${x}" cy="${y0}" r="4" fill="${PAL.steel}" stroke="${PAL.ink}" stroke-width="2"/>`);
+}
+
 // ---------- composite icons (parts box) ----------
 
 /** Several drawings in one picture (for the parts box). Each gets its own clip ids. */
@@ -1328,6 +1467,18 @@ export function seesawIconArt(len: number, pivot: number, cell: number): Art {
 
 export function dominoesIconArt(n: number, cell: number): Art {
   return composite(Array.from({ length: Math.min(n, 5) }, (_, i) => ({ art: dominoArt(i % 6), dx: i * m(cell) })));
+}
+
+export function flapdoorIconArt(lenM: number, rot: number): Art {
+  return composite([{ art: flapdoorPanelArt(lenM), rot: -rot * 15 }, { art: flapdoorPinArt() }]);
+}
+
+export function winchIconArt(): Art {
+  return composite([{ art: winchArt() }, { art: winchDrumArt() }]);
+}
+
+export function pailIconArt(): Art {
+  return composite([{ art: pailHandleArt() }, { art: pailBackArt() }, { art: pailArt() }]);
 }
 
 export function fanIconArt(): Art {
@@ -1446,5 +1597,17 @@ export function catalogue(): CatalogueEntry[] {
     { id: 'keg', name: 'Powder keg', note: 'Light it with a flame: boom! Breaks dirt, sand and wood.', art: kegArt(), shape: kegShape() },
     { id: 'minecart', name: 'Mine cart', note: 'Rolls on its wheels; carries things.', art: minecartArt(), shape: minecartShape() },
     { id: 'minecart-wheel', name: 'Mine cart wheel', note: '', art: minecartWheelArt(), shape: [{ k: 'circle', x: 0, y: 0, r: MINECART.wheel.r }] },
+    { id: 'heavy-base', name: 'Heavy plate base', note: '', art: buttonBaseArt(true), shape: buttonBaseShape(true) },
+    { id: 'heavy-cap', name: 'Heavy plate', note: 'An iron plate: only something really heavy (2 kg) pushes it down.', art: buttonCapArt(true), shape: buttonCapShape(true) },
+    { id: 'big-pulley-frame', name: 'Big pulley frame', note: 'Its two sides hang 1 m apart: room for a pail.', art: pulleyFrameArt(true), shape: pulleyShape(true) },
+    { id: 'big-pulley-wheel', name: 'Big pulley wheel', note: '', art: pulleyWheelArt(true), shape: null, within: [{ k: 'circle', x: 0, y: 0, r: PULLEY_BIG.r }] },
+    { id: 'flapdoor-panel', name: 'Trapdoor (1.5 m)', note: 'Locked shut until its trigger fires (or its rope breaks), then it swings open.', art: flapdoorPanelArt(1.5), shape: flapdoorPanelShape(1.5) },
+    { id: 'flapdoor-pin', name: 'Trapdoor hinge', note: '', art: flapdoorPinArt(), shape: flapdoorPinShape() },
+    { id: 'flapdoor-icon', name: 'Trapdoor (parts box)', note: '', art: flapdoorIconArt(1.5, 0), shape: null },
+    { id: 'winch', name: 'Winch', note: 'Belt it to something that turns: it winds its rope in and lifts what is tied on.', art: winchArt(), shape: winchShape() },
+    { id: 'winch-drum', name: 'Winch ratchet', note: 'Turns as it winds; the ratchet stops it unwinding.', art: winchDrumArt(), shape: null, within: [{ k: 'circle', x: 0, y: 0, r: WINCH.drum }] },
+    { id: 'pail', name: 'Pail', note: 'Catches things, hangs on ropes, fills with water.', art: pailArt(), shape: pailShape() },
+    { id: 'pail-back', name: 'Pail (inside)', note: 'Seen past its open front.', art: pailBackArt(), shape: null },
+    { id: 'pail-handle', name: 'Pail handle', note: 'Ropes tie on at the top.', art: pailHandleArt(), shape: null },
   ];
 }

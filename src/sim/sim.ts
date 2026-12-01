@@ -4,18 +4,19 @@
 // Every collider comes from geometry.ts, the same shapes the art is checked against.
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { CELL, type Level, type LinkDef, type PartDef } from './level.ts';
+import { CELL, type Level, type LinkDef, type PartDef, type Trigger } from './level.ts';
 import { ROT_STEP_RAD, rotCos, rotSin } from './rot.ts';
 import { hashFloats } from './determinism-scene.ts';
 import { partPrims } from './placement.ts';
 import {
   BALLS, BALLOON, BOWL, BUTTON, CRATE, DOMINO, FAN, PIN, SEESAW, WEIGHT, CONVEYOR, GEAR, HAMSTER, PULLEY,
   BLOCK, KEG, MINECART, blockShape, kegShape, minecartShape,
+  HEAVY, FLAPDOOR, WINCH, PAIL, defaultSwing, flapdoorPinShape, flapdoorPanelShape, winchShape, pailShape,
   PLANE, PINWHEEL, VENT, CART, CANDLE, FIRE, PAPER, LOG, ROCKET, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape,
   MUSHROOM, LEAF, APPLE, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape,
   WATER, RAFT, DUCK, SPOUT, WATERWHEEL, DRUM, STRIKE, BULB, MOTOR, MAGNET, SOCKET, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
   balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
-  hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, ropePoint, weightShape,
+  hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, pulleyR, ropePoint, weightShape,
   type Prim,
 } from './geometry.ts';
 
@@ -75,6 +76,15 @@ export interface PartRuntime {
   box?: [number, number, number, number]; // paper, log: x0, x1, y0, y1 (static, so worked out once)
   litTick?: number; // rocket: when its fuse was lit
   front?: FireFront; // paper, log: how far along it the fire has crept
+  fired?: boolean; // trigger sources: has it gone off (latches: see Sim.fired)
+  heldTicks?: number; // heavy plate: ticks it has been held down
+  panel?: Id; // flap door: the swinging panel
+  opened?: boolean; // flap door: unlocked
+  openTick?: number;
+  water?: number; // pail: kg of water in it
+  pourTick?: number; // pail: last tick a tap's stream went into it
+  baseMass?: { m: number; cx: number; cy: number; I: number }; // pail: its own mass (empty)
+  wound?: number; // winch: metres of rope wound in so far
 }
 
 /**
@@ -93,6 +103,25 @@ export function stripOf(d: PartDef): { ax: number; ay: number; bx: number; by: n
 
 interface Loose { id: string; body: Id; reach: number; width: number; up: number; area: number; round: boolean; floats: boolean; metal: boolean }
 
+/** A rope joint: a plain rope (a ↔ b), or a winch's rope (a = the winch). */
+interface RopeRt {
+  link: LinkDef & { type: 'rope' | 'winch' };
+  a: string;
+  b: string;
+  joint: Id;
+  len: number; // its current longest length (a winch shortens it)
+  cut: boolean;
+  cutTick?: number;
+  popped?: boolean;
+  burnt?: boolean;
+  heat?: number;
+  minLen?: number; // winch: wound in this far, it stops
+}
+
+/** A splash of water (a pail spilling): wets what's in the box for a moment. */
+interface Splash { x0: number; x1: number; y0: number; y1: number; tick: number; from: string; gave: Set<string> }
+const SPLASH = { ticks: 30, hw: 0.75, up: 0.25, down: 0.75, water: 1, wet: 120 };
+
 export interface RopeView {
   id: string;
   ax: number; ay: number; bx: number; by: number;
@@ -102,6 +131,7 @@ export interface RopeView {
   popped?: boolean; // its balloon burst (no scissors)
   burnt?: boolean; // a flame burned through it
   heat?: number; // ticks a flame has been on it
+  winch?: string; // a winch's rope: the winch's id (end a is on its drum)
 }
 
 export interface BodyPose { x: number; y: number; a: number }
@@ -115,6 +145,8 @@ interface PulleyRt {
   gb: [number, number];
   la: [number, number]; // local tie-on points
   lb: [number, number];
+  A: Id; // the bodies they're on
+  B: Id;
   total: number;
 }
 
@@ -134,7 +166,7 @@ function lowReach(d: PartDef): number {
   if (d.type === 'block') return BLOCK.hw;
   if (d.type === 'keg') return KEG.hh;
   if (d.type === 'minecart') return -(MINECART.wheel.y - MINECART.wheel.r);
-  return 0;
+  return 0; // (a pail's origin is its bottom)
 }
 
 /** Solid area (m²) of a loose thing, for buoyancy, and whether it is roundish. */
@@ -173,6 +205,7 @@ function windWidth(d: PartDef): number {
   if (d.type === 'block') return 2 * BLOCK.hw;
   if (d.type === 'keg') return 2 * KEG.hh;
   if (d.type === 'minecart') return 2 * MINECART.side.hh;
+  if (d.type === 'pail') return PAIL.wall;
   return 0;
 }
 
@@ -233,7 +266,8 @@ export class Sim {
   worstSeparationPair: [string, string] = ['', ''];
   private worstPair: [string, string] = ['', ''];
   private owners = new Map<number, string>();
-  private ropes = new Map<string, { link: LinkDef & { type: 'rope' }; joint: Id; len: number; cut: boolean; cutTick?: number; popped?: boolean }>();
+  private ropes = new Map<string, RopeRt>();
+  private splashList: Splash[] = [];
   private pulleys: PulleyRt[] = [];
   private loose: Loose[] = []; // free-moving objects that can trigger things and feel the wind
   private dynamics: Id[] = []; // every dynamic body, in build order
@@ -399,7 +433,7 @@ export class Sim {
     this.addPrims(right, [{ k: 'rbox', x: 0, y: 0, hw: 0.5, hh: 7, r: 0 }]);
     // A ceiling, wherever the newer parts are (older levels keep their exact behaviour):
     // balloons float up to it and a seesaw can fling a ball that high.
-    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin', 'plane', 'vent', 'pinwheel', 'cart', 'rocket', 'candle', 'paper', 'log', 'block', 'keg', 'minecart'].includes(p.type))) {
+    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin', 'plane', 'vent', 'pinwheel', 'cart', 'rocket', 'candle', 'paper', 'log', 'block', 'keg', 'minecart', 'flapdoor', 'winch', 'pail'].includes(p.type))) {
       const top = this.makeBody('static', 8, 9.5);
       this.addPrims(top, [{ k: 'rbox', x: 0, y: 0, hw: 9, hh: 0.5, r: 0 }]);
     }
@@ -481,19 +515,20 @@ export class Sim {
         break;
       case 'pulley':
         rt.body = this.makeBody('static', x, y);
-        rt.shapes = this.addPrims(rt.body, pulleyShape(), { friction: 0.5 });
+        rt.shapes = this.addPrims(rt.body, pulleyShape(p.big), { friction: 0.5 });
         break;
       case 'button': {
         const b2 = this.b2;
+        const C = p.heavy ? HEAVY : BUTTON;
         rt.body = this.makeBody('static', x, y);
-        rt.shapes = this.addPrims(rt.body, buttonBaseShape(), { friction: 0.7 });
-        rt.cap = this.makeBody('dynamic', x, y + BUTTON.cap.y);
-        this.addPrims(rt.cap, buttonCapShape(), { density: 0.5, friction: 0.8, restitution: 0 });
+        rt.shapes = this.addPrims(rt.body, buttonBaseShape(p.heavy), { friction: 0.7 });
+        rt.cap = this.makeBody('dynamic', x, y + C.cap.y);
+        this.addPrims(rt.cap, buttonCapShape(p.heavy), { density: p.heavy ? HEAVY.density : 0.5, friction: 0.8, restitution: 0 });
         // A springy plunger that slides straight down.
         const jd = b2.b2DefaultPrismaticJointDef();
         jd.base.bodyIdA = rt.body;
         jd.base.bodyIdB = rt.cap;
-        jd.base.localFrameA.p.Set(0, BUTTON.cap.y);
+        jd.base.localFrameA.p.Set(0, C.cap.y);
         const up = new b2.b2Rot();
         up.c = 0;
         up.s = 1; // slide axis points up
@@ -509,9 +544,18 @@ export class Sim {
         jd.hertz = BUTTON.springHz;
         jd.dampingRatio = 0.6;
         jd.targetTranslation = BUTTON.preload;
+        if (p.heavy) {
+          // Stiff enough that HEAVY.mass (plus the plate itself) holds it just at the pressed depth:
+          // k (preload + pressedAt) = weight, and a Box2D spring's stiffness is mass × (2π·hertz)².
+          const mc = this.massOf(rt.cap);
+          const k = ((HEAVY.mass + mc) * 10) / (BUTTON.preload + BUTTON.pressedAt);
+          jd.hertz = Math.sqrt(k / mc) / (2 * Math.PI);
+          jd.dampingRatio = HEAVY.dampingRatio;
+        }
         rt.joint = b2.b2CreatePrismaticJoint(this.world, jd);
         jd.delete();
         rt.pressed = false;
+        rt.heldTicks = 0;
         break;
       }
       case 'seesaw': {
@@ -747,6 +791,34 @@ export class Sim {
         this.addLoose(p, rt.body);
         break;
       }
+      case 'flapdoor': {
+        // The pin is fixed; the panel is fixed too while the door is locked (so it can't sag or
+        // rattle), and becomes a swinging body on a hinge when it opens (see openDoor).
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, flapdoorPinShape(), { friction: FLAPDOOR.friction });
+        rt.panel = this.makeBody('static', x, y, p.rot);
+        rt.shapes.push(...this.addPrims(rt.panel, flapdoorPanelShape(p.len * CELL), { density: FLAPDOOR.density, friction: FLAPDOOR.friction }));
+        rt.opened = false;
+        break;
+      }
+      case 'winch':
+        rt.body = this.makeBody('static', x, y);
+        rt.shapes = this.addPrims(rt.body, winchShape(), { friction: 0.5 });
+        rt.rotor = this.makeBody('dynamic', x, y);
+        this.addPrims(rt.rotor, [{ k: 'circle', x: 0, y: 0, r: WINCH.hubR }], { ghost: true, density: 1 });
+        rt.joint = this.axle(rt.body, rt.rotor, 1000); // held still until a belt drives it
+        rt.wound = 0;
+        break;
+      case 'pail': {
+        rt.body = this.makeBody('dynamic', x, y, 0, true);
+        rt.shapes = this.addPrims(rt.body, pailShape(), { density: PAIL.density, friction: 0.7, restitution: 0.05 });
+        const md = this.b2.b2Body_GetMassData(rt.body);
+        rt.baseMass = { m: md.mass, cx: md.center.x, cy: md.center.y, I: md.rotationalInertia };
+        md.delete();
+        rt.water = 0;
+        this.addLoose(p, rt.body);
+        break;
+      }
       case 'goal':
         break;
     }
@@ -765,17 +837,36 @@ export class Sim {
     this.loose.push({ id: d.id, body, reach: lowReach(d), width: windWidth(d), up: upWidth(d), area: a.area, round: a.round, floats: d.type !== 'balloon' && d.type !== 'dominoes', metal });
   }
 
+  /**
+   * Where a rope ties on to a part: the body and the point on it (body-local). Most parts tie on at
+   * ropePoint(type) on their main body; a seesaw at the end of its long arm, a flap door near its
+   * free end, a winch at the side of its drum the rope comes off.
+   */
+  private ropeEnd(id: string): [Id, [number, number]] {
+    const rt = this.parts.get(id)!;
+    const d = rt.def;
+    if (d.type === 'seesaw') {
+      const L = d.len * CELL, P = d.pivot * CELL;
+      return [rt.beam, 2 * d.pivot < d.len ? [L - P - SEESAW.lip.hw, SEESAW.beamHh] : [-P + SEESAW.lip.hw, SEESAW.beamHh]];
+    }
+    if (d.type === 'flapdoor') return [rt.panel, [d.len * CELL - 2 * FLAPDOOR.hh, 0]];
+    if (d.type === 'winch') return [rt.body, [-(d.dir ?? 1) * WINCH.drum, 0]];
+    return [rt.body, ropePoint(d.type)];
+  }
+
   private buildLink(l: LinkDef) {
     const b2 = this.b2;
-    if (l.type === 'rope') {
-      const A = this.parts.get(l.a)!, B = this.parts.get(l.b)!;
-      const la = ropePoint(A.def.type), lb = ropePoint(B.def.type);
-      const [ax, ay] = this.worldPoint(A.body, la);
-      const [bx, by] = this.worldPoint(B.body, lb);
-      const len = Math.hypot(bx - ax, by - ay);
+    if (l.type === 'rope' || l.type === 'winch') {
+      // A part still in the parts box: no rope yet.
+      const ida = l.type === 'rope' ? l.a : l.winch;
+      if (!this.parts.has(ida) || !this.parts.has(l.b)) return;
+      const [bodyA, la] = this.ropeEnd(ida), [bodyB, lb] = this.ropeEnd(l.b);
+      const [ax, ay] = this.worldPoint(bodyA, la);
+      const [bx, by] = this.worldPoint(bodyB, lb);
+      const len = l.type === 'rope' ? Math.hypot(bx - ax, by - ay) : Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
       const jd = b2.b2DefaultDistanceJointDef();
-      jd.base.bodyIdA = A.body;
-      jd.base.bodyIdB = B.body;
+      jd.base.bodyIdA = bodyA;
+      jd.base.bodyIdB = bodyB;
       jd.base.localFrameA.p.Set(la[0], la[1]);
       jd.base.localFrameB.p.Set(lb[0], lb[1]);
       jd.base.collideConnected = true;
@@ -787,19 +878,29 @@ export class Sim {
       jd.maxLength = len;
       const joint = b2.b2CreateDistanceJoint(this.world, jd);
       jd.delete();
-      this.ropes.set(l.id, { link: l, joint, len, cut: false });
+      const r: RopeRt = { link: l, a: ida, b: l.b, joint, len, cut: false };
+      if (l.type === 'winch') r.minLen = Math.min(len, (l.stop ?? WINCH.stop) * CELL);
+      this.ropes.set(l.id, r);
     } else if (l.type === 'pulleyRope') {
-      const p = this.parts.get(l.pulley)!.def;
-      const px = p.x * CELL, py = p.y * CELL;
-      const A = this.parts.get(l.a)!, B = this.parts.get(l.b)!;
-      const la = ropePoint(A.def.type), lb = ropePoint(B.def.type);
-      const ga: [number, number] = [px - PULLEY.r, py];
-      const gb: [number, number] = [px + PULLEY.r, py];
-      const [ax, ay] = this.worldPoint(A.body, la);
-      const [bx, by] = this.worldPoint(B.body, lb);
+      if (!this.parts.has(l.pulley) || !this.parts.has(l.a) || !this.parts.has(l.b)) return;
+      const p = this.parts.get(l.pulley)!.def as Extract<PartDef, { type: 'pulley' }>;
+      const px = p.x * CELL, py = p.y * CELL, pr = pulleyR(p.big);
+      const [bodyA, la] = this.ropeEnd(l.a), [bodyB, lb] = this.ropeEnd(l.b);
+      const ga: [number, number] = [px - pr, py];
+      const gb: [number, number] = [px + pr, py];
+      const [ax, ay] = this.worldPoint(bodyA, la);
+      const [bx, by] = this.worldPoint(bodyB, lb);
       // A little slack so the rope starts relaxed instead of fighting other ropes.
       const total = Math.hypot(ga[0] - ax, ga[1] - ay) + Math.hypot(gb[0] - bx, gb[1] - by) + 0.05;
-      this.pulleys.push({ link: l, ga, gb, la, lb, total });
+      this.pulleys.push({ link: l, ga, gb, la, lb, A: bodyA, B: bodyB, total });
+      if (this.parts.get(l.a)!.def.type === 'pail' || this.parts.get(l.b)!.def.type === 'pail') {
+        // A pail is wider than the pulley: the two sides pass each other (one in front of the other).
+        const fd = b2.b2DefaultFilterJointDef();
+        fd.base.bodyIdA = bodyA;
+        fd.base.bodyIdB = bodyB;
+        b2.b2CreateFilterJoint(this.world, fd);
+        fd.delete();
+      }
     }
   }
 
@@ -851,6 +952,7 @@ export class Sim {
     if (d.type === 'waterwheel') return WATERWHEEL.hubR;
     if (d.type === 'motor') return MOTOR.pulleyR;
     if (d.type === 'pinwheel') return PINWHEEL.hubR;
+    if (d.type === 'winch') return WINCH.hubR;
     return 0.25;
   }
 
@@ -866,6 +968,20 @@ export class Sim {
 
   private log(text: string) {
     this.events.push({ tick: this.tick, text });
+  }
+
+  /**
+   * Has this trigger source gone off? Latches: once fired, always fired. A button is pressed; a bowl
+   * has had something land in it; a bell, drum or bar has been struck; a bulb has lit; a pail has
+   * filled up with water. A part that isn't in the room (still in the parts box) never fires.
+   */
+  fired(id: string): boolean {
+    return !!this.parts.get(id)?.fired;
+  }
+
+  /** A trigger: one source, or a list that must all have fired. */
+  firedAll(t: Trigger): boolean {
+    return typeof t === 'string' ? this.fired(t) : t.length > 0 && t.every((id) => this.fired(id));
   }
 
   /** Has any loose object dipped into the bowl: centre between the walls and its bottom below the rim? */
@@ -927,6 +1043,7 @@ export class Sim {
     if (rt.rungTick === this.tick) return; // one note per tick, however many contact points
     rt.rungTick = this.tick;
     rt.strikes = (rt.strikes ?? 0) + 1;
+    if (t !== 'mushroom') rt.fired = true;
     if (t === 'bell' && rt.strikes === 1) this.log('Ding! The bell rang');
     for (const tr of this.parts.values()) {
       const d = tr.def;
@@ -986,6 +1103,7 @@ export class Sim {
       const sign = l.type === 'belt' ? 1 : -1;
       b2.b2RevoluteJoint_SetTargetMotorSpeed(this.parts.get(l.to)!.joint, (sign * surface) / this.driveRadius(l.to));
     }
+    this.wind();
     for (const rt of this.parts.values()) {
       const d = rt.def;
       if (d.type !== 'conveyor') continue;
@@ -1012,6 +1130,26 @@ export class Sim {
         sd.delete();
       }
       rt.beltDist! += speed * DT;
+    }
+  }
+
+  /**
+   * Winches turned by a belt wind their rope in (ratchet: only one way, and never back out), at the
+   * belt's speed geared down, until only `stop` is left.
+   */
+  private wind() {
+    for (const r of this.ropes.values()) {
+      if (r.link.type !== 'winch' || r.cut) continue;
+      const w = this.parts.get(r.a)!;
+      const dir = w.def.type === 'winch' ? (w.def.dir ?? 1) : 1;
+      const v = Math.max(0, -dir * this.omega(r.a) * WINCH.hubR) * WINCH.gear;
+      if (v < 0.01 || r.len <= r.minLen!) continue; // (a sleeping hamster's wheel only trembles)
+      if (!w.wound) this.log('The winch is winding!');
+      const next = Math.max(r.minLen!, r.len - v * DT);
+      w.wound = (w.wound ?? 0) + (r.len - next);
+      r.len = next;
+      this.b2.b2DistanceJoint_SetLimits(r.joint, 0, next);
+      if (next === r.minLen) this.log('The winch is all wound up');
     }
   }
 
@@ -1237,6 +1375,7 @@ export class Sim {
       rt.streamEnd = 0;
       if (r.hit) {
         rt.streamEnd = r.point.y;
+        this.intoPail(r.point.x, r.point.y);
         const body = b2.b2Shape_GetBody(r.shapeId);
         const owner = this.ownerOf(body);
         const target = this.parts.get(owner);
@@ -1262,6 +1401,108 @@ export class Sim {
       o.delete();
       t.delete();
     }
+  }
+
+  /** Is this point inside the mouth of an upright pail? Then the tap is filling it. */
+  private intoPail(px: number, py: number) {
+    for (const rt of this.parts.values()) {
+      if (rt.def.type !== 'pail' || rt.popped) continue;
+      const [lx, ly, c] = this.pailLocal(rt, px, py);
+      if (c > PAIL.spill && lx > -PAIL.inner && lx < PAIL.inner && ly > 0 && ly < PAIL.wall + 0.05) rt.pourTick = this.tick;
+    }
+  }
+
+  /** A world point in a pail's own frame, and the cosine of how far the pail is tipped. */
+  private pailLocal(rt: PartRuntime, px: number, py: number): [number, number, number] {
+    const p = this.b2.b2Body_GetPosition(rt.body);
+    const q = this.b2.b2Body_GetRotation(rt.body);
+    const dx = px - p.x, dy = py - p.y, c = q.c, s = q.s;
+    p.delete();
+    q.delete();
+    return [c * dx + s * dy, -s * dx + c * dy, c];
+  }
+
+  /**
+   * Pails: fill while a tap pours in, spill when tipped past 70° (a splash), catch splashes, and
+   * fire (as a trigger) once full. Water is mass: the pail's mass and balance follow it.
+   */
+  private pails() {
+    const b2 = this.b2;
+    this.splashList = this.splashList.filter((sp) => this.tick - sp.tick < SPLASH.ticks);
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'pail' || rt.popped) continue;
+      const q = b2.b2Body_GetRotation(rt.body);
+      const c = q.c, s = q.s;
+      q.delete();
+      const [px, py] = this.pos(rt.body);
+      const mx = px - s * PAIL.wall, my = py + c * PAIL.wall; // the middle of its mouth
+      let w = rt.water!;
+      if (c < PAIL.spill) {
+        if (w > 0) {
+          w = 0;
+          this.splashList.push({ x0: mx - SPLASH.hw, x1: mx + SPLASH.hw, y0: my - SPLASH.down, y1: my + SPLASH.up, tick: this.tick, from: d.id, gave: new Set() });
+          this.log('Splash! The pail spilled');
+        }
+      } else {
+        if (rt.pourTick === this.tick) w = Math.min(PAIL.full, w + PAIL.fill * DT);
+        for (const sp of this.splashList) {
+          if (sp.from === d.id || sp.gave.has(d.id) || mx < sp.x0 || mx > sp.x1 || my < sp.y0 || my > sp.y1) continue;
+          sp.gave.add(d.id);
+          w = Math.min(PAIL.full, w + SPLASH.water);
+        }
+      }
+      if (w !== rt.water) {
+        rt.water = w;
+        this.setPailMass(rt);
+      }
+      if (w >= PAIL.full && !rt.fired) {
+        rt.fired = true;
+        this.log('The pail is full!');
+      }
+    }
+    // A splash waters flower pots for a while.
+    for (const sp of this.splashList) {
+      if (sp.tick !== this.tick) continue;
+      for (const rt of this.parts.values()) {
+        const d = rt.def;
+        if (d.type !== 'pot') continue;
+        const x = d.x * CELL, y = d.y * CELL;
+        if (x + POT.pot.hw < sp.x0 || x - POT.pot.hw > sp.x1 || y > sp.y1 || y + POT.start + d.grow * CELL < sp.y0) continue;
+        rt.wetTick = Math.max(rt.wetTick!, this.tick + SPLASH.wet - POT.wetTicks);
+      }
+    }
+  }
+
+  /** The pail's mass: itself plus its water (a block of water sitting on its floor). */
+  private setPailMass(rt: PartRuntime) {
+    const b2 = this.b2;
+    const B = rt.baseMass!, w = rt.water!;
+    const md = new b2.b2MassData();
+    const at = (x: number, y: number) => {
+      const v = new b2.b2Vec2(x, y);
+      md.center = v;
+      v.delete();
+    };
+    if (w <= 0) {
+      md.mass = B.m;
+      at(B.cx, B.cy);
+      md.rotationalInertia = B.I;
+    } else {
+      const W = 2 * PAIL.inner, h = (w / PAIL.full) * (PAIL.wall - PAIL.t), wy = PAIL.t + h / 2;
+      const m = B.m + w, cx = (B.m * B.cx) / m, cy = (B.m * B.cy + w * wy) / m;
+      const I = B.I + B.m * ((B.cx - cx) * (B.cx - cx) + (B.cy - cy) * (B.cy - cy)) + (w * (W * W + h * h)) / 12 + w * (cx * cx + (wy - cy) * (wy - cy));
+      md.mass = m;
+      at(cx, cy);
+      md.rotationalInertia = I;
+    }
+    b2.b2Body_SetMassData(rt.body, md);
+    md.delete();
+  }
+
+  /** The water in each pail (kg), and the splashes happening now (for drawing). */
+  splashViews(): Splash[] {
+    return this.splashList;
   }
 
   /** A watered sunflower grows: its head rises (pushing up whatever sits on it) until full height. */
@@ -1336,6 +1577,7 @@ export class Sim {
       const d = rt.def;
       if (d.type !== 'bulb' && d.type !== 'motor' && d.type !== 'magnet') continue;
       if (rt.powered && !was.get(d.id)) this.log(d.type === 'bulb' ? 'Light on!' : d.type === 'motor' ? 'Motor running' : 'Magnet on');
+      if (rt.powered && d.type === 'bulb') rt.fired = true;
       if (d.type === 'bulb') {
         rt.litFor = rt.powered ? (rt.litFor ?? 0) + 1 : 0;
         if (d.need && rt.litFor! >= BULB.litTicks) rt.done = true;
@@ -1346,8 +1588,7 @@ export class Sim {
   /** Two bodies hanging either side of a pulley: lenA + lenB ≤ total. The rope only pulls. */
   private solvePulleys(h: number) {
     for (const p of this.pulleys) {
-      const A = this.parts.get(p.link.a)!.body;
-      const B = this.parts.get(p.link.b)!.body;
+      const A = p.A, B = p.B;
       const [ax, ay] = this.worldPoint(A, p.la);
       const [bx, by] = this.worldPoint(B, p.lb);
       let uax = p.ga[0] - ax, uay = p.ga[1] - ay;
@@ -1406,6 +1647,7 @@ export class Sim {
     this.splashes();
     this.circuits();
     this.burn();
+    this.pails();
     for (const rt of this.parts.values()) {
       const d = rt.def;
       if (d.type === 'bowl') {
@@ -1413,41 +1655,46 @@ export class Sim {
         const occ = this.anyLooseInBowl(x, y);
         if (occ && !rt.occupied) this.log('Something landed in the bowl');
         rt.occupied = occ;
+        if (occ) rt.fired = true;
       } else if (d.type === 'hamster' && !rt.awake) {
-        if (this.parts.get(d.wakeBy)?.occupied) {
+        if (this.firedAll(d.wakeBy)) {
           rt.awake = true;
           rt.wakeTick = this.tick;
           this.log('Hamster woke up!');
         }
       } else if (d.type === 'button' && !rt.pressed) {
         const [, capY] = this.pos(rt.cap);
-        const depth = d.y * CELL + BUTTON.cap.y - capY;
-        if (depth >= BUTTON.pressedAt) {
+        const depth = d.y * CELL + (d.heavy ? HEAVY : BUTTON).cap.y - capY;
+        let down = depth >= BUTTON.pressedAt;
+        if (d.heavy) {
+          // A heavy plate has to stay down a moment: a hard bump doesn't count, only real weight.
+          rt.heldTicks = down ? rt.heldTicks! + 1 : 0;
+          down = rt.heldTicks >= HEAVY.hold;
+        }
+        if (down) {
           rt.pressed = true;
+          rt.fired = true;
           this.log('Button pressed');
           for (const r of this.ropes.values()) {
-            if (r.link.cutBy === d.id && !r.cut) {
-              b2.b2DestroyJoint(r.joint);
-              r.cut = true;
-              r.cutTick = this.tick;
-              this.log('Snip! Rope cut');
-            }
+            if (r.link.type === 'rope' && r.link.cutBy === d.id && !r.cut) this.snip(r);
           }
         }
+      } else if (d.type === 'flapdoor' && !rt.opened) {
+        if ((d.openBy !== undefined && this.firedAll(d.openBy)) || (d.heldBy !== undefined && this.ropes.get(d.heldBy)?.cut)) this.openDoor(rt);
       } else if (d.type === 'fan' && !rt.on && d.startBy) {
-        if (this.parts.get(d.startBy)?.pressed) {
+        if (this.firedAll(d.startBy)) {
           rt.on = true;
           rt.onTick = this.tick;
           this.log('Fan switched on');
         }
       } else if (d.type === 'vent' && !rt.on && d.startBy) {
-        if (this.parts.get(d.startBy)?.pressed) {
+        if (this.firedAll(d.startBy)) {
           rt.on = true;
           rt.onTick = this.tick;
           this.log('Vent switched on');
         }
       } else if (d.type === 'spout' && !rt.on && d.startBy) {
-        if (this.parts.get(d.startBy)?.pressed) {
+        if (this.firedAll(d.startBy)) {
           rt.on = true;
           rt.onTick = this.tick;
           this.log('Tap turned on');
@@ -1464,6 +1711,11 @@ export class Sim {
         rt.inside = inside ? (rt.inside ?? 0) + 1 : 0;
         if (rt.inside >= 20) rt.done = true;
       }
+    }
+    // Scissors on ropes cut by anything other than one button (a bowl, a bell, a list of triggers…).
+    for (const r of this.ropes.values()) {
+      if (r.cut || r.link.type !== 'rope' || r.link.cutBy === undefined || typeof r.link.cutBy === 'string' && this.parts.get(r.link.cutBy)?.def.type === 'button') continue;
+      if (this.firedAll(r.link.cutBy)) this.snip(r);
     }
     // Solved when every goal is met: each star reached (held there a moment) and each tune played.
     if (!this.success) {
@@ -1489,6 +1741,43 @@ export class Sim {
     const x0 = st.ax + (st.bx - st.ax) * f.lo, y0 = st.ay + (st.by - st.ay) * f.lo;
     const x1 = st.ax + (st.bx - st.ax) * f.hi, y1 = st.ay + (st.by - st.ay) * f.hi;
     return [Math.min(x0, x1) - st.hh, Math.max(x0, x1) + st.hh, Math.min(y0, y1) - st.hh, Math.max(y0, y1) + st.hh];
+  }
+
+  /** Scissors cut a rope. */
+  private snip(r: RopeRt) {
+    this.b2.b2DestroyJoint(r.joint);
+    r.cut = true;
+    r.cutTick = this.tick;
+    this.log('Snip! Rope cut');
+  }
+
+  /** A flap door unlocks: its panel turns into a swinging body on its hinge, and swings open. */
+  private openDoor(rt: PartRuntime) {
+    const b2 = this.b2;
+    const d = rt.def as Extract<PartDef, { type: 'flapdoor' }>;
+    const swing = d.swing ?? defaultSwing(d.rot);
+    rt.opened = true;
+    rt.openTick = this.tick;
+    b2.b2Body_SetType(rt.panel, b2.b2BodyType.b2_dynamicBody);
+    this.dynamics.push(rt.panel);
+    const jd = b2.b2DefaultRevoluteJointDef();
+    jd.base.bodyIdA = rt.body;
+    jd.base.bodyIdB = rt.panel;
+    const q = new b2.b2Rot();
+    q.c = rotCos(d.rot);
+    q.s = rotSin(d.rot);
+    jd.base.localFrameA.q = q; // the hinge's frame lines up with the panel, so the angle starts at 0
+    q.delete();
+    jd.enableLimit = true;
+    jd.lowerAngle = swing < 0 ? -6 * ROT_STEP_RAD : 0;
+    jd.upperAngle = swing < 0 ? 0 : 6 * ROT_STEP_RAD;
+    jd.enableMotor = true; // hinge friction
+    jd.motorSpeed = 0;
+    jd.maxMotorTorque = FLAPDOOR.damping;
+    rt.joint = b2.b2CreateRevoluteJoint(this.world, jd);
+    jd.delete();
+    b2.b2Body_SetAngularVelocity(rt.panel, swing * FLAPDOOR.kick);
+    this.log(d.rot % 12 === 6 ? 'The drawbridge came down!' : 'The trapdoor swung open!');
   }
 
   /** Where a burnable thing is (x0, x1, y0, y1), or null if it can't burn now. */
@@ -1538,7 +1827,7 @@ export class Sim {
     const hitZone = (b: [number, number, number, number]) => zones.find((z) => b[0] <= z[1] && b[1] >= z[0] && b[2] <= z[3] && b[3] >= z[2]);
     const hot = (b: [number, number, number, number]) => hitZone(b) !== undefined;
     const pools = this.level.parts.filter((p) => p.type === 'water');
-    const canWet = pools.length > 0 || this.level.parts.some((p) => p.type === 'spout');
+    const canWet = pools.length > 0 || this.splashList.length > 0 || this.level.parts.some((p) => p.type === 'spout');
     const wetAt = (b: [number, number, number, number]) => {
       for (const w of pools) {
         if (w.type !== 'water') continue;
@@ -1550,6 +1839,7 @@ export class Sim {
         const x = d.x * CELL;
         if (b[0] <= x + 0.06 && b[1] >= x - 0.06 && b[3] >= (t.streamEnd ?? 0) - 0.02 && b[2] <= d.y * CELL) return true;
       }
+      for (const sp of this.splashList) if (b[0] <= sp.x1 && b[1] >= sp.x0 && b[2] <= sp.y1 && b[3] >= sp.y0) return true; // a spilled pail
       return false;
     };
     for (const rt of ordered) {
@@ -1602,17 +1892,16 @@ export class Sim {
     // Ropes burn through where a flame touches them.
     for (const [id, r] of [...this.ropes].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
       if (r.cut || r.link.chain) continue;
-      const A = this.parts.get(r.link.a)!, B = this.parts.get(r.link.b)!;
-      const [ax, ay] = this.worldPoint(A.body, ropePoint(A.def.type));
-      const [bx, by] = this.worldPoint(B.body, ropePoint(B.def.type));
+      const [bodyA, la] = this.ropeEnd(r.a), [bodyB, lb] = this.ropeEnd(r.b);
+      const [ax, ay] = this.worldPoint(bodyA, la);
+      const [bx, by] = this.worldPoint(bodyB, lb);
       const touching = zones.some((z) => segHitsBox(ax, ay, bx, by, z));
-      const rr = r as typeof r & { heat?: number };
-      rr.heat = touching ? (rr.heat ?? 0) + 1 : Math.max(0, (rr.heat ?? 0) - 1);
-      if (rr.heat >= FIRE.rope) {
+      r.heat = touching ? (r.heat ?? 0) + 1 : Math.max(0, (r.heat ?? 0) - 1);
+      if (r.heat >= FIRE.rope) {
         b2.b2DestroyJoint(r.joint);
         r.cut = true;
         r.cutTick = this.tick;
-        (r as typeof r & { burnt?: boolean }).burnt = true;
+        r.burnt = true;
         this.log('The rope burned through!');
       }
       void id;
@@ -1707,7 +1996,7 @@ export class Sim {
       rt.lastPose = this.poseOf(rt.body);
       // Ropes tied to the balloon go slack, then the balloon is gone.
       for (const r of this.ropes.values()) {
-        if (!r.cut && (r.link.a === rt.def.id || r.link.b === rt.def.id)) {
+        if (!r.cut && (r.a === rt.def.id || r.b === rt.def.id)) {
           this.b2.b2DestroyJoint(r.joint);
           r.cut = true;
           r.cutTick = this.tick;
@@ -1760,25 +2049,25 @@ export class Sim {
   ropeViews(): RopeView[] {
     const out: RopeView[] = [];
     for (const [id, r] of this.ropes) {
-      const A = this.parts.get(r.link.a)!, B = this.parts.get(r.link.b)!;
+      const A = this.parts.get(r.a)!, B = this.parts.get(r.b)!;
       const end = (P: PartRuntime): [number, number] => {
-        const lp = ropePoint(P.def.type);
-        if (!P.popped) return this.worldPoint(P.body, lp);
-      if (!P.lastPose) return [P.def.x * CELL, P.def.y * CELL];
+        const [body, lp] = this.ropeEnd(P.def.id);
+        if (!P.popped) return this.worldPoint(body, lp);
+        if (!P.lastPose) return [P.def.x * CELL, P.def.y * CELL];
         const q = P.lastPose!;
         return [q.x + lp[0], q.y + lp[1]];
       };
       const [ax, ay] = end(A);
       const [bx, by] = end(B);
-      out.push({ id, ax, ay, bx, by, maxLen: r.len, cut: r.cut, cutTick: r.cutTick, popped: r.popped, burnt: (r as { burnt?: boolean }).burnt, heat: (r as { heat?: number }).heat });
+      out.push({ id, ax, ay, bx, by, maxLen: r.len, cut: r.cut, cutTick: r.cutTick, popped: r.popped, burnt: r.burnt, heat: r.heat, winch: r.link.type === 'winch' ? r.a : undefined });
     }
     return out;
   }
 
   pulleyViews() {
     return this.pulleys.map((p) => {
-      const a = this.worldPoint(this.parts.get(p.link.a)!.body, p.la);
-      const b = this.worldPoint(this.parts.get(p.link.b)!.body, p.lb);
+      const a = this.worldPoint(p.A, p.la);
+      const b = this.worldPoint(p.B, p.lb);
       return { pulley: p.link.pulley, ga: p.ga, gb: p.gb, a, b, total: p.total };
     });
   }
@@ -1801,7 +2090,8 @@ export class Sim {
       if (rt.popped) continue;
       if (rt.fireTick !== undefined || rt.litTick !== undefined) return true;
     }
-    for (const r of this.ropes.values()) if (!r.cut && (r as { heat?: number }).heat) return true;
+    for (const r of this.ropes.values()) if (!r.cut && r.heat) return true;
+    for (const rt of this.parts.values()) if (rt.def.type === 'pail' && rt.pourTick !== undefined && rt.pourTick >= this.tick - 1 && rt.water! < PAIL.full) return true;
     return false;
   }
 
