@@ -1,5 +1,14 @@
-// Every puzzle family, across all the level packs.
-import { FAMILIES as BASE } from './families.ts';
+// Every puzzle family, across all the level sets (one file per set).
+import { WORKSHOP_FAMILIES } from './workshop.ts';
+import { HAMSTER_FAMILIES } from './hamster.ts';
+import { PULLEYS_FAMILIES } from './pulleys.ts';
+import { BOUNCE_FAMILIES } from './bounce.ts';
+import { LEVERS_FAMILIES } from './levers.ts';
+import { DOMINOES_FAMILIES } from './dominoes.ts';
+import { BALLOONS_FAMILIES } from './balloons.ts';
+import { FANS_FAMILIES } from './fans.ts';
+import { GRAND_FAMILIES } from './grand.ts';
+import { ADVANCED_FAMILIES } from './advanced.ts';
 import { WATER_FAMILIES } from './water.ts';
 import { MUSIC_FAMILIES } from './music.ts';
 import { ELECTRIC_FAMILIES } from './electric.ts';
@@ -8,4 +17,4 @@ import { WIND_FAMILIES } from './wind.ts';
 import { FIRE_FAMILIES } from './fire.ts';
 import { MINE_FAMILIES } from './mine.ts';
 export type { Family, Lesson } from './families.ts';
-export const FAMILIES = [...BASE, ...WATER_FAMILIES, ...MUSIC_FAMILIES, ...ELECTRIC_FAMILIES, ...GARDEN_FAMILIES, ...WIND_FAMILIES, ...FIRE_FAMILIES, ...MINE_FAMILIES];
+export const FAMILIES = [...WORKSHOP_FAMILIES, ...HAMSTER_FAMILIES, ...PULLEYS_FAMILIES, ...BOUNCE_FAMILIES, ...LEVERS_FAMILIES, ...DOMINOES_FAMILIES, ...BALLOONS_FAMILIES, ...FANS_FAMILIES, ...GRAND_FAMILIES, ...ADVANCED_FAMILIES, ...WATER_FAMILIES, ...MUSIC_FAMILIES, ...ELECTRIC_FAMILIES, ...GARDEN_FAMILIES, ...WIND_FAMILIES, ...FIRE_FAMILIES, ...MINE_FAMILIES];
