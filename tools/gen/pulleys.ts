@@ -88,14 +88,13 @@ const heavierWins: Family = {
   make(seed) {
     const R = rng(seed);
     const px = R.int(20, 44), pyl = R.int(26, 31);
-    const gy = R.int(12, 18);
-    const parts: PartDef[] = [
+        const parts: PartDef[] = [
       { id: 'pulley', type: 'pulley', x: px, y: pyl, big: true },
       { id: 'star', type: 'weight', x: px + 2, y: 1.05 },
-      goal(px + 0.5, gy, 4, 7, 'star'),
+      goal(px + 0.5, 7, 3, pyl - 12, 'star'),
     ];
-    const ph = R.int(8, 14);
-    const c = cand(`heavier-wins-${seed}`, 'pulleys', 'Hang the pail on the empty side of the pulley, then put a ball in it. Which ball is heavy enough to pull the star up?', parts,
+    const ph = R.int(10, 16);
+    const c = cand(`heavier-wins-${seed}`, 'pulleys', 'Hang the pail right under the empty side of the pulley, then drop a ball in it. Which ball is heavy enough to pull the star up?', parts,
       [
         { part: { type: 'pail' }, count: 1, ids: ['pail'] },
         { part: { type: 'ball', kind: 'marble' }, count: 1 },
@@ -103,9 +102,9 @@ const heavierWins: Family = {
         { part: { type: 'ball', kind: 'rubber' }, count: 1 },
       ],
       [
-        { slot: 0, space: space(px - 8, px, 4, pyl - 8, [0]), hint: { x: px - 2, y: ph, rot: 0 } },
-        { slot: 2, space: space(px - 8, px, 4, pyl - 4, [0]), hint: { x: px - 2, y: ph + 4, rot: 0 } },
-      ], { maxRandom: 0.15, sample: 200, wrongSwap: [2, 1] } as Partial<Candidate>);
+        { slot: 0, space: space(px - 4, px, 8, pyl - 8, [0], 1), hint: { x: px - 2, y: ph, rot: 0 } },
+        { slot: 2, space: space(px - 4, px, 10, pyl - 4, [0], 1), hint: { x: px - 2, y: ph + 4, rot: 0 } },
+      ], { maxRandom: 0.4, sample: 100, wrongSwap: [2, 1] } as Partial<Candidate>);
     c.links = [{ id: 'rope', type: 'pulleyRope', pulley: 'pulley', a: 'pail', b: 'star' }];
     c.wrong = [[{ slot: 0, x: px - 2, y: ph, rot: 0 }, { slot: 3, x: px - 2, y: ph + 4, rot: 0 }]];
     return R.chance(0.5) && !NOMIRROR ? mirror(c) : c;
