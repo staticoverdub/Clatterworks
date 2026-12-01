@@ -227,7 +227,7 @@ const popPressBlow: Family = {
     }
     const c = cand(`pop-press-blow-${seed}`, 'grand', v2
       ? 'Two balloons carry the crate up the slope. Pop one right over the bowl, and the crate sinks into it! The bowl switches on the fan, which blows the marble off its shelf: put a plank to roll it into the basket.'
-      : 'Two balloons carry the crate up the slope. Pop one right over the bowl, and the crate sinks into it! The bowl switches on the fan, which blows the marble off its shelf: put a plank to roll it into the basket.', parts, bin, search, { maxRandom: 0.1, minNudge: 0.6, sample: 400 });
+      : 'Two balloons carry the crate up the slope. Pop one right over the bowl, and the crate sinks into it! The bowl switches on the fan, which blows the marble off its shelf: put a plank to roll it into the basket.', parts, bin, search, { maxRandom: 0.1, minNudge: v2 ? 0.5 : 0.6, sample: 400 });
     c.links = [{ id: 'tie', type: 'rope', a: 'carrier', b: 'load' }, { id: 'tie2', type: 'rope', a: 'carrier2', b: 'load' }];
     return c;
   },
@@ -245,8 +245,8 @@ const longWay: Family = {
     const R = rng(seed);
     // a high track across the room with a gap in it; the goal hides under a low overhang below,
     // open only on its right side, so the ball has to go all the way past it and come back
-    const hs = R.int(20, 24), ga = R.int(15, 18), gb = ga + R.int(7, 8), te = R.int(44, 47);
-    const gx = R.int(30, 33), rh = R.int(5, 6);
+    const hs = R.int(17, 26), ga = R.int(12, 19), gb = ga + R.int(7, 9), te = R.int(42, 50);
+    const gx = Math.min(te - 10, Math.max(gb + 5, R.int(26, 36))), rh = R.int(5, 6);
     const parts: PartDef[] = [
       { id: 'ball', type: 'ball', x: 3, y: hs + 0.85 + 10 * T15 + 1.9, kind: 'bowling' },
       slope('start', 1, hs + 0.85 + 10 * T15, 10, -1),
@@ -296,7 +296,7 @@ const twoStars: Family = {
         { slot: 0, space: space(sx1 - 2, x0 + 2, sh + 1, sh + 6, [20, 21, 22, 23]), hint: { x: sx1 + 4, y: sh + 2, rot: 23 } },
         { slot: 1, space: space(x0 + 1, end - 1, sh, sh + 1, [0], 1), hint: { x: end - 4, y: sh + 1, rot: 0 } },
         { slot: 2, space: space(3, 31, 0, 0, [0], 1), hint: { x: end + 2, y: 0, rot: 0 } },
-      ], { maxRandom: 0.1, sample: 500 });
+      ], { maxRandom: 0.1, minNudge: 0.6, sample: 500 });
     c.links = [...m.links, { id: 'rope1', type: 'rope', a: 'hook1', b: 'star1', cutBy: 'button' }];
     return c;
   },

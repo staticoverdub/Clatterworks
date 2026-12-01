@@ -197,7 +197,7 @@ const breezeBoing: Family = {
   },
 };
 
-// 8.5 Light or Heavy: one fan blows on a marble and a bowling ball rolling off a chute; they land in different baskets.
+// 8.5 Light or Heavy: one fan blows on a marble and a bowling ball on two shelves; they land in different baskets.
 const lightHeavy: Family = {
   id: 'light-or-heavy', set: 'fans', count: 2, seed0: 200500,
   titles: ['Light or Heavy?', 'Sort It Out', 'The Great Ball Sort'],
