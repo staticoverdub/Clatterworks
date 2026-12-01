@@ -120,7 +120,19 @@ export type PartDef =
   | { id: string; type: 'winch'; x: number; y: number; dir?: 1 | -1; movable?: boolean }
   // A pail (bucket): catches what drops in, hangs from ropes and pulleys by its handle, fills under a
   // running tap, spills when tipped over. It's a trigger source once full. origin = bottom centre.
-  | { id: string; type: 'pail'; x: number; y: number; movable?: boolean };
+  | { id: string; type: 'pail'; x: number; y: number; movable?: boolean }
+  // ---- Clockwork toys ----
+  // A one-way hinged gate. origin = the hinge. rot: 0, 6, 12 or 18 (quarter turns; 0 = the board
+  // hangs down). dir 1: the board swings open counter-clockwise (at rot 0: things pass going right).
+  | { id: string; type: 'flipflap'; x: number; y: number; rot: number; dir: 1 | -1; movable?: boolean }
+  // A loaded spring under a plate: fires once when something touches its plate (or when button
+  // `startBy` is pressed: then touching does nothing). It SETS the speed along its axis of what's on
+  // the plate: 5, 6.5 or 8 m/s for 1, 2 or 3 coils. rot in 15° steps, −6…6 (stored 18…23, 0…6).
+  // origin = bottom centre of the housing.
+  | { id: string; type: 'spring'; x: number; y: number; rot: number; coils: 1 | 2 | 3; startBy?: Trigger; movable?: boolean }
+  // A clockwork toy mouse: walks the way it faces (dir), turns round at walls, runs for 8 s.
+  // A candle placed on (or up to 1 cell above) its back rides along. origin = bottom centre.
+  | { id: string; type: 'mouse'; x: number; y: number; dir: 1 | -1; movable?: boolean };
 
 export type LinkDef =
   | { id: string; type: 'rope'; a: string; b: string; cutBy?: Trigger; chain?: boolean } // chain: iron, so it won't burn
@@ -197,6 +209,34 @@ export const PARTS_BENCH: Level = {
     { id: 'goal', type: 'goal', x: 26, y: 24, w: 8, h: 12, target: 'lifted' },
   ],
   links: [{ id: 'tie', type: 'rope', a: 'lifted', b: 'b2' }, { id: 'tie2', type: 'rope', a: 'lifted', b: 'b3' }],
+};
+
+// The seventh bench: the clockwork toys. A wind-up mouse topples dominoes; another carries a
+// candle along a shelf and burns through a rope; a button lets a loaded spring go; a tilted spring
+// throws a marble; balls go one way through a flip flap; a balloon rises through a flip-flap hatch.
+export const TOY_BENCH: Level = {
+  name: 'Toy bench',
+  parts: [
+    { id: 'mouse', type: 'mouse', x: 2, y: 0, dir: 1 },
+    { id: 'row', type: 'dominoes', x: 8, y: 0, n: 5 },
+    { id: 'button', type: 'button', x: 24, y: 0 },
+    { id: 'drop', type: 'crate', x: 24, y: 8 },
+    { id: 'loaded', type: 'spring', x: 30, y: 0, rot: 0, coils: 1, startBy: 'button' },
+    { id: 'load', type: 'crate', x: 30, y: 2 },
+    { id: 'pad', type: 'spring', x: 38, y: 0, rot: 22, coils: 2 },
+    { id: 'marble', type: 'ball', x: 38, y: 10, kind: 'marble' },
+    { id: 'gate', type: 'flipflap', x: 50, y: 4, rot: 0, dir: 1 },
+    { id: 'roller', type: 'ball', x: 45, y: 1.2, kind: 'rubber', vx: 3 },
+    { id: 'wall', type: 'plank', x: 61, y: 4, rot: 6, len: 8 },
+    { id: 'shelf', type: 'plank', x: 14, y: 20, rot: 0, len: 24 },
+    { id: 'carrier', type: 'mouse', x: 4, y: 21, dir: 1 },
+    { id: 'candle', type: 'candle', x: 4, y: 23 },
+    { id: 'hookA', type: 'hook', x: 16, y: 24.8 },
+    { id: 'hookB', type: 'hook', x: 22, y: 24.8 },
+    { id: 'hatch', type: 'flipflap', x: 52, y: 24, rot: 6, dir: 1 },
+    { id: 'balloon', type: 'balloon', x: 54, y: 14 },
+  ],
+  links: [{ id: 'rope', type: 'rope', a: 'hookA', b: 'hookB' }],
 };
 
 export function cloneLevel(l: Level): Level {

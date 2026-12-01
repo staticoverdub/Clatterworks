@@ -7,7 +7,8 @@
 import { CELL, type Level, type LinkDef, type PartDef, type Trigger } from './level.ts';
 import { ROT_STEP_RAD, rotCos, rotSin } from './rot.ts';
 import { hashFloats } from './determinism-scene.ts';
-import { partPrims } from './placement.ts';
+import { partPrims, mountOf } from './placement.ts';
+import { FLIPFLAP, SPRING, MOUSE, flipflapFrameShape, flipflapBoardShape, springHousingShape, springPlateShape, mouseShape } from './geometry.ts';
 import {
   BALLS, BALLOON, BOWL, BUTTON, CRATE, DOMINO, FAN, PIN, SEESAW, WEIGHT, CONVEYOR, GEAR, HAMSTER, PULLEY,
   BLOCK, KEG, MINECART, blockShape, kegShape, minecartShape,
@@ -85,6 +86,19 @@ export interface PartRuntime {
   pourTick?: number; // pail: last tick a tap's stream went into it
   baseMass?: { m: number; cx: number; cy: number; I: number }; // pail: its own mass (empty)
   wound?: number; // winch: metres of rope wound in so far
+  // ---- clockwork toys ----
+  leaf?: Id; // flip flap: the swinging board
+  plate?: Id; // spring: the plate (a kinematic body that pops up when it fires)
+  sprungTick?: number; // spring: when it fired
+  facing?: 1 | -1; // mouse: which way it's walking now
+  ground?: [number, number, number, number]; // mouse: ground normal (into the mouse) and the ground's velocity, from the last tick
+  turnTick?: number; // mouse: when it last turned round
+  stallFor?: number; // mouse: ticks it has been stuck
+  pace?: number; // mouse: where its odometer stood when it last made progress (to tell when it's stuck)
+  turnNow?: boolean; // mouse: turning round at the end of this tick
+  odo?: number; // mouse: how far its wheels have rolled (for drawing)
+  riders?: string[]; // mouse: candles riding on its back
+  mount?: string; // candle: the mouse it rides on
 }
 
 /**
@@ -166,6 +180,7 @@ function lowReach(d: PartDef): number {
   if (d.type === 'block') return BLOCK.hw;
   if (d.type === 'keg') return KEG.hh;
   if (d.type === 'minecart') return -(MINECART.wheel.y - MINECART.wheel.r);
+  if (d.type === 'mouse') return MOUSE.cy;
   return 0; // (a pail's origin is its bottom)
 }
 
@@ -185,6 +200,7 @@ function areaOf(d: PartDef): { area: number; round: boolean } {
   if (d.type === 'block') return { area: 4 * BLOCK.hw * BLOCK.hw, round: false };
   if (d.type === 'keg') return { area: 4 * KEG.hw * KEG.hh, round: false };
   if (d.type === 'minecart') return { area: 0.12, round: false };
+  if (d.type === 'mouse') return { area: 0.09, round: false };
   return { area: 0, round: true };
 }
 
@@ -206,7 +222,14 @@ function windWidth(d: PartDef): number {
   if (d.type === 'keg') return 2 * KEG.hh;
   if (d.type === 'minecart') return 2 * MINECART.side.hh;
   if (d.type === 'pail') return PAIL.wall;
+  if (d.type === 'mouse') return 2 * MOUSE.body.r;
   return 0;
+}
+
+/** A prim moved by (dx, dy). */
+function shifted(p: Prim, dx: number, dy: number): Prim {
+  if (p.k === 'capsule') return { ...p, x1: p.x1 + dx, y1: p.y1 + dy, x2: p.x2 + dx, y2: p.y2 + dy };
+  return { ...p, x: p.x + dx, y: p.y + dy };
 }
 
 /** How wide a loose thing is to air blowing up from below. */
@@ -295,6 +318,7 @@ export class Sim {
     const links = [...level.links].sort((a, b) => (a.id < b.id ? -1 : 1));
     for (const l of links) this.buildLink(l);
     this.hangApples();
+    this.mountCandles();
   }
 
   /** Apples start fixed to their tree (a weld), until the tree is bumped. */
@@ -433,7 +457,7 @@ export class Sim {
     this.addPrims(right, [{ k: 'rbox', x: 0, y: 0, hw: 0.5, hh: 7, r: 0 }]);
     // A ceiling, wherever the newer parts are (older levels keep their exact behaviour):
     // balloons float up to it and a seesaw can fling a ball that high.
-    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin', 'plane', 'vent', 'pinwheel', 'cart', 'rocket', 'candle', 'paper', 'log', 'block', 'keg', 'minecart', 'flapdoor', 'winch', 'pail'].includes(p.type))) {
+    if (this.level.parts.some((p) => ['balloon', 'seesaw', 'fan', 'dominoes', 'pin', 'plane', 'vent', 'pinwheel', 'cart', 'rocket', 'candle', 'paper', 'log', 'block', 'keg', 'minecart', 'flapdoor', 'winch', 'pail', 'flipflap', 'spring', 'mouse'].includes(p.type))) {
       const top = this.makeBody('static', 8, 9.5);
       this.addPrims(top, [{ k: 'rbox', x: 0, y: 0, hw: 9, hh: 0.5, r: 0 }]);
     }
@@ -736,6 +760,9 @@ export class Sim {
         break;
       }
       case 'candle':
+        // A candle on a mouse's back rides along: it's added to the mouse's body (mountCandles).
+        rt.mount = mountOf(this.level.parts, p)?.id;
+        if (rt.mount) break;
         rt.body = this.makeBody('static', x, y);
         rt.shapes = this.addPrims(rt.body, candleShape(), { friction: 0.6 });
         break;
@@ -819,9 +846,334 @@ export class Sim {
         this.addLoose(p, rt.body);
         break;
       }
+      case 'flipflap': {
+        // A fixed bracket and a board on a hinge. The board can only swing open one way (its
+        // limits); it falls shut as if it hung straight down, whichever way up it is (flapsShut).
+        const b2 = this.b2;
+        rt.body = this.makeBody('static', x, y, p.rot);
+        rt.shapes = this.addPrims(rt.body, flipflapFrameShape(), { friction: 0.5 });
+        rt.leaf = this.makeBody('dynamic', x, y, p.rot);
+        rt.shapes.push(...this.addPrims(rt.leaf, flipflapBoardShape(), { density: FLIPFLAP.density, friction: 0.4, restitution: 0.1 }));
+        const jd = b2.b2DefaultRevoluteJointDef();
+        jd.base.bodyIdA = rt.body;
+        jd.base.bodyIdB = rt.leaf;
+        jd.enableLimit = true;
+        jd.lowerAngle = p.dir === 1 ? 0 : -FLIPFLAP.open;
+        jd.upperAngle = p.dir === 1 ? FLIPFLAP.open : 0;
+        jd.enableMotor = true; // a motor held at zero speed with a tiny torque = hinge friction
+        jd.motorSpeed = 0;
+        jd.maxMotorTorque = FLIPFLAP.friction;
+        rt.joint = b2.b2CreateRevoluteJoint(this.world, jd);
+        jd.delete();
+        rt.mass = this.massOf(rt.leaf);
+        break;
+      }
+      case 'spring': {
+        // The housing is fixed; the plate is a kinematic body that stays put until it fires.
+        rt.body = this.makeBody('static', x, y, p.rot);
+        rt.shapes = this.addPrims(rt.body, springHousingShape(), { friction: 0.6 });
+        const [ax, ay] = this.springAxis(p);
+        rt.plate = this.makeBody('kinematic', x + ax * SPRING.rest, y + ay * SPRING.rest, p.rot);
+        rt.shapes.push(...this.addPrims(rt.plate, springPlateShape(), { friction: 0.6, restitution: 0 }));
+        break;
+      }
+      case 'mouse':
+        rt.facing = p.dir === -1 ? -1 : 1;
+        rt.body = this.makeBody('dynamic', x, y + MOUSE.cy, 0, true, { lockRotation: true });
+        rt.shapes = this.addPrims(rt.body, this.mousePrims(rt.facing), { density: MOUSE.density, friction: 0, restitution: 0 });
+        rt.mass = this.massOf(rt.body);
+        rt.turnTick = -99;
+        rt.stallFor = 0;
+        rt.odo = 0;
+        rt.pace = 0;
+        rt.riders = [];
+        this.addLoose(p, rt.body);
+        break;
       case 'goal':
         break;
     }
+  }
+
+  // ---------- clockwork toys: flip flap, pop-up spring, wind-up mouse ----------
+
+  /** The way a spring pushes (unit vector): straight up at rot 0, turned with it. */
+  private springAxis(d: PartDef & { rot: number }): [number, number] {
+    return [-rotSin(d.rot), rotCos(d.rot)];
+  }
+
+  /** The mouse's shapes about its body origin (the middle of its body). */
+  private mousePrims(dir: 1 | -1): Prim[] {
+    return mouseShape(dir).map((p) => shifted(p, 0, -MOUSE.cy));
+  }
+
+  /** Where a riding candle sits on its mouse, in the mouse body's frame. */
+  private candleOffset(m: PartRuntime): [number, number] {
+    return [m.facing! * MOUSE.candle.dx, MOUSE.back - MOUSE.cy];
+  }
+
+  /** Candles riding a mouse become part of the mouse's body, so they go where it goes. */
+  private mountCandles() {
+    for (const rt of [...this.parts.values()].sort((a, b) => (a.def.id < b.def.id ? -1 : 1))) {
+      if (rt.def.type !== 'candle' || !rt.mount) continue;
+      const m = this.parts.get(rt.mount)!;
+      const [dx, dy] = this.candleOffset(m);
+      this.building = rt.def.id;
+      rt.shapes = this.addPrims(m.body, candleShape().map((p) => shifted(p, dx, dy)), { density: 0.5, friction: 0.6 });
+      m.riders!.push(rt.def.id);
+      m.mass = this.massOf(m.body);
+    }
+  }
+
+  /** A riding candle's flame (T4: it follows the candle's body). */
+  private candleFlame(id: string): [number, number] {
+    const [x, y] = this.candleAt(id);
+    return [x, y + CANDLE.flame];
+  }
+
+  /** Bottom centre of a candle, in metres (it moves if it rides a mouse). */
+  candleAt(id: string): [number, number] {
+    const rt = this.parts.get(id)!;
+    const d = rt.def;
+    if (!rt.mount) return [d.x * CELL, d.y * CELL];
+    const m = this.parts.get(rt.mount)!;
+    const [px, py] = this.pos(m.body);
+    const [dx, dy] = this.candleOffset(m);
+    return [px + dx, py + dy];
+  }
+
+  /**
+   * Contacts this body is actually touching (not just about to): the other body, and the
+   * contact normal pointing INTO this body.
+   */
+  private touching(body: Id, within: number): { other: Id; nx: number; ny: number }[] {
+    const b2 = this.b2;
+    const out: { other: Id; nx: number; ny: number }[] = [];
+    const cap = b2.b2Body_GetContactCapacity(body);
+    if (!cap) return out;
+    const data = b2.b2Body_GetContactData(body, cap);
+    const n = data.length ?? data.size?.() ?? 0;
+    for (let i = 0; i < n; i++) {
+      const cd = data.get ? data.get(i) : data[i];
+      const m = cd.manifold;
+      let sep = Infinity;
+      for (let k = 0; k < m.pointCount; k++) {
+        const mp = m.GetPoint(k);
+        if (mp.separation < sep) sep = mp.separation;
+        mp.delete?.();
+      }
+      if (sep <= within) {
+        const ba = b2.b2Shape_GetBody(cd.shapeIdA), bb = b2.b2Shape_GetBody(cd.shapeIdB);
+        const mine = ba.index1 === body.index1;
+        const s = mine ? -1 : 1; // the manifold normal points from A to B
+        out.push({ other: mine ? bb : ba, nx: s * m.normal.x, ny: s * m.normal.y });
+      }
+      cd.delete?.();
+    }
+    data.delete?.();
+    return out;
+  }
+
+  private isLoose(body: Id): boolean {
+    return this.loose.some((l) => l.body.index1 === body.index1);
+  }
+
+  /** Velocities of loose things near a loaded spring, just before each physics step (see fireSpring). */
+  private nearSpring = new Map<number, [number, number]>();
+
+  private springPrime() {
+    this.nearSpring.clear();
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'spring' || d.startBy || rt.sprungTick !== undefined) continue;
+      const sx = d.x * CELL, sy = d.y * CELL;
+      for (const l of this.loose) {
+        const [px, py] = this.pos(l.body);
+        if ((px - sx) * (px - sx) + (py - sy) * (py - sy) > 2.25) continue;
+        const v = this.b2.b2Body_GetLinearVelocity(l.body);
+        this.nearSpring.set(l.body.index1, [v.x, v.y]);
+        v.delete();
+      }
+    }
+  }
+
+  /**
+   * After every physics step: a spring with no `startBy` fires the moment something touches the
+   * face of its plate (checked every step, so even a fast bouncy ball can't hit and leave unseen).
+   */
+  private springWatch() {
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'spring' || d.startBy || rt.sprungTick !== undefined) continue;
+      const [ax, ay] = this.springAxis(d);
+      // n points into the plate, so something on its face pushes it along -axis
+      if (this.touching(rt.plate, SPRING.touch).some((c) => -(c.nx * ax + c.ny * ay) >= SPRING.facing && this.isLoose(c.other))) this.fireSpring(rt);
+    }
+  }
+
+  /** Boing: SET the speed along the spring's axis of everything on the plate, then pop the plate up. */
+  private fireSpring(rt: PartRuntime) {
+    const b2 = this.b2;
+    const d = rt.def as Extract<PartDef, { type: 'spring' }>;
+    const [ax, ay] = this.springAxis(d);
+    const speed = SPRING.speed[Math.max(1, Math.min(3, d.coils ?? 1)) - 1];
+    rt.sprungTick = this.tick;
+    const on = this.touching(rt.plate, SPRING.touch).filter((c) => -(c.nx * ax + c.ny * ay) >= SPRING.facing && this.isLoose(c.other));
+    const seen = new Set<number>();
+    const bodies = on.map((c) => c.other).filter((b) => !seen.has(b.index1) && !!seen.add(b.index1));
+    bodies.sort((a, b) => (this.ownerOf(a) < this.ownerOf(b) ? -1 : this.ownerOf(a) > this.ownerOf(b) ? 1 : a.index1 - b.index1));
+    for (const body of bodies) {
+      // Keep the sideways part of how it was moving just before it touched the plate (the landing
+      // itself scrubs that unevenly), and SET the part along the axis.
+      const v = b2.b2Body_GetLinearVelocity(body);
+      const [vx, vy] = this.nearSpring.get(body.index1) ?? [v.x, v.y];
+      v.delete();
+      const k = speed - (vx * ax + vy * ay);
+      const nv = new b2.b2Vec2(vx + k * ax, vy + k * ay);
+      b2.b2Body_SetLinearVelocity(body, nv);
+      b2.b2Body_SetAngularVelocity(body, 0); // and no spin left over from before: every launch the same
+      nv.delete();
+    }
+    this.log('Boing! The spring popped');
+  }
+
+  /**
+   * Every physics step: a turned flip flap is pulled shut just as a hanging one is by gravity.
+   * The extra torque swaps real gravity (straight down) for gravity along the board's resting
+   * direction: τ = m·g·(r × (d + ŷ)), r = hinge → the board's middle, d = the way it rests.
+   * At rot 0, d = −ŷ and this is exactly nothing.
+   */
+  private flapsShut() {
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'flipflap' || d.rot % 24 === 0) continue;
+      const dx = rotSin(d.rot), dy = -rotCos(d.rot); // (0, −1) turned by rot
+      const [cx, cy] = this.worldPoint(rt.leaf, [0, -FLIPFLAP.len / 2 - 0.01]);
+      const rx = cx - d.x * CELL, ry = cy - d.y * CELL;
+      const mg = rt.mass! * 10;
+      this.b2.b2Body_ApplyTorque(rt.leaf, mg * (rx * (dy + 1) - ry * dx), true);
+    }
+  }
+
+  /** Once a tick, before the physics: pop-up plates rise. */
+  private clockwork() {
+    const b2 = this.b2;
+    for (const rt of this.parts.values()) {
+      const d = rt.def;
+      if (d.type !== 'spring' || rt.sprungTick === undefined) continue;
+      const t = this.tick - rt.sprungTick;
+      if (t > SPRING.riseTicks + 1) continue;
+      const [ax, ay] = this.springAxis(d);
+      const s = t <= SPRING.riseTicks ? SPRING.rise / (SPRING.riseTicks * DT) : 0;
+      const v = new b2.b2Vec2(ax * s, ay * s);
+      b2.b2Body_SetLinearVelocity(rt.plate, v);
+      v.delete();
+    }
+  }
+
+  /**
+   * Every physics step: each mouse's wheels push it along the ground towards its walking speed
+   * (measured against the ground, so on a moving belt the speeds add), never harder than
+   * MOUSE.force. Wound down, the same wheels brake. In the air, or on ground too steep to grip,
+   * they do nothing.
+   */
+  private drive() {
+    const b2 = this.b2;
+    const h = DT / STEPS_PER_TICK;
+    for (const rt of this.parts.values()) {
+      if (rt.def.type !== 'mouse' || !rt.ground) continue;
+      const [nx, ny, gvx, gvy] = rt.ground;
+      if (ny < MOUSE.grip) continue;
+      const tx = ny, ty = -nx; // along the ground, towards +x
+      const v = b2.b2Body_GetLinearVelocity(rt.body);
+      const along = (v.x - gvx) * tx + (v.y - gvy) * ty;
+      v.delete();
+      const want = this.tick < MOUSE.run ? rt.facing! * MOUSE.speed : 0;
+      const cap = MOUSE.force * h;
+      const J = Math.max(-cap, Math.min(cap, rt.mass! * (want - along)));
+      const I = new b2.b2Vec2(J * tx, J * ty);
+      b2.b2Body_ApplyLinearImpulseToCenter(rt.body, I, true);
+      I.delete();
+    }
+  }
+
+  /** After the physics: what is the mouse standing on, has it bumped into something, is it stuck? */
+  private mouseThink(rt: PartRuntime) {
+    const b2 = this.b2;
+    const touch = this.touching(rt.body, 0.01);
+    let ground: [number, number, number, number] | undefined;
+    let wall = false;
+    for (const c of touch) {
+      if (c.ny >= 0.5 && (!ground || c.ny > ground[1])) {
+        let gvx = 0, gvy = 0;
+        const owner = this.parts.get(this.ownerOf(c.other));
+        if (owner?.def.type === 'conveyor' && c.other.index1 === owner.body.index1) gvx = owner.beltSpeed ?? 0;
+        else if (this.dynamics.some((b) => b.index1 === c.other.index1)) {
+          const v = b2.b2Body_GetLinearVelocity(c.other);
+          gvx = v.x;
+          gvy = v.y;
+          v.delete();
+        }
+        ground = [c.nx, c.ny, gvx, gvy];
+      }
+      // A bump on its nose, within 30° of level, from something fixed, another mouse, or a domino:
+      // it turns round. (A domino is knocked over by the bump, the way a ball knocks one; pushing
+      // on and on would only shove the row along the floor.) Anything else it pushes ahead of it.
+      if (c.nx * rt.facing! <= -0.866) {
+        const fixed = !this.dynamics.some((b) => b.index1 === c.other.index1);
+        const t = this.parts.get(this.ownerOf(c.other))?.def.type;
+        if (fixed || t === 'mouse' || t === 'dominoes') wall = true;
+      }
+    }
+    rt.ground = ground;
+    const running = this.tick < MOUSE.run;
+    if (this.tick === MOUSE.run) this.log('The mouse wound down');
+    if (!ground) {
+      rt.stallFor = 0; // in the air: start afresh when it lands
+      rt.pace = rt.odo;
+      return;
+    }
+    const v = b2.b2Body_GetLinearVelocity(rt.body);
+    const along = (v.x - ground[2]) * ground[1] - (v.y - ground[3]) * ground[0];
+    v.delete();
+    rt.odo! += along * DT;
+    if (!running) return;
+    // Stuck (pushing something too heavy, a slope too steep, jammed): its wheels haven't carried
+    // it MOUSE.progress further over the ground in the last MOUSE.stall ticks.
+    if ((rt.odo! - rt.pace!) * rt.facing! >= MOUSE.progress) {
+      rt.pace = rt.odo;
+      rt.stallFor = 0;
+    } else rt.stallFor! += 1;
+    if ((wall || rt.stallFor! >= MOUSE.stall) && this.tick - rt.turnTick! >= MOUSE.turnGap) rt.turnNow = true;
+  }
+
+  /** Mice that bumped or got stuck turn round (all together, so two mice that meet both turn). */
+  private turnMice() {
+    for (const rt of this.parts.values()) {
+      if (rt.def.type !== 'mouse' || !rt.turnNow) continue;
+      rt.turnNow = false;
+      this.turnMouse(rt);
+    }
+  }
+
+  /** Turn round: face the other way (its shape, and any candle on its back, turn with it). */
+  private turnMouse(rt: PartRuntime) {
+    const b2 = this.b2;
+    rt.facing = rt.facing === 1 ? -1 : 1;
+    rt.turnTick = this.tick;
+    rt.stallFor = 0;
+    rt.pace = rt.odo;
+    for (const s of rt.shapes) b2.b2DestroyShape(s, true);
+    this.building = rt.def.id;
+    rt.shapes = this.addPrims(rt.body, this.mousePrims(rt.facing), { density: MOUSE.density, friction: 0, restitution: 0 });
+    for (const id of rt.riders!) {
+      const c = this.parts.get(id)!;
+      for (const s of c.shapes) b2.b2DestroyShape(s, true);
+      const [dx, dy] = this.candleOffset(rt);
+      this.building = id;
+      c.shapes = this.addPrims(rt.body, candleShape().map((p) => shifted(p, dx, dy)), { density: 0.5, friction: 0.6 });
+    }
+    rt.mass = this.massOf(rt.body);
+    this.log('The mouse turned round');
   }
 
   private massOf(body: Id): number {
@@ -998,6 +1350,7 @@ export class Sim {
 
   step() {
     this.preStep();
+    this.clockwork();
     const h = DT / STEPS_PER_TICK;
     for (let k = 0; k < STEPS_PER_TICK; k++) {
       // Pulley tension goes in before each step so the contact solver sees it too.
@@ -1008,8 +1361,12 @@ export class Sim {
       this.attract();
       this.glide();
       this.thrust();
+      this.drive();
+      this.flapsShut();
+      this.springPrime();
       this.b2.b2World_Step(this.world, h, SUBSTEPS);
       this.collectHits();
+      this.springWatch();
     }
     this.postStep();
     this.tick++;
@@ -1699,6 +2056,10 @@ export class Sim {
           rt.onTick = this.tick;
           this.log('Tap turned on');
         }
+      } else if (d.type === 'spring' && rt.sprungTick === undefined && d.startBy) {
+        if (this.firedAll(d.startBy)) this.fireSpring(rt);
+      } else if (d.type === 'mouse') {
+        this.mouseThink(rt);
       } else if (d.type === 'balloon' && !rt.popped) {
         this.checkPop(rt);
       } else if (d.type === 'goal' && !rt.done) {
@@ -1717,6 +2078,7 @@ export class Sim {
       if (r.cut || r.link.type !== 'rope' || r.link.cutBy === undefined || typeof r.link.cutBy === 'string' && this.parts.get(r.link.cutBy)?.def.type === 'button') continue;
       if (this.firedAll(r.link.cutBy)) this.snip(r);
     }
+    this.turnMice();
     // Solved when every goal is met: each star reached (held there a moment) and each tune played.
     if (!this.success) {
       let any = false, all = true;
@@ -1813,7 +2175,8 @@ export class Sim {
     for (const rt of ordered) {
       const d = rt.def;
       if (d.type === 'candle') {
-        const fx = d.x * CELL, fy = d.y * CELL + CANDLE.flame, H = CANDLE.heat;
+        const [fx, fy] = rt.mount ? this.candleFlame(d.id) : [d.x * CELL, d.y * CELL + CANDLE.flame];
+        const H = CANDLE.heat;
         zones.push([fx - H.hw, fx + H.hw, fy - H.below, fy + H.above]);
       } else if (d.type === 'rocket' && !rt.popped && rt.litTick !== undefined && this.tick - rt.litTick >= ROCKET.delay) {
         const [px, py] = this.pos(rt.body);
@@ -2089,6 +2452,7 @@ export class Sim {
     for (const rt of this.parts.values()) {
       if (rt.popped) continue;
       if (rt.fireTick !== undefined || rt.litTick !== undefined) return true;
+      if (rt.def.type === 'mouse' && this.tick < MOUSE.run) return true; // still wound up
     }
     for (const r of this.ropes.values()) if (!r.cut && r.heat) return true;
     for (const rt of this.parts.values()) if (rt.def.type === 'pail' && rt.pourTick !== undefined && rt.pourTick >= this.tick - 1 && rt.water! < PAIL.full) return true;

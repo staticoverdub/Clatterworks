@@ -4,8 +4,27 @@
 
 import { flapdoorPinShape, flapdoorPanelShape, winchShape, pailShape, HEAVY, blockShape, kegShape, minecartShape, MINECART, planeShape, pinwheelShape, ventShape, cartShape, candleShape, paperShape, logShape, rocketShape, BALLS, BUTTON, POT, mushroomShape, leafShape, treeShape, appleShape, potShape, potHeadShape, batteryShape, bulbShape, motorShape, magnetShape, socketShape, bellShape, drumShape, barShape, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape, balloonShape, dominoShape, fanShape, pinShape, seesawBeamShape, seesawFrameShape, seesawTilt, bowlShape, buttonBaseShape, buttonCapShape, conveyorShape, crateShape, gearShape,
   hamsterStandShape, hamsterWheelShape, hookShape, plankShape, pulleyShape, weightShape, type Prim } from './geometry.ts';
+import { MOUSE, SPRING, flipflapFrameShape, flipflapBoardShape, springHousingShape, springPlateShape, mouseShape } from './geometry.ts';
 import { CELL, type Level, type PartDef } from './level.ts';
 import { rotCos, rotSin } from './rot.ts';
+
+type MouseDef = Extract<PartDef, { type: 'mouse' }>;
+/**
+ * The mouse a candle rides on, if any: a candle standing on a mouse's back, or up to
+ * MOUSE.candle.reach cells above it and within that many cells either side, snaps onto it.
+ * (Data only, so the editor and the physics agree.) The lowest id wins if several fit.
+ */
+export function mountOf(parts: PartDef[], d: PartDef): MouseDef | undefined {
+  if (d.type !== 'candle') return undefined;
+  let best: MouseDef | undefined;
+  for (const m of parts) {
+    if (m.type !== 'mouse') continue;
+    const up = d.y - (m.y + MOUSE.back / CELL);
+    if (Math.abs(d.x - m.x) > MOUSE.candle.reach || up < 0 || up > MOUSE.candle.reach) continue;
+    if (!best || m.id < best.id) best = m;
+  }
+  return best;
+}
 
 /** Solid shapes of a part at its start position, in world metres. */
 export function partPrims(d: PartDef): Prim[] {
@@ -67,6 +86,9 @@ export function partPrims(d: PartDef): Prim[] {
     case 'flapdoor': local = [...flapdoorPinShape(), ...flapdoorPanelShape(d.len * CELL).map((p) => transform(p, 0, 0, rotCos(d.rot), rotSin(d.rot)))]; break;
     case 'winch': local = winchShape(); break;
     case 'pail': local = pailShape(); break;
+    case 'flipflap': local = [...flipflapFrameShape(), ...flipflapBoardShape()]; rot = d.rot; break;
+    case 'spring': local = [...springHousingShape(), ...springPlateShape().map((p) => shift(p, 0, SPRING.rest))]; rot = d.rot; break;
+    case 'mouse': local = mouseShape(d.dir); break;
     case 'water': case 'tune': return [];
     case 'goal': return [];
   }
@@ -172,6 +194,8 @@ export function overlapping(level: Level, d: PartDef): string[] {
   const out: string[] = [];
   for (const o of level.parts) {
     if (o.id === d.id || o.type === 'goal' || meshed.has(o.id)) continue;
+    // a candle riding a mouse sits on its back (the physics snaps it there)
+    if ((d.type === 'candle' && mountOf(level.parts, d)?.id === o.id) || (o.type === 'candle' && mountOf(level.parts, o)?.id === d.id)) continue;
     if (partsOverlap(d, o)) out.push(o.id);
   }
   // Must stay inside the room (floor at y = 0, walls at x = 0 and 16).

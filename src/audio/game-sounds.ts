@@ -3,9 +3,9 @@
 import type { PartDef } from '../sim/level.ts';
 import type { Hit, Sim } from '../sim/sim.ts';
 import { sound, type LoopHandle, type Sfx } from './sound.ts';
-import { STRIKE, barFreq, bellFreq } from '../sim/geometry.ts';
+import { STRIKE, MOUSE, barFreq, bellFreq } from '../sim/geometry.ts';
 
-const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout', 'bell', 'battery', 'magnet', 'socket', 'motor', 'vent', 'candle', 'winch']);
+const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout', 'bell', 'battery', 'magnet', 'socket', 'motor', 'vent', 'candle', 'winch', 'spring']);
 
 /** The sound a loose thing makes when it hits something. */
 function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
@@ -40,6 +40,8 @@ function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
       return { sfx: 'metal', heavy: 0.6 };
     case 'pail':
       return { sfx: 'metal', heavy: 0.3 }; // a tin pail clanks
+    case 'mouse': // a little tin toy
+      return { sfx: 'metal', heavy: 0.1 };
     default:
       return null;
   }
@@ -129,6 +131,10 @@ export class GameSounds {
     } else if (text.startsWith('The winch is winding')) sound.play('pulley', 0.8, { rate: 1.1 });
     else if (text.startsWith('The winch is all wound')) sound.play('button', 0.6, { rate: 0.7 });
     else if (text.startsWith('The pail is full')) sound.play('bowl', 0.9, { rate: 0.8 });
+    else if (text.startsWith('Boing! The spring')) {
+      sound.play('boing', 1, { rate: 0.7 + Math.random() * 0.06 });
+      sound.play('whoosh', 0.5);
+    } else if (text.startsWith('The mouse turned')) sound.play('squeak', 0.45, { rate: 1.5 + Math.random() * 0.2 });
   }
 
   /** Every frame while running: engines hum with their speed, pulleys creak when they move. */
@@ -179,6 +185,18 @@ export class GameSounds {
           if (Math.abs(prev.w) > 4) sound.play('whoosh', 0.7);
         }
         this.beam.set(d.id, { a: p.a, w });
+      } else if (d.type === 'mouse') {
+        // the clockwork whirrs while it's wound up and its wheels are turning
+        const [vx] = sim.vel(d.id);
+        const on = sim.tick < MOUSE.run;
+        if (on && !this.wheels.has(d.id)) this.wheels.set(d.id, sound.loop('whirr-loop'));
+        this.wheels.get(d.id)?.setVolume(on ? 0.35 + Math.min(0.4, Math.abs(vx) / 3) : 0);
+      } else if (d.type === 'flipflap') {
+        // the board clacks shut against its stop
+        const a = Math.abs(sim.poseOf(rt.leaf).a - d.rot * (Math.PI / 12));
+        const widest = Math.max(a, this.beam.get(d.id)?.w ?? 0); // how far it opened since it last shut
+        if (a < 0.06 && widest > 0.25) sound.play('impact-wood-light', 0.6, { rate: 1.2 + Math.random() * 0.1, pan: (d.x / 64) * 1.2 - 0.6 });
+        this.beam.set(d.id, { a, w: a < 0.06 ? 0 : widest });
       } else if (d.type === 'conveyor') {
         const v = Math.abs(rt.beltSpeed ?? 0);
         if (v > 0.05 && !this.belts.has(d.id)) this.belts.set(d.id, sound.loop('conveyor-loop'));
