@@ -237,11 +237,15 @@ export const FIRE = {
   rise: 0.3, // …and more above it (heat rises)
   spreadAfter: 12, // ticks a thing burns before it can light its neighbours
   rope: 24, // ticks for a flame to burn through a rope
+  // Along a strip (paper, log), fire creeps from where it started: fast uphill (heat rises),
+  // slowly downhill. Speed along a slope = spread × (1 + up × climb fraction − down × fall fraction).
+  up: 1.6,
+  down: 0.65,
 };
 // A sheet of paper (static, like a thin shelf). It burns away fast. origin = centre.
-export const PAPER = { hh: 0.05, r: 0.025, burn: 50 };
+export const PAPER = { hh: 0.05, r: 0.025, burn: 50, spread: 0.022 /* m per tick, level */ };
 // A wooden log (static). It burns slowly. origin = centre.
-export const LOG = { hh: 0.12, r: 0.11, burn: 240 };
+export const LOG = { hh: 0.12, r: 0.11, burn: 240, spread: 0.006 };
 // A firework rocket. origin = centre. Light its fuse and, after a moment, whoosh: straight up.
 export const ROCKET = {
   body: { y: 0.06, hw: 0.12, hh: 0.29, r: 0.09 },

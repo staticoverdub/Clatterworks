@@ -9,7 +9,7 @@ import { DT, Sim } from './sim/sim.ts';
 import { normRot } from './sim/rot.ts';
 import { PPM, STAGE_H, STAGE_W, View, artForPart, loadLevelArt, partBoundsPx, sy } from './render/view.ts';
 import { overlapping } from './sim/placement.ts';
-import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, lessonKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
+import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, solutionPlacements, lessonKey, quizKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
 import * as progress from './game/progress.ts';
 import { SET_NAMES, buildTitleHamster, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
 import { plankArt } from './art/parts.ts';
@@ -19,6 +19,10 @@ import './style.css';
 
 const $ = (id: string) => document.getElementById(id)!;
 const BENCH = new URLSearchParams(location.search).has('bench');
+// Dev only: ?scene opens the LevelDef saved in localStorage 'clatterworks.scene', with its solution
+// built (tools use it to film puzzles that aren't in the game yet).
+const SCENE: LevelDef | null = import.meta.env.DEV && new URLSearchParams(location.search).has('scene')
+  ? JSON.parse(localStorage.getItem('clatterworks.scene') ?? 'null') : null;
 
 const b2 = await Box2DFactory();
 const app = new Application();
@@ -88,6 +92,7 @@ function go(hash: string) {
 async function route() {
   if (running) setRunning(false);
   if (BENCH) return openLevel(BENCH_LEVEL);
+  if (SCENE) return openLevel(SCENE);
   const h = location.hash;
   const who = progress.current();
   if (h.startsWith('#/play/') && who) {
@@ -114,7 +119,7 @@ $('new-cancel').onclick = () => showNewPlayer(false);
 
 async function openLevel(lv: LevelDef) {
   def = lv === BENCH_LEVEL ? { ...BENCH_LEVEL, parts: structuredClone(TEST_BENCH.parts) } : lv;
-  const saved = BENCH ? [] : (progress.current()?.layouts[def.id] ?? []);
+  const saved = BENCH ? [] : SCENE ? solutionPlacements(SCENE) : (progress.current()?.layouts[def.id] ?? []);
   placedMeta.clear();
   const valid = saved.filter((p) => p.slot < def.bin.length && p.n < def.bin[p.slot].count);
   for (const p of valid) placedMeta.set(placedPart(def, p).id, { slot: p.slot, n: p.n });
@@ -183,6 +188,7 @@ function setRunning(on: boolean) {
   clearTimeout(winTimer);
   clearTimeout(lessonTimer);
   sound.stopSpeaking();
+  pending = null; // left before answering: it doesn't count yet
   win.hidden = true;
   sfx.stop();
   if (on) sound.play('go');
@@ -237,55 +243,162 @@ $('win-next').onclick = () => {
   else go('#/levels');
 };
 
-let firstSolve = false; // this win solved the puzzle for the first time: read the lesson aloud
+let firstSolve = false; // this win solved the puzzle for the first time: the lesson and its question come first
 let lessonTimer = 0;
+/** A first solve waiting on its lesson (and question): it only counts once they've listened and answered. */
+let pending: { parts: number } | null = null;
 
-/** The science idea behind the puzzle, on the win card; read aloud the first time it's solved. */
-function showLesson(lv: LevelDef, autoplay: boolean) {
+/** Seconds a child needs to read a text without the narrator (sound off or no recording). */
+const readTime = (text: string) => Math.min(12, Math.max(4, text.length * 0.06));
+
+/** The science idea behind the puzzle, on the win card. `gate`: the first solve, so it can't be skipped. */
+function showLesson(lv: LevelDef, gate: boolean, onHeard: () => void) {
   const box = $('lesson');
   const say = $('lesson-say') as HTMLButtonElement;
   clearTimeout(lessonTimer);
+  $('quiz').hidden = true;
   box.hidden = !lv.lesson;
-  if (!lv.lesson) return;
+  if (!lv.lesson) return onHeard();
   $('lesson-word').textContent = lv.lesson.word;
   $('lesson-text').textContent = lv.lesson.text;
+  box.classList.toggle('listening', gate);
   say.hidden = true;
   const key = lessonKey(lv.lesson);
-  const talk = () => {
+  let heard = false;
+  const finish = () => {
+    if (heard) return;
+    heard = true;
+    box.classList.remove('listening');
+    onHeard();
+  };
+  const talk = (then?: () => void) => {
     say.classList.add('talking');
-    void sound.speak(key, () => say.classList.remove('talking'));
+    void sound.speak(key, () => {
+      say.classList.remove('talking');
+      then?.();
+    });
   };
   say.onclick = (e) => {
     e.stopPropagation();
-    if (say.classList.contains('talking')) sound.stopSpeaking();
-    else talk();
+    // While they still have to listen, the button only starts it again (it can't skip it).
+    if (say.classList.contains('talking') && heard) sound.stopSpeaking();
+    else talk(heard ? undefined : finish);
   };
   void sound.hasVoice(key).then((has) => {
     say.hidden = !has;
-    // Wait for the win jingle to finish first.
-    if (has && autoplay) lessonTimer = window.setTimeout(talk, 1900);
+    if (!gate) return onHeard();
+    // Wait for the win jingle, then read it; without a voice, give them time to read it.
+    if (has && sound.mode !== 'off') lessonTimer = window.setTimeout(() => talk(finish), 1900);
+    else lessonTimer = window.setTimeout(finish, (1.5 + readTime(lv.lesson!.text)) * 1000);
   });
 }
 
-function showWin() {
+/** Deterministic answer order for a question (so the narrator's recording matches the buttons). */
+export function quizOrder(n: number, key: string): number[] {
+  let h = 0;
+  for (const ch of key) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
+  const order = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) {
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+    const j = h % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+/** One question about the lesson. A wrong answer reads the lesson again; the right one finishes the puzzle. */
+function showQuiz(lv: LevelDef, onRight: () => void) {
+  const qz = lv.lesson?.quiz;
+  if (!qz) return onRight();
+  const host = $('quiz');
+  const key = quizKey(lv.lesson!);
+  $('quiz-q').textContent = qz.q;
+  $('quiz-note').textContent = '';
+  const list = $('quiz-answers');
+  list.replaceChildren();
+  const buttons: HTMLButtonElement[] = [];
+  const lock = (on: boolean) => buttons.forEach((b) => { b.disabled = on || b.classList.contains('wrong'); });
+  for (const i of quizOrder(qz.a.length, key)) {
+    const b = document.createElement('button');
+    b.className = 'answer';
+    b.textContent = qz.a[i];
+    b.onclick = () => {
+      sound.stopSpeaking();
+      if (i === 0) {
+        b.classList.add('right');
+        lock(true);
+        sound.play('win');
+        $('quiz-note').textContent = 'Yes! That\'s it! ⭐';
+        lessonTimer = window.setTimeout(onRight, 900);
+        return;
+      }
+      b.classList.add('wrong');
+      sound.play('return');
+      $('quiz-note').textContent = 'Not quite. Listen again…';
+      lock(true);
+      const box = $('lesson');
+      box.classList.add('listening');
+      const again = () => { box.classList.remove('listening'); lock(false); $('quiz-note').textContent = 'Try again!'; };
+      void sound.hasVoice(lessonKey(lv.lesson!)).then((has) => {
+        if (has && sound.mode !== 'off') void sound.speak(lessonKey(lv.lesson!), again);
+        else lessonTimer = window.setTimeout(again, readTime(lv.lesson!.text) * 700);
+      });
+    };
+    buttons.push(b);
+    list.append(b);
+  }
+  host.hidden = false;
+  lock(true);
+  void sound.hasVoice(key).then((has) => {
+    if (has && sound.mode !== 'off') void sound.speak(key, () => lock(false));
+    else lessonTimer = window.setTimeout(() => lock(false), 1200);
+  });
+  host.scrollIntoView?.({ block: 'nearest' });
+}
+
+/** The puzzle counts as solved: save it and show the way on. */
+function commitSolve() {
+  if (pending && !BENCH) {
+    const setDone = () => LEVELS.filter((l) => l.set === def.set).every((l) => progress.current()?.solved[l.id]);
+    const before = setDone();
+    progress.markSolved(def.id, pending.parts);
+    finishedSet = !before && setDone();
+  }
+  pending = null;
+  winButtons(true);
+}
+
+function winButtons(on: boolean) {
   const i = LEVELS.findIndex((l) => l.id === def.id);
   const n = placedMeta.size;
   // Next only if it's open (a new set opens once half of this one is solved).
   const next = LEVELS[i + 1] && progress.unlocked(LEVELS, i + 1, prereqOf) ? LEVELS[i + 1] : undefined;
-  $('win-note').textContent = finishedSet
-    ? `You finished every puzzle in ${SET_NAMES[def.set] ?? 'this set'}! 🎉`
-    : next
-      ? `Solved with ${n} ${n === 1 ? 'part' : 'parts'} from the box.`
-      : LEVELS[i + 1]
-        ? 'Solve a few more puzzles in this set to open the next one!'
-        : 'That was the last puzzle for now. More are on the way!';
+  $('win-note').textContent = !on
+    ? 'Listen to find out why it worked!'
+    : finishedSet
+      ? `You finished every puzzle in ${SET_NAMES[def.set] ?? 'this set'}! 🎉`
+      : next
+        ? `Solved with ${n} ${n === 1 ? 'part' : 'parts'} from the box.`
+        : LEVELS[i + 1]
+          ? 'Solve a few more puzzles in this set to open the next one!'
+          : 'That was the last puzzle for now. More are on the way!';
+  ($('win-buttons') as HTMLElement).hidden = !on;
+  if (!on) return;
   if (finishedSet) sound.playOnce('finale');
   finishedSet = false;
-  showLesson(def, firstSolve);
-  firstSolve = false;
   ($('win-next') as HTMLButtonElement).hidden = !next;
-  win.hidden = false;
   ($(next ? 'win-next' : 'win-levels') as HTMLButtonElement).focus();
+}
+
+function showWin() {
+  const gate = firstSolve && !!def.lesson && !BENCH;
+  firstSolve = false;
+  win.hidden = false;
+  winButtons(!gate);
+  showLesson(def, gate, () => {
+    if (gate) showQuiz(def, commitSolve);
+  });
+  if (!gate) commitSolve();
 }
 
 // ---------- the parts box ----------
@@ -705,11 +818,8 @@ app.ticker.add((t) => {
     feed.prepend(li);
     if (ev.text === 'Goal reached!') {
       if (!BENCH) {
-        const setDone = () => LEVELS.filter((l) => l.set === def.set).every((l) => progress.current()?.solved[l.id]);
-        const before = setDone();
         firstSolve = !progress.current()?.solved[def.id];
-        progress.markSolved(def.id, placedMeta.size);
-        finishedSet = !before && setDone();
+        pending = { parts: placedMeta.size };
       }
       if (BENCH || view.debug) hashEl.textContent = `solved at ${(ev.tick / 60).toFixed(2)} s · state ${sim.stateHash()}`;
       winTimer = window.setTimeout(showWin, 1400);
@@ -769,6 +879,30 @@ for (const id of ['sound', 'sound-menu']) {
     b.title = b.ariaLabel = ICON[m][1];
   });
 }
+// Full screen (Chromebooks: hides the browser bars, more room to build). Not every browser has it.
+const fsOK = !!document.documentElement.requestFullscreen && document.fullscreenEnabled;
+for (const id of ['full', 'full-menu']) {
+  const b = $(id) as HTMLButtonElement;
+  b.hidden = !fsOK;
+  b.onclick = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  };
+}
+// corner brackets pointing out (go full screen) or in (leave it)
+const fsSvg = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const FS_IN = fsSvg('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6');
+const FS_OUT = fsSvg('M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6');
+const fsIcon = () => {
+  for (const id of ['full', 'full-menu']) {
+    const b = $(id) as HTMLButtonElement;
+    const on = !!document.fullscreenElement;
+    b.innerHTML = on ? FS_OUT : FS_IN;
+    b.title = b.ariaLabel = on ? 'Leave full screen' : 'Full screen';
+  }
+};
+document.addEventListener('fullscreenchange', fsIcon);
+fsIcon();
 // A soft click for menu buttons (game buttons have their own sounds).
 const OWN_SOUND = new Set(['go', 'rotL', 'rotR', 'remove', 'sound', 'sound-menu']);
 document.addEventListener('click', (e) => {

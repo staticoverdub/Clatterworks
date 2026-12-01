@@ -39,7 +39,17 @@ export interface LevelDef {
   lesson?: Lesson;
 }
 
-export interface Lesson { word: string; text: string }
+export interface Lesson {
+  word: string;
+  text: string;
+  /** One question about it, answered before the puzzle counts. a[0] is right (buttons are shuffled). */
+  quiz?: { q: string; a: string[] };
+}
+
+/** The narrator file for a lesson's question (question, then the answers in button order). */
+export function quizKey(l: Lesson): string {
+  return `quiz-${lessonKey(l).slice(7)}`;
+}
 
 /** The narrator file for a lesson: many puzzles share a lesson, so it's keyed by the words. */
 export function lessonKey(l: Lesson): string {
@@ -320,17 +330,17 @@ const HANDMADE: LevelDef[] = [
 
 // What each hand-made puzzle shows. Short, true, and said the way you'd say it to a six-year-old.
 const HANDMADE_LESSONS: Record<string, Lesson> = {
-  'roll-away': { word: 'Gravity', text: 'Gravity pulls everything down. A ramp turns that falling into rolling, and sends the ball sideways, right where you want it.' },
-  'zig-zag': { word: 'Changing direction', text: 'A moving ball keeps going the same way until something pushes it a new way. Each ramp gave it a push and turned it around.' },
-  'bounce-house': { word: 'Bounce', text: 'When the rubber ball hit the plank, it squashed like a spring, then sprang back. That stored-up squish is what bounced it over the wall.' },
-  'mind-the-gap': { word: 'Momentum', text: 'Whoosh! The ball was going so fast it flew right over the gap. A moving thing wants to keep on moving. That\'s called momentum.' },
-  'pick-a-ball': { word: 'Mass', text: 'The bowling ball is heavy, so it hits hard. A heavy thing moving has more push than a light thing going the same speed.' },
-  'wake-up': { word: 'Trigger', text: 'One little ball started a whole machine! A small push that sets off something much bigger is called a trigger.' },
-  'snack-slide': { word: 'Push back', text: 'When the ball hit your plank, the plank pushed back just as hard and sent the ball into the bowl. Every push gets a push back.' },
-  'hamster-express': { word: 'Belts', text: 'The hamster\'s running went round the belt and into the conveyor. A belt carries a spin from one wheel to another, like the chain on a bike.' },
-  'snip': { word: 'Tension', text: 'A rope can only pull, never push. When the scissors cut it, nothing held the star up any more, and gravity took over.' },
-  'up-we-go': { word: 'Pulley', text: 'The weight went down, so the star went up! A pulley changes which way a pull goes: pull down on one side and the other side rises.' },
-  'big-machine': { word: 'Chain reaction', text: 'Ball, bowl, hamster, belt, crate, button, scissors, pulley! Each part passed its push to the next. That\'s a chain reaction, and you built it.' },
+  'roll-away': { word: 'Gravity', text: 'Gravity pulls everything down. A ramp turns that falling into rolling, and sends the ball sideways, right where you want it.', quiz: { q: 'Which way does gravity pull things?', a: ['Down', 'Up', 'Sideways'] } },
+  'zig-zag': { word: 'Changing direction', text: 'A moving ball keeps going the same way until something pushes it a new way. Each ramp gave it a push and turned it around.', quiz: { q: 'What made the ball change direction?', a: ['A push from each ramp', 'It got tired', 'The wind'] } },
+  'bounce-house': { word: 'Bounce', text: 'When the rubber ball hit the plank, it squashed like a spring, then sprang back. That stored-up squish is what bounced it over the wall.', quiz: { q: 'Why did the rubber ball bounce so high?', a: ['It squashed like a spring', 'It was very heavy', 'It was painted red'] } },
+  'mind-the-gap': { word: 'Momentum', text: 'Whoosh! The ball was going so fast it flew right over the gap. A moving thing wants to keep on moving. That\'s called momentum.', quiz: { q: 'A moving thing wants to keep on moving. What is that called?', a: ['Momentum', 'Gravity', 'Friction'] } },
+  'pick-a-ball': { word: 'Mass', text: 'The bowling ball is heavy, so it hits hard. A heavy thing moving has more push than a light thing going the same speed.', quiz: { q: 'Which hits harder, going the same speed?', a: ['A heavy ball', 'A light ball', 'They hit the same'] } },
+  'wake-up': { word: 'Trigger', text: 'One little ball started a whole machine! A small push that sets off something much bigger is called a trigger.', quiz: { q: 'A small push that starts something bigger is called a\u2026', a: ['Trigger', 'Pulley', 'Belt'] } },
+  'snack-slide': { word: 'Push back', text: 'When the ball hit your plank, the plank pushed back just as hard and sent the ball into the bowl. Every push gets a push back.', quiz: { q: 'When the ball pushed the plank, what did the plank do?', a: ['Pushed back', 'Nothing at all', 'Pulled the ball'] } },
+  'hamster-express': { word: 'Belts', text: 'The hamster\'s running went round the belt and into the conveyor. A belt carries a spin from one wheel to another, like the chain on a bike.', quiz: { q: 'What does a belt do?', a: ['Carries a spin to another wheel', 'Makes things heavier', 'Stops the wheels'] } },
+  'snip': { word: 'Tension', text: 'A rope can only pull, never push. When the scissors cut it, nothing held the star up any more, and gravity took over.', quiz: { q: 'What can a rope do?', a: ['Only pull', 'Only push', 'Push and pull'] } },
+  'up-we-go': { word: 'Pulley', text: 'The weight went down, so the star went up! A pulley changes which way a pull goes: pull down on one side and the other side rises.', quiz: { q: 'The weight went down. What did the star do?', a: ['Went up', 'Went down too', 'Stayed still'] } },
+  'big-machine': { word: 'Chain reaction', text: 'Ball, bowl, hamster, belt, crate, button, scissors, pulley! Each part passed its push to the next. That\'s a chain reaction, and you built it.', quiz: { q: 'Each part passing its push to the next is called a\u2026', a: ['Chain reaction', 'Lucky guess', 'Seesaw'] } },
 };
 
 /** The level sets, in order. Each plays `set:<id>` music, or borrows `borrow` until it has its own track. */

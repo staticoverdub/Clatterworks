@@ -67,6 +67,10 @@ const heard = await page.evaluate(() => window.__cw.sound.log.slice());
 console.log('  sounds:', heard.join(' '));
 for (const s of ['tap', 'pickup', 'go', 'impact-heavy', 'win']) check(heard.includes(s), `heard "${s}"`);
 await page.screenshot({ path: `${out}/4-win.png` });
+// First solve: no way on until the lesson is heard and its question answered.
+check(await page.isHidden('#win-buttons'), 'no Next button while the lesson is read');
+await answerQuiz(true);
+check(await page.isVisible('#win-next'), 'Next shows after the right answer');
 
 // Next level, then drag a part out and back into the box.
 await page.tap('#win-next');
@@ -112,12 +116,29 @@ void bowlAt;
 await page.evaluate(() => window.__cw.stop());
 await page.tap('#go');
 await page.waitForSelector('#win:not([hidden])', { timeout: 15000 }).catch(() => {});
+await answerQuiz(false);
 const heard3 = await page.evaluate(() => window.__cw.sound.log.slice());
 for (const s of ['bowl', 'squeak', 'crate', 'win', 'music:set:hamster', 'music:finale']) check(heard3.includes(s), `level 3: heard "${s}"`);
 check(await page.isVisible('#win'), 'level 3 solved');
 await page.waitForFunction(() => window.__cw.sound.log.some((s) => s.startsWith('voice:')), null, { timeout: 6000 }).catch(() => {});
 check((await page.evaluate(() => window.__cw.sound.log.some((s) => s.startsWith('voice:lesson-')))), 'narrator reads the lesson');
 check(!(await page.isHidden('#lesson')) && (await page.textContent('#lesson-word')) === 'Trigger', 'win card shows the lesson');
+
+/** Answer the win card's question (first a wrong answer, if asked: it must not count). */
+async function answerQuiz(tryWrong) {
+  await page.waitForSelector('#quiz:not([hidden]) .answer:not([disabled])', { timeout: 40000 });
+  const right = await page.evaluate(async () => {
+    const { LEVELS } = await import('/src/game/levels.ts');
+    return LEVELS.find((l) => l.title === document.getElementById('level-title').textContent).lesson.quiz.a[0];
+  });
+  if (tryWrong) {
+    await page.locator('.answer:not(.wrong)', { hasNotText: right }).first().tap();
+    check(await page.isHidden('#win-buttons'), 'a wrong answer does not finish the puzzle');
+    await page.waitForSelector('.answer:not([disabled]):not(.wrong)', { timeout: 40000 });
+  }
+  await page.locator('.answer', { hasText: right }).tap();
+  await page.waitForSelector('#win-buttons:not([hidden])', { timeout: 5000 }).catch(() => {});
+}
 
 check(errors.length === 0, `no page errors ${errors.join(' | ')}`);
 await browser.close();

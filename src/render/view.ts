@@ -6,7 +6,7 @@ import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { CELL, WORLD_H, WORLD_W, type Level, type PartDef } from '../sim/level.ts';
 import { BLOCK, KEG, MINECART, minecartShape, cartShape, PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, SPOUT, WATERWHEEL, MOTOR, BULB, MAGNET, BATTERY, POT, potHeadShape, balloonShape, dominoShape, seesawBeamShape, waterwheelShape, type Prim } from '../sim/geometry.ts';
 import { partPrims } from '../sim/placement.ts';
-import type { Hit, Sim } from '../sim/sim.ts';
+import { stripOf, type Hit, type Sim } from '../sim/sim.ts';
 import {
   PAL, ballArt, bowlArt, buttonBaseArt, buttonCapArt, conveyorArt, crateArt, gearArt, goalStarArt,
   hamsterArt, hamsterStandArt, hamsterWheelArt, hookArt, plankArt, pulleyFrameArt, pulleyWheelArt,
@@ -787,7 +787,7 @@ export class View {
           it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
           it.node.rotation = -d.rot * (Math.PI / 12);
           it.node.visible = !rt.popped;
-          burnTint(it, rt, d.type === 'paper' ? PAPER.burn : LOG.burn, sim.tick);
+          stripTint(it, rt, d.type === 'paper' ? PAPER.burn : LOG.burn, sim.tick);
           break;
         }
         case 'fan': {
@@ -1031,7 +1031,50 @@ export class View {
       } else if ((d.type === 'paper' || d.type === 'log' || d.type === 'plane' || (d.type === 'block' && d.kind === 'wood')) && rt.fireTick !== undefined) {
         const life = d.type === 'paper' ? PAPER.burn : d.type === 'log' ? LOG.burn : d.type === 'block' ? BLOCK.burn : PLANE.burn;
         const age = t - rt.fireTick;
-        if (!rt.popped) {
+        const st = stripOf(d);
+        if (!rt.popped && st && rt.front) {
+          // Paper and logs: the fire creeps along from where it caught. Flames ride the burning
+          // stretch, char follows behind, and each bit dies down once it has burned out.
+          const f = rt.front;
+          const reach = (u: number) => (u >= f.from ? (u - f.from) / Math.max(1e-6, f.upRate) : (f.from - u) / Math.max(1e-6, f.downRate));
+          const P = (u: number) => [sx(st.ax + (st.bx - st.ax) * u), sy(st.ay + (st.by - st.ay) * u)];
+          const n = Math.max(2, Math.round((st.len * PPM) / 22));
+          const thick = st.hh * PPM;
+          // charred stretch (it has burned a while)
+          for (let i = 0; i < n; i++) {
+            const u0 = i / n, u1 = (i + 1) / n, um = (u0 + u1) / 2;
+            if (um < f.lo || um > f.hi) continue;
+            const a = t - (rt.fireTick + reach(um));
+            if (a < 6) continue;
+            const [x0, y0] = P(u0), [x1, y1] = P(u1);
+            g.moveTo(x0, y0).lineTo(x1, y1).stroke({ width: thick * 2 + 1, color: hex(PAL.char), alpha: Math.min(0.85, a / life) });
+            // glowing embers along the edge
+            if (a < life && (i * 7 + Math.floor(t / 6)) % 5 === 0) g.circle((x0 + x1) / 2, (y0 + y1) / 2, 2.5).fill({ color: hex(PAL.flameLt), alpha: 0.8 });
+          }
+          // flames on the bits that are burning now, tallest just behind the front
+          for (let i = 0; i <= n; i++) {
+            const u = i / n;
+            if (u < f.lo - 0.5 / n || u > f.hi + 0.5 / n) continue;
+            const a = t - (rt.fireTick + reach(Math.max(f.lo, Math.min(f.hi, u))));
+            if (a < 0 || a > life) continue;
+            const k = Math.min(1, a / 8 + 0.25) * Math.min(1, (life - a) / (life * 0.4));
+            const [x, y] = P(u);
+            flame(g, x, y - thick * 0.6, (d.type === 'log' ? 1.3 : 1.15) * k * (0.8 + 0.3 * Math.sin(i * 2.1 + d.x)), t, i * 3.7 + d.x);
+          }
+          // a bright glow where the fire is creeping on
+          for (const u of [f.hi, f.lo]) {
+            if (u <= 0 || u >= 1) continue;
+            const [x, y] = P(u);
+            g.circle(x, y, 14 + Math.sin(t * 0.5 + u * 9) * 2).fill({ color: hex(PAL.flameLt), alpha: 0.35 });
+            g.circle(x, y, 5).fill({ color: hex(PAL.flameLt), alpha: 0.9 });
+          }
+          // smoke from the middle of the burning stretch
+          const [mx, my] = P((f.lo + f.hi) / 2);
+          for (let i = 0; i < 3; i++) {
+            const ph = ((t * 0.8 + i * 40) % 120) / 120;
+            g.circle(mx + (i - 1) * 14 + Math.sin(ph * 6 + i) * 10, my - 24 - ph * 110, 8 + ph * 16).fill({ color: hex(PAL.steel), alpha: 0.18 * (1 - ph) });
+          }
+        } else if (!rt.popped) {
           // flames along the thing, growing as it catches, shrinking as it burns out
           const k = Math.min(1, age / 10) * Math.min(1, (life - age) / 12 + 0.3);
           const b = partBoundsPx(d.type === 'plane' ? { ...d, ...posCells(sim, d.id) } : d);
@@ -1395,6 +1438,17 @@ function burnTint(it: Item, rt: { fireTick?: number }, life: number, tick: numbe
   const c = Math.round(255 - q * 175);
   it.main.tint = (c << 16) | (Math.round(c * 0.92) << 8) | Math.round(c * 0.85);
   it.main.alpha = q > 0.7 ? 1 - (q - 0.7) / 0.35 : 1;
+}
+
+/** Paper and logs: char comes from the creeping fire (drawn in drawFire); the whole thing fades once it has all burned. */
+function stripTint(it: Item, rt: { fireTick?: number; front?: { full?: number } }, life: number, tick: number) {
+  if (!it.main) return;
+  if (rt.fireTick === undefined) { it.main.tint = 0xffffff; it.main.alpha = 1; return; }
+  const full = rt.front?.full;
+  const q = full === undefined ? 0 : Math.min(1, (tick - full) / life);
+  const c = Math.round(235 - q * 155);
+  it.main.tint = (c << 16) | (Math.round(c * 0.92) << 8) | Math.round(c * 0.85);
+  it.main.alpha = q > 0.6 ? Math.max(0, 1 - (q - 0.6) / 0.4) : 1;
 }
 
 /** Where a loose part is now, in cells (for bounds). */

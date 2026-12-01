@@ -44,6 +44,7 @@
         <p id="level-goal"></p>
       </div>
       <div class="controls">
+        <button id="full" class="pill full" aria-label="Full screen" hidden></button>
         <button id="sound" class="pill sound" aria-label="Sound">🔊</button>
         <button id="speed" class="pill" title="Speed">1×</button>
         <button id="reset" class="pill" title="Put everything back in the box">↺</button>
@@ -72,7 +73,12 @@
               </div>
               <p id="lesson-text"></p>
             </div>
-            <div class="win-buttons">
+            <div id="quiz" class="quiz" hidden>
+              <p id="quiz-q" class="quiz-q"></p>
+              <div id="quiz-answers" class="quiz-answers"></div>
+              <p id="quiz-note" class="quiz-note" aria-live="polite"></p>
+            </div>
+            <div id="win-buttons" class="win-buttons">
               <button id="win-again" class="pill">↻ Watch again</button>
               <button id="win-levels" class="pill">Puzzles</button>
               <button id="win-next" class="go">Next ▶</button>
@@ -87,7 +93,10 @@
     </div>
   </section>
 
-  <button id="sound-menu" class="pill sound floating" aria-label="Sound">🔊</button>
+  <div class="floating corner">
+    <button id="full-menu" class="pill full" aria-label="Full screen" hidden></button>
+    <button id="sound-menu" class="pill sound" aria-label="Sound">🔊</button>
+  </div>
   <div id="loading" class="loading">Loading the workshop…</div>
   <script type="module" src="/src/main.ts"></script>
 </body>

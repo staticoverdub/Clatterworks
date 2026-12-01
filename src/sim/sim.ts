@@ -74,6 +74,21 @@ export interface PartRuntime {
   soaked?: boolean; // put out by water: it won't burn again
   box?: [number, number, number, number]; // paper, log: x0, x1, y0, y1 (static, so worked out once)
   litTick?: number; // rocket: when its fuse was lit
+  front?: FireFront; // paper, log: how far along it the fire has crept
+}
+
+/**
+ * Fire creeping along a strip (paper, log), as fractions of its length from end A (t = 0) to B (t = 1).
+ * It starts at `from` and spreads `upRate` per tick towards B and `downRate` towards A.
+ */
+export interface FireFront { from: number; lo: number; hi: number; upRate: number; downRate: number; full?: number }
+
+/** A strip's ends (m): A = t 0, B = t 1, plus its half thickness. */
+export function stripOf(d: PartDef): { ax: number; ay: number; bx: number; by: number; hh: number; len: number } | null {
+  if (d.type !== 'paper' && d.type !== 'log') return null;
+  const len = d.len * CELL, c = rotCos(d.rot), s = rotSin(d.rot);
+  const x = d.x * CELL, y = d.y * CELL;
+  return { ax: x - (c * len) / 2, ay: y - (s * len) / 2, bx: x + (c * len) / 2, by: y + (s * len) / 2, hh: d.type === 'paper' ? PAPER.hh : LOG.hh, len };
 }
 
 interface Loose { id: string; body: Id; reach: number; width: number; up: number; area: number; round: boolean; floats: boolean; metal: boolean }
@@ -1467,6 +1482,15 @@ export class Sim {
     }
   }
 
+  /** The part of a strip that's on fire (x0, x1, y0, y1). */
+  private frontBox(rt: PartRuntime): [number, number, number, number] | null {
+    const st = stripOf(rt.def), f = rt.front;
+    if (!st || !f || rt.popped || rt.soaked) return null;
+    const x0 = st.ax + (st.bx - st.ax) * f.lo, y0 = st.ay + (st.by - st.ay) * f.lo;
+    const x1 = st.ax + (st.bx - st.ax) * f.hi, y1 = st.ay + (st.by - st.ay) * f.hi;
+    return [Math.min(x0, x1) - st.hh, Math.max(x0, x1) + st.hh, Math.min(y0, y1) - st.hh, Math.max(y0, y1) + st.hh];
+  }
+
   /** Where a burnable thing is (x0, x1, y0, y1), or null if it can't burn now. */
   private burnBox(rt: PartRuntime): [number, number, number, number] | null {
     const d = rt.def;
@@ -1507,11 +1531,12 @@ export class Sim {
         const b = py + ROCKET.fins.y - ROCKET.fins.hh;
         zones.push([px - 0.1, px + 0.1, b - 0.4, b]);
       } else if (rt.fireTick !== undefined && !rt.popped && this.tick - rt.fireTick >= FIRE.spreadAfter) {
-        const box = this.burnBox(rt);
+        const box = rt.front ? this.frontBox(rt) : this.burnBox(rt);
         if (box) zones.push([box[0] - FIRE.margin, box[1] + FIRE.margin, box[2] - FIRE.margin, box[3] + FIRE.rise]);
       }
     }
-    const hot = (b: [number, number, number, number]) => zones.some((z) => b[0] <= z[1] && b[1] >= z[0] && b[2] <= z[3] && b[3] >= z[2]);
+    const hitZone = (b: [number, number, number, number]) => zones.find((z) => b[0] <= z[1] && b[1] >= z[0] && b[2] <= z[3] && b[3] >= z[2]);
+    const hot = (b: [number, number, number, number]) => hitZone(b) !== undefined;
     const pools = this.level.parts.filter((p) => p.type === 'water');
     const canWet = pools.length > 0 || this.level.parts.some((p) => p.type === 'spout');
     const wetAt = (b: [number, number, number, number]) => {
@@ -1534,6 +1559,7 @@ export class Sim {
       if (canWet && d.type !== 'rocket' && d.type !== 'keg' && wetAt(box)) {
         if (rt.fireTick !== undefined) this.log('Psssh! The water put the fire out');
         rt.fireTick = undefined;
+        rt.front = undefined;
         rt.soaked = true; // wet things won't burn
         continue;
       }
@@ -1545,14 +1571,33 @@ export class Sim {
         continue;
       }
       if (rt.fireTick === undefined) {
-        if (hot(box)) {
+        const z = hitZone(box);
+        if (z) {
           rt.fireTick = this.tick;
+          const st = stripOf(d);
+          if (st) {
+            // It catches where the heat touches it, then creeps both ways (faster uphill).
+            const zx = (z[0] + z[1]) / 2, zy = (z[2] + z[3]) / 2;
+            const ux = st.bx - st.ax, uy = st.by - st.ay;
+            const t = Math.max(0, Math.min(1, ((zx - st.ax) * ux + (zy - st.ay) * uy) / (st.len * st.len)));
+            const climb = uy / st.len; // how much going towards B is uphill
+            const v = (d.type === 'paper' ? PAPER.spread : LOG.spread) / st.len;
+            const rate = (f: number) => v * (1 + FIRE.up * Math.max(0, f) - FIRE.down * Math.max(0, -f));
+            rt.front = { from: t, lo: t, hi: t, upRate: rate(climb), downRate: rate(-climb) };
+          }
           this.log(d.type === 'paper' ? 'The paper caught fire!' : d.type === 'log' || d.type === 'block' ? 'The wood caught fire!' : 'The plane caught fire!');
         }
         continue;
       }
       const life = d.type === 'paper' ? PAPER.burn : d.type === 'log' ? LOG.burn : d.type === 'block' ? BLOCK.burn : PLANE.burn;
-      if (this.tick - rt.fireTick >= life) this.burnAway(rt);
+      const f = rt.front;
+      if (f) {
+        // every bit burns for `life` after the fire reaches it: gone once the last bit has
+        f.hi = Math.min(1, f.hi + f.upRate);
+        f.lo = Math.max(0, f.lo - f.downRate);
+        if (f.full === undefined && f.lo === 0 && f.hi === 1) f.full = this.tick;
+        if (f.full !== undefined && this.tick - f.full >= life) this.burnAway(rt);
+      } else if (this.tick - rt.fireTick >= life) this.burnAway(rt);
     }
     // Ropes burn through where a flame touches them.
     for (const [id, r] of [...this.ropes].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
