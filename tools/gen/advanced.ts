@@ -375,7 +375,7 @@ const doubleTrouble: Family = {
     c.links = [{ id: 'rope', type: 'pulleyRope', pulley: 'pulley', a: 'pail', b: 'star1' }];
     const h = c.search;
     c.wrong = [[0, 1, 2].map((i) => ({ slot: h[i].slot, x: h[i].hint!.x, y: h[i].hint!.y, rot: i === 2 ? 0 : h[i].hint!.rot }))];
-    return maybeMirror(R, c);
+    return c; // never mirrored: a pulley has a handedness (see mirror() in families.ts)
   },
 };
 
