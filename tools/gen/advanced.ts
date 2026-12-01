@@ -356,10 +356,10 @@ const doubleTrouble: Family = {
       { id: 'pulley', type: 'pulley', x: px, y: py, big: true },
       { id: 'pail', type: 'pail', x: px - 2, y: pailY },
       { id: 'star1', type: 'ball', x: px + 2, y: 1.45, kind: 'boulder' },
-      goal(px, 5, 5, pailY + 2, 'star1'),
+      goal(px - 4, 6, 13, pailY + 2, 'star1'), // wide: the stone swings as it rises
       plank('roof', rx, ry, rl, 0),
       { id: 'star2', type: 'balloon', x: rx, y: ry - 1.75, colour: R.int(0, 3) },
-      { ...goal(rx + rl / 2 + 2, 27, 62 - rx - rl / 2 - 2, 9, 'star2'), id: 'goal2' },
+      { ...goal(Math.round(rx + rl / 2 - 3), 27, 63 - Math.round(rx + rl / 2 - 3), 9, 'star2'), id: 'goal2' },
     ];
     const c = cand(`double-trouble-${seed}`, SET, 'Two stars! Wind up the mouse to push the ball. Put the button where it will get pressed, and point the fan (it switches on with the button) at the balloon.', parts,
       [
