@@ -241,7 +241,7 @@ New trigger sources: a sand timer (run out) and a sun panel (lit) set `rt.fired`
   Its silver face is the top at `rot: 0`; the beam bounces off that side (angle in = angle out, up to
   8 bounces); its wooden back blocks it. So a beam going right is turned **down** by a mirror at
   `rot: 9` (135°) and **up** at `rot: 3`; at `rot: 21` the back faces the beam and it's blocked
-  (a good `wrong`). A beam going down is turned right at `rot: 3`, left at `rot: 21`.
+  (a good `wrong`). A beam going down is turned LEFT at `rot: 3` and RIGHT at `rot: 21` (checked by tracing).
   The mirror reflects a little in front of its middle (it's 0.05 m thick): a 45° mirror at x sends
   the beam down at about x − 0.3 cells.
 - **Sun Panel** (fixed): origin = middle of its back, **4 cells wide**, face = the top at `rot: 0`
