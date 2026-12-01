@@ -6,6 +6,7 @@
 //   levelId   a puzzle in the game (LEVELS)
 //   scene.json a LevelDef (with solution) that isn't in the game yet, e.g. from tools/gen
 //   --empty   run it WITHOUT the solution (does it really fail?)
+//   --port N  dev server port (default 5173, or $FILM_PORT)
 // Writes <out>-sheet.png (and <out>.mp4), prints the event feed.
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -16,20 +17,22 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
 const opt = (n, d) => (args.indexOf(n) >= 0 ? args[args.indexOf(n) + 1] : d);
-const pos = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1] === '--frames'));
+const pos = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--frames', '--port'].includes(args[i - 1])));
 const [what, secs = '6', out = 'film'] = pos;
 const frames = +opt('--frames', 12);
 const empty = flag('--empty');
+const PORT = opt('--port', process.env.FILM_PORT ?? '5173');
+const BASE = `http://localhost:${PORT}`;
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-await page.goto('http://localhost:5173/');
+await page.goto(`${BASE}/`);
 let url;
 if (what.endsWith('.json')) {
   const scene = JSON.parse(readFileSync(what, 'utf8'));
   if (empty) scene.solution = [];
   await page.evaluate((s) => localStorage.setItem('clatterworks.scene', JSON.stringify(s)), scene);
-  url = 'http://localhost:5173/?scene';
+  url = `${BASE}/?scene`;
 } else {
   await page.evaluate(async ({ id, empty }) => {
     const m = await import('/src/game/levels.ts');
@@ -37,7 +40,7 @@ if (what.endsWith('.json')) {
     if (!l) throw new Error(`no level ${id}`);
     localStorage.setItem('clatterworks.save.v1', JSON.stringify({ v: 1, era: 2, current: 'p', players: [{ id: 'p', name: 'Film', colour: '#E8553D', solved: Object.fromEntries(m.LEVELS.map((q) => [q.id, { parts: 1, at: 0 }])), layouts: { [id]: empty ? [] : m.solutionPlacements(l) } }] }));
   }, { id: what, empty });
-  url = `http://localhost:5173/#/play/${what}`;
+  url = `${BASE}/#/play/${what}`;
 }
 await page.goto(url);
 await page.reload();
