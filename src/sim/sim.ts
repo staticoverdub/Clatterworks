@@ -83,6 +83,7 @@ export interface PartRuntime {
   heldTicks?: number; // heavy plate: ticks it has been held down
   panel?: Id; // flap door: the swinging panel
   opened?: boolean; // flap door: unlocked
+  latched?: boolean; // flap door: swung (nearly) all the way open, and stays there
   openTick?: number;
   water?: number; // pail: kg of water in it
   pourTick?: number; // pail: last tick a tap's stream went into it
@@ -2123,6 +2124,17 @@ export class Sim {
         }
       } else if (d.type === 'flapdoor' && !rt.opened) {
         if ((d.openBy !== undefined && this.firedAll(d.openBy)) || (d.heldBy !== undefined && this.ropes.get(d.heldBy)?.cut)) this.openDoor(rt);
+      } else if (d.type === 'flapdoor' && rt.opened && !rt.latched && rt.joint) {
+        // Once it has swung most of the way, it latches open (a hatch that opens upward would
+        // otherwise fall shut again): from then on it can only move between 67.5° and 90°.
+        const q = this.b2.b2Body_GetRotation(rt.panel!);
+        const cosSwing = q.c * rotCos(d.rot) + q.s * rotSin(d.rot);
+        if (cosSwing < 0.38) {
+          rt.latched = true;
+          const swing = d.swing ?? defaultSwing(d.rot);
+          if (swing < 0) this.b2.b2RevoluteJoint_SetLimits(rt.joint, -6 * ROT_STEP_RAD, -4.5 * ROT_STEP_RAD);
+          else this.b2.b2RevoluteJoint_SetLimits(rt.joint, 4.5 * ROT_STEP_RAD, 6 * ROT_STEP_RAD);
+        }
       } else if (d.type === 'fan' && !rt.on && d.startBy) {
         if (this.firedAll(d.startBy)) {
           rt.on = true;

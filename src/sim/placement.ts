@@ -205,6 +205,12 @@ export function overlapping(level: Level, d: PartDef): string[] {
     if ((d.type === 'candle' && mountOf(level.parts, d)?.id === o.id) || (o.type === 'candle' && mountOf(level.parts, o)?.id === d.id)) continue;
     if (partsOverlap(d, o)) out.push(o.id);
   }
+  // A placed candle must stand on something (the floor, a shelf, a mouse's back…): flames don't float.
+  if (d.type === 'candle' && d.movable && d.y > 1.001 && !mountOf(level.parts, d)) {
+    const below = { ...d, y: d.y - 1 };
+    const held = level.parts.some((o) => o.id !== d.id && o.type !== 'goal' && o.type !== 'water' && o.type !== 'tune' && partsOverlap(below, o));
+    if (!held) out.push('air');
+  }
   // Must stay inside the room (floor at y = 0, walls at x = 0 and 16).
   for (const p of partPrims(d).map(rounded)) {
     for (const [x, y] of p.pts) {
