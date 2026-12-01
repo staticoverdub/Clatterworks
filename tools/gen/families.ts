@@ -3,7 +3,7 @@
 // Grid: 64 × 36 cells (1 cell = 0.25 m), y up. Planks are centred on (x, y).
 
 import type { PartDef, LinkDef } from '../../src/sim/level.ts';
-import type { BinSlot } from '../../src/game/levels.ts';
+import { flipDoor, type BinSlot } from '../../src/game/levels.ts';
 import { rng, type Candidate, type SearchSpace } from './judge.ts';
 
 export type { Lesson } from '../../src/game/levels.ts';
@@ -40,6 +40,11 @@ export function mirror(c: Candidate): Candidate {
       case 'tree': return { ...p, x: fx(p.x), dir: p.dir === 1 ? -1 : 1 };
       case 'dominoes': return { ...p, x: 64 - p.x - (p.n - 1) };
       case 'ball': return { ...p, x: fx(p.x), vx: p.vx ? -p.vx : p.vx };
+      case 'mouse': return { ...p, x: fx(p.x), dir: p.dir === 1 ? -1 : 1 };
+      case 'flipflap': return { ...p, x: fx(p.x), rot: fr(p.rot), dir: p.dir === 1 ? -1 : 1 };
+      case 'spring': return { ...p, x: fx(p.x), rot: fr(p.rot) };
+      case 'winch': return { ...p, x: fx(p.x), dir: (p.dir ?? 1) === 1 ? -1 : 1 };
+      case 'flapdoor': return { ...p, ...flipDoor(p, false), x: fx(p.x) };
       default: return { ...p, x: fx(p.x) };
     }
   });
@@ -49,9 +54,17 @@ export function mirror(c: Candidate): Candidate {
     if (t.type === 'plane') return { ...s, part: { ...t, dir: (t.dir === 1 ? -1 : 1) as 1 | -1 } };
     if (t.type === 'seesaw') return { ...s, part: { ...t, pivot: t.len - t.pivot } };
     if (t.type === 'fan') return { ...s, part: { ...t, dir: (t.dir === 1 ? -1 : 1) as 1 | -1 } };
+    if (t.type === 'mouse') return { ...s, part: { ...t, dir: (t.dir === 1 ? -1 : 1) as 1 | -1 } };
+    if (t.type === 'flipflap') return { ...s, part: { ...t, rot: fr(t.rot), dir: (t.dir === 1 ? -1 : 1) as 1 | -1 } };
+    if (t.type === 'spring') return { ...s, part: { ...t, rot: fr(t.rot) } };
+    if (t.type === 'winch') return { ...s, part: { ...t, dir: ((t.dir ?? 1) === 1 ? -1 : 1) as 1 | -1 } };
+    if (t.type === 'flapdoor') return { ...s, part: { ...t, ...flipDoor(t, false), x: t.x } };
     return s;
   });
-  const rotOf = (type: string, r: number) => (type === 'plank' || type === 'pin' || type === 'bar' || type === 'paper' || type === 'log' ? fr(r) : r);
+  // planks etc. and springs store an absolute tilt; a flip flap a quarter turn (+24 if flipped);
+  // everything else stores 0 or 12 (flipped from the bin), which mirroring leaves alone
+  const rotOf = (type: string, r: number) => (type === 'plank' || type === 'pin' || type === 'bar' || type === 'paper' || type === 'log' || type === 'spring' ? fr(r)
+    : type === 'flipflap' ? (r >= 24 ? 24 : 0) + fr(r % 24) : r);
   const search = c.search.map((s) => {
     const t = c.bin[s.slot].part;
     const type = t.type;
