@@ -158,12 +158,12 @@ const pickTheNote: Family = {
       ? 'Play a HIGH note! Pick the bar that sings the highest, and put it where the marble will roll over it.'
       : 'Play a LOW note! Pick the bar that sings the lowest, and put it where the marble will roll over it.', [
       plank('slide', sx, sy, sl, 22),
-      { id: 'marble', type: 'ball', x: 5, y: sy + 3.2, kind: 'marble' },
+      { id: 'marble', type: 'ball', x: 5, y: sy + 3.7, kind: 'marble' },
       wall('basketL', bx + 9, 0, 3),
       wall('basketR', bx + 17, 0, 3),
       tune([want]),
     ], bins,
-    [{ slot: 0, space: space(ex - 2, bx + 6, 3, sy - 3, [20, 21, 22, 23, 0]), hint: { x: bx, y: by, rot: 22 } }], { maxRandom: 0.3, minNudge: 0.6 });
+    [{ slot: 0, space: space(ex - 6, bx + 16, 2, sy - 2, [20, 21, 22, 23, 0]), hint: { x: bx, y: by, rot: 22 } }], { maxRandom: 0.3, minNudge: 0.6 });
     c.wrong = [[{ slot: 1, x: bx, y: by, rot: 22 }]];
     withSwap(c, 0, 2);
     return R.chance(0.5) ? mirror(c) : c;
@@ -182,16 +182,16 @@ const twoBells: Family = {
     const R = rng(seed);
     const bx = R.int(3, 7), by = R.int(30, 33);
     const k1 = R.int(16, 28), k2 = R.int(k1 + 12, 54);
-    const c = cand(`two-bells-${seed}`, 'music', 'Ring both bells! Use both planks: one for each bell.', [
-      { id: 'ball', type: 'ball', x: bx, y: by, kind: 'rubber' },
+    const c = cand(`two-bells-${seed}`, 'music', 'Ring both bells! One plank sends the ball to the high bell. Where will it fall after that? Catch it with the other plank and roll it to the low bell.', [
+      { id: 'ball', type: 'ball', x: bx, y: by, kind: 'bowling' },
       bell('bell1', k1, R.int(14, 22), R.int(5, 9)),
-      bell('bell2', k2, R.int(3, 10), R.int(0, 4)),
+      bell('bell2', k2, 1, R.int(0, 4)), // low: the ball rolls into it
       tune(['bell1', 'bell2']),
     ], [{ part: { type: 'plank', rot: 0, len: R.pick([8, 10]) }, count: 2 }],
     [
       { slot: 0, space: space(2, k1 + 2, 6, by - 3, [20, 21, 22, 23, 1, 2]), hint: { x: bx + 3, y: by - 8, rot: 22 } },
-      { slot: 0, space: space(k1 - 4, k2 + 2, 2, 22, [20, 21, 22, 23, 1, 2, 3]), hint: { x: (k1 + k2) >> 1, y: 8, rot: 22 } },
-    ], { maxRandom: 0.08, sample: 2000 });
+      { slot: 0, space: space(k1 - 14, k1 + 2, 2, 14, [20, 21, 22, 23, 1, 2, 3]), hint: { x: k1 - 7, y: 6, rot: 22 } },
+    ], { maxRandom: 0.15, minNudge: 0.6 });
     return R.chance(0.5) ? mirror(c) : c;
   },
 };
@@ -232,7 +232,7 @@ const tossDing: Family = {
 
 const doorbell: Family = {
   id: 'doorbell', set: 'music', count: 2, seed0: 276000,
-  titles: ['Doorbell', 'Wake-Up Call'],
+  titles: ['Doorbell', 'Ding-Dong, Hamster!'],
   lessons: [
     { word: 'Sound travels', text: 'When the bell rang, it shook the air, and the shaking travelled all the way to the hamster\'s ears. Sound is shaking air. Your bell was an alarm clock!', quiz: { q: 'What is sound?', a: ['Shaking air', 'Tiny balls', 'Light'] } },
   ],
@@ -256,7 +256,7 @@ const doorbell: Family = {
       [{ part: { type: 'spring', rot: 0, coils: 3 }, count: 1 }, { part: { type: 'bell', note: R.int(0, 7), hang: 3 }, count: 1, ids: ['bell'] }],
       [
         { slot: 0, space: space(sx - 3, sx + 3, 1, 1, [20, 21, 22, 23, 0, 1], 1), hint: { x: sx, y: 1, rot: 23 } },
-        { slot: 1, space: space(sx + 2, sx + 12, 10, 16, [0], 1), hint: { x: sx + 7, y: 14, rot: 0 } },
+        { slot: 1, space: space(sx + 2, sx + 12, 13, 17, [0], 1), hint: { x: sx + 7, y: 14, rot: 0 } },
       ], { maxRandom: 0.15, minNudge: 0.5 });
     c.links = links;
     c.wrong = [[{ slot: 0, x: sx, y: 0, rot: 0 }, { slot: 1, x: sx + 7, y: 14, rot: 0 }]];
@@ -302,20 +302,21 @@ const mouseBand: Family = {
   ],
   make(seed) {
     const R = rng(seed);
-    // A low bell hangs near one side. The wind-up mouse runs into things and turns round, so
-    // between the bell and a drum it plays them in turn, until its spring runs down (8 s).
-    // The tune is bell, drum, bell: the mouse must set off toward the bell.
+    // A low bell hangs near one side and a drum stands further along. The wind-up mouse runs
+    // into things and turns round, so between them it plays them in turn, until its spring runs
+    // down (8 s): time for three bumps, not four. The tune is bell, drum, bell, so the mouse must
+    // set off toward the bell. (A placed drum let the mouse shuttle in a tiny gap either way, so
+    // the drum is fixed: this is a one-part "which way, and where to start" puzzle.)
     const kx = R.int(8, 14);
     const d = R.int(16, 18); // bell to drum: far enough that the mouse only has time for three bumps
-    const c = cand(`mouse-band-${seed}`, 'music', 'Play ding, boom, ding! The wind-up mouse turns round when it bumps into something. Put down the drum, and the mouse facing the right way. It only runs for a little while!', [
+    const c = cand(`mouse-band-${seed}`, 'music', 'Play ding, boom, ding! The wind-up mouse turns round when it bumps into something. Which way must it face? Hurry: it only runs for a little while!', [
       { id: 'bell', type: 'bell', x: kx, y: 3, note: R.int(0, 7), hang: 32.9 },
+      { id: 'drum', type: 'drum', x: kx + d, y: 0 },
       tune(['bell', 'drum', 'bell'], true),
-    ], [{ part: { type: 'mouse', dir: 1 }, count: 1 }, { part: { type: 'drum' }, count: 1, ids: ['drum'] }],
-    [
-      { slot: 0, space: space(kx + 3, kx + d - 3, 0, 0, [0, 12], 1), hint: { x: kx + 4, y: 0, rot: 12 } },
-      { slot: 1, space: space(kx + 6, kx + 24, 0, 0, [0], 1), hint: { x: kx + d, y: 0, rot: 0 } },
-    ], { maxRandom: 0.15, minNudge: 0.5 });
-    c.wrong = [[{ slot: 0, x: kx + 4, y: 0, rot: 0 }, { slot: 1, x: kx + d, y: 0, rot: 0 }]];
+    ], [{ part: { type: 'mouse', dir: 1 }, count: 1 }],
+    [{ slot: 0, space: space(kx + 3, kx + d - 3, 0, 0, [0, 12], 1), hint: { x: kx + 4, y: 0, rot: 12 } }],
+    { maxRandom: 0.4, minNudge: 0.5 }); // half the random tries face the right way: the flip is the puzzle
+    c.wrong = [[{ slot: 0, x: kx + 4, y: 0, rot: 0 }]];
     return R.chance(0.5) ? mirror(c) : c;
   },
 };
@@ -375,18 +376,18 @@ const loudAndSoft: Family = {
     // from the right: too soft to ring. The player's marble must come in fast from the left.
     const hs = R.int(5, 9), kx = R.int(32, 42);
     const kb = hs + 0.6; // lip bottom
-    const roof = kb + 4;
+    const roof = hs + 5;
     const mount = kb + 2.25;
-    const c = cand(`loud-and-soft-${seed}`, 'music', 'Listen: the little marble rolls into the bell too gently to ring it. Drop your marble from high up and use the plank to send it into the bell FAST!', [
+    const c = cand(`loud-and-soft-${seed}`, 'music', 'Listen: the little marble rolls into the bell too gently to ring it. Use the plank as a ramp and send your marble into the bell FAST!', [
       plank('shelf', kx - 4, hs, 26, 0),
       plank('roof', kx, roof + 0.25, 10, 0),
-      { id: 'bell', type: 'bell', x: kx, y: mount, note: R.int(0, 7), hang: roof - mount },
-      { id: 'slow', type: 'ball', x: kx + 4, y: hs + 0.7, kind: 'marble', vx: -0.4 },
+      { id: 'bell', type: 'bell', x: kx, y: mount, note: R.int(0, 7), hang: roof - mount - 0.4 },
+      { id: 'slow', type: 'ball', x: kx + 4, y: hs + 0.8, kind: 'marble', vx: -0.4 },
       tune(['bell']),
     ], [{ part: { type: 'ball', kind: 'marble' }, count: 1 }, { part: { type: 'plank', rot: 0, len: 12 }, count: 1 }],
     [
-      { slot: 0, space: space(kx - 22, kx - 10, roof + 8, 34, [0], 2), hint: { x: kx - 16, y: 30, rot: 0 } },
-      { slot: 1, space: space(kx - 20, kx - 6, hs + 2, hs + 10, [20, 21, 22, 23]), hint: { x: kx - 12, y: hs + 4, rot: 22 } },
+      { slot: 0, space: space(kx - 30, kx - 2, roof + 4, 34, [0], 2), hint: { x: kx - 16, y: 30, rot: 0 } },
+      { slot: 1, space: space(kx - 26, kx - 4, hs + 2, hs + 14, [20, 21, 22, 23]), hint: { x: kx - 12, y: hs + 4, rot: 22 } },
     ], { maxRandom: 0.25, minNudge: 0.5 });
     return R.chance(0.5) ? mirror(c) : c;
   },
@@ -429,7 +430,7 @@ const encore: Family = {
       [
         { slot: 0, space: space(sl, kx + 4, 0, 0, [0], 1), hint: { x: sl + 4, y: 0, rot: 0 } },
         { slot: 1, space: space(dx - 2, dx + 10, dy - 12, dy - 4, [21, 22, 23]), hint: { x: dx + 5, y: dy - 8, rot: 22 } },
-        { slot: 2, space: space(dx + 4, hx - 4, 0, 0, [0], 1), hint: { x: dx + 14, y: 0, rot: 0 } },
+        { slot: 2, space: space(dx + 6, hx - 5, 0, 0, [0], 1), hint: { x: dx + 16, y: 0, rot: 0 } },
       ], { maxRandom: 0.1, minNudge: 0.5 });
     c.links = [
       { id: 'belt', type: 'belt', from: 'hamster', to: 'winch' },
@@ -439,5 +440,4 @@ const encore: Family = {
   },
 };
 
-export const MUSIC_FAMILIES: Family[] = [ding, boomDing, scale, pickTheNote, twoBells, tossDing, doorbell, drumRoll, mouseBand, marbleMelody, loudAndSoft, encore];
-void catapultScene; void goal; void plank; void withSwap; void variant;
+export const MUSIC_FAMILIES: Family[] = [ding, boomDing, scale, pickTheNote, twoBells, tossDing, drumRoll, loudAndSoft, mouseBand, doorbell, marbleMelody, encore];

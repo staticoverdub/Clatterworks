@@ -334,36 +334,22 @@ const splashDown: Family = {
   ],
   make(seed) {
     const R = rng(seed);
-    const plus = variant(seed, this.seed0) === 1;
     // a slide down from the top left; the pail on its pulley further right
     const sy = R.int(22, 26); // slide's low end
     const sl = 14;
     const sxEnd = R.int(14, 18);
-    const parts: PartDef[] = [plank('slide', sxEnd - 6, sy + 3.5, sl, 22)];
-    if (!plus) {
-      const px = sxEnd + R.int(7, 10), py = R.int(9, 12);
-      const lift = pailLift(px, py);
-      parts.push(...lift.parts);
-      const c = cand(`splash-down-${seed}`, 'water', 'This is a water balloon! Fill the pail with its water, so the pail gets heavy. Let the balloon roll down the slide, and put the pin where it will pop it right over the pail.', parts,
-        [{ part: { type: 'waterballoon' }, count: 1 }, { part: { type: 'pin', rot: 0 }, count: 1 }],
-        [
-          { slot: 0, space: space(sxEnd - 12, sxEnd - 6, sy + 5, sy + 9, [0], 1), hint: { x: sxEnd - 10, y: sy + 8, rot: 0 } },
-          { slot: 1, space: space(sxEnd - 4, px + 8, 2, sy + 4, [0, 21, 22, 23, 1, 2, 3]), hint: { x: px - 2, y: py + 8, rot: 0 } },
-        ], { maxRandom: 0.25, minNudge: 0.5 });
-      c.links = lift.links;
-      return R.chance(0.5) ? flip(c) : c;
-    }
-    // Version 2: the balloon is already on the slide, and the pail is far away: steer it there.
-    const px = sxEnd + R.int(18, 24), py = R.int(9, 12);
-    if (px > 56) return null;
+    // (a version where the balloon starts on the slide and a plank steers it was dropped: the
+    // balloon flew into the pail so hard that it burst without the pin)
+    const px = sxEnd + R.int(7, 10), py = R.int(9, 12);
     const lift = pailLift(px, py);
-    parts.push({ id: 'wb', type: 'waterballoon', x: sxEnd - 11, y: sy + 8.3 }, ...lift.parts);
-    const c = cand(`splash-down-${seed}`, 'water', 'The water balloon will roll down the slide. Steer it toward the pail with the plank, and pop it with the pin right over the pail. The water will make the pail heavy!', parts,
-      [{ part: { type: 'plank', rot: 0, len: 12 }, count: 1 }, { part: { type: 'pin', rot: 0 }, count: 1 }],
-      [
-        { slot: 0, space: space(sxEnd, px - 6, sy - 8, sy - 1, [0, 21, 22, 23, 1]), hint: { x: sxEnd + 6, y: sy - 4, rot: 23 } },
-        { slot: 1, space: space(px - 6, px + 1, py + 4, sy - 2, [0, 21, 22, 23, 1, 2, 3], 1), hint: { x: px - 2, y: py + 7, rot: 0 } },
-      ], { maxRandom: 0.15, minNudge: 0.5 });
+    const c = cand(`splash-down-${seed}`, 'water', 'This is a water balloon! Fill the pail with its water, so the pail gets heavy. Let the balloon roll down the slide, and put the pin where it will pop it right over the pail.', [
+      plank('slide', sxEnd - 6, sy + 3.5, sl, 22),
+      ...lift.parts,
+    ], [{ part: { type: 'waterballoon' }, count: 1 }, { part: { type: 'pin', rot: 0 }, count: 1 }],
+    [
+      { slot: 0, space: space(sxEnd - 12, sxEnd - 9, sy + 7, sy + 9, [0], 1), hint: { x: sxEnd - 10, y: sy + 8, rot: 0 } },
+      { slot: 1, space: space(sxEnd - 4, px + 8, 2, sy + 4, [0, 21, 22, 23, 1, 2, 3]), hint: { x: px - 2, y: py + 8, rot: 0 } },
+    ], { maxRandom: 0.25, minNudge: 0.5 });
     c.links = lift.links;
     return R.chance(0.5) ? flip(c) : c;
   },
@@ -418,18 +404,18 @@ const waterWinch: Family = {
     // wheel under the tap and the winch over the well, and make them turn the same way.
     const tx = R.int(8, 18), ty = R.int(24, 30);
     const wx = R.int(tx + 16, 50); // the well's middle
-    const wh = R.int(10, 14);
+    const wh = R.int(16, 19); // deep: a winch off to the side drags the star into the wall
     const left = R.chance(0.5); // tap over the wheel's left or right side
     const c = cand(`water-winch-${seed}`, 'water', 'The star is stuck down the well! Put the paddle wheel under the tap and the winch over the well. The water turns the wheel, the belt turns the winch. Which way must they turn?', [
       { id: 'tap', type: 'spout', x: tx, y: ty },
       wall('wellL', wx - 2.5, 0, wh),
       wall('wellR', wx + 2.5, 0, wh),
       { id: 'star', type: 'crate', x: wx, y: 1, star: true },
-      goal(wx - 3, wh + 4, 6, 8, 'star'),
+      goal(wx - 3, wh + 3, 6, 7, 'star'),
     ], [{ part: { type: 'waterwheel' }, count: 1, ids: ['wheel'] }, { part: { type: 'winch' }, count: 1, ids: ['winch'] }],
     [
       { slot: 0, space: space(tx - 6, tx + 6, 4, 4, [0], 1), hint: { x: left ? tx + 2 : tx - 2, y: 4, rot: 0 } },
-      { slot: 1, space: space(wx - 7, wx + 7, 27, 33, [0, 12], 1), hint: { x: left ? wx - 1 : wx + 1, y: 32, rot: left ? 12 : 0 } },
+      { slot: 1, space: space(wx - 3, wx + 3, 29, 33, [0, 12], 1), hint: { x: left ? wx - 1 : wx + 1, y: 32, rot: left ? 12 : 0 } },
     ], { maxRandom: 0.15, minNudge: 0.6 });
     c.links = [
       { id: 'belt', type: 'belt', from: 'wheel', to: 'winch' },
@@ -445,7 +431,7 @@ const waterWinch: Family = {
 
 const rainMaker: Family = {
   id: 'rain-maker', set: 'water', count: 2, seed0: 260000,
-  titles: ['Rain Maker', 'Special Delivery'],
+  titles: ['Rain Maker', 'Water Balloon Express'],
   lessons: [
     { word: 'Machines', text: 'Tap, paddle wheel, belt, conveyor, pin, pail, pulley! Each part passed the job to the next one, and water did the work all the way: it turned the wheel, then it filled the pail.', quiz: { q: 'What turned the paddle wheel?', a: ['Falling water', 'The conveyor', 'A balloon'] } },
   ],
@@ -454,9 +440,10 @@ const rainMaker: Family = {
     // tap (on) → the player's paddle wheel → belt → conveyor carries a water balloon to its end →
     // it drops onto the player's pin over the pail → the pail gets heavy → the star weight rises.
     const tx = R.int(6, 12), ty = R.int(26, 30);
-    const cx = R.int(18, 22), cy = R.int(18, 22), clen = R.int(12, 16);
+    const py = R.int(6, 9);
+    const cx = R.int(18, 22), cy = py + R.int(5, 6), clen = R.int(12, 16); // too short a drop to burst the balloon by itself
     const end = cx + clen;
-    const px = end + R.int(4, 6), py = R.int(6, 9);
+    const px = end + R.int(3, 4);
     if (px + 4 > 62) return null;
     const lift = pailLift(px, py);
     const c = cand(`rain-maker-${seed}`, 'water', 'Make it rain on the pail! The tap\'s water can turn the paddle wheel, the wheel runs the conveyor, and the conveyor carries the water balloon. Then pop it over the pail!', [
@@ -467,8 +454,8 @@ const rainMaker: Family = {
       ...lift.parts,
     ], [{ part: { type: 'waterwheel' }, count: 1, ids: ['wheel'] }, { part: { type: 'pin', rot: 0 }, count: 1 }],
     [
-      { slot: 0, space: space(tx - 3, tx + 3, 4, 4, [0], 1), hint: { x: tx - 2, y: 4, rot: 0 } },
-      { slot: 1, space: space(end - 2, px + 1, py + 4, cy - 3, [0, 21, 22, 23, 1, 2, 3], 1), hint: { x: px - 2, y: py + 8, rot: 0 } },
+      { slot: 0, space: space(tx - 5, cx - 3, 4, 4, [0], 1), hint: { x: tx - 2, y: 4, rot: 0 } },
+      { slot: 1, space: space(end - 8, px + 6, py + 2, cy + 6, [0, 21, 22, 23, 1, 2, 3], 1), hint: { x: px, y: py + 4, rot: 0 } },
     ], { maxRandom: 0.1, minNudge: 0.5 });
     c.links = [{ id: 'belt', type: 'belt', from: 'wheel', to: 'conveyor' }, ...lift.links];
     c.wrong = [[{ slot: 0, x: tx + 2, y: 4, rot: 0 }, { slot: 1, x: px - 2, y: py + 8, rot: 0 }]];
