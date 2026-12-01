@@ -335,12 +335,12 @@ const splashDown: Family = {
   make(seed) {
     const R = rng(seed);
     // a slide down from the top left; the pail on its pulley further right
-    const sy = R.int(22, 26); // slide's low end
+    const sy = R.int(18, 26); // slide's low end
     const sl = 14;
-    const sxEnd = R.int(14, 18);
+    const sxEnd = R.int(12, 26);
     // (a version where the balloon starts on the slide and a plank steers it was dropped: the
     // balloon flew into the pail so hard that it burst without the pin)
-    const px = sxEnd + R.int(7, 10), py = R.int(9, 12);
+    const px = sxEnd + R.int(5, 6), py = R.int(9, 12); // the balloon sails high over the pail: it only bursts on the pin
     const lift = pailLift(px, py);
     const c = cand(`splash-down-${seed}`, 'water', 'This is a water balloon! Fill the pail with its water, so the pail gets heavy. Let the balloon roll down the slide, and put the pin where it will pop it right over the pail.', [
       plank('slide', sxEnd - 6, sy + 3.5, sl, 22),
@@ -348,7 +348,7 @@ const splashDown: Family = {
     ], [{ part: { type: 'waterballoon' }, count: 1 }, { part: { type: 'pin', rot: 0 }, count: 1 }],
     [
       { slot: 0, space: space(sxEnd - 12, sxEnd - 9, sy + 7, sy + 9, [0], 1), hint: { x: sxEnd - 10, y: sy + 8, rot: 0 } },
-      { slot: 1, space: space(sxEnd - 4, px + 8, 2, sy + 4, [0, 21, 22, 23, 1, 2, 3]), hint: { x: px - 2, y: py + 8, rot: 0 } },
+      { slot: 1, space: space(sxEnd - 8, px + 14, 2, sy + 6, [0, 22, 2]), hint: { x: px - 2, y: sy - 3, rot: 0 } },
     ], { maxRandom: 0.25, minNudge: 0.5 });
     c.links = lift.links;
     return R.chance(0.5) ? flip(c) : c;
@@ -455,7 +455,7 @@ const rainMaker: Family = {
     ], [{ part: { type: 'waterwheel' }, count: 1, ids: ['wheel'] }, { part: { type: 'pin', rot: 0 }, count: 1 }],
     [
       { slot: 0, space: space(tx - 5, cx - 3, 4, 4, [0], 1), hint: { x: tx - 2, y: 4, rot: 0 } },
-      { slot: 1, space: space(end - 8, px + 6, py + 2, cy + 6, [0, 21, 22, 23, 1, 2, 3], 1), hint: { x: px, y: py + 4, rot: 0 } },
+      { slot: 1, space: space(end - 8, px + 6, py + 2, cy + 6, [0, 22, 2]), hint: { x: px, y: py + 4, rot: 0 } },
     ], { maxRandom: 0.1, minNudge: 0.5 });
     c.links = [{ id: 'belt', type: 'belt', from: 'wheel', to: 'conveyor' }, ...lift.links];
     c.wrong = [[{ slot: 0, x: tx + 2, y: 4, rot: 0 }, { slot: 1, x: px - 2, y: py + 8, rot: 0 }]];

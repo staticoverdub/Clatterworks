@@ -270,24 +270,29 @@ const drumRoll: Family = {
   id: 'drum-roll', set: 'music', count: 2, seed0: 277000,
   titles: ['Drum Roll', 'Boom Boom Boom'],
   lessons: [
-    { word: 'Bouncing back', text: 'The wall sent the ball back, so it hit the drum again and again. Each bounce was a little lower, because some of its energy turned into sound.', quiz: { q: 'Why did each bounce get lower?', a: ['Energy turned into sound', 'The drum got smaller', 'Gravity got stronger'] } },
+    { word: 'Bouncing back', text: 'The bouncy ball kept coming back down on the drum, and the walls of the pit kept it from bouncing away. It hit the drum again and again. Each bounce was a little lower, because some of its energy turned into sound.', quiz: { q: 'Why did each bounce get lower?', a: ['Energy turned into sound', 'The drum got smaller', 'Gravity got stronger'] } },
   ],
   make(seed) {
     const R = rng(seed);
     const n = variant(seed, this.seed0) === 0 ? 3 : 4;
-    // a ball rolls off a shelf and out over the open floor: one bounce on a drum sends it flying
-    // away. A wall stood up beyond the drum sends it back for more.
-    const sh = R.int(12, 18), sl = R.int(8, 12);
-    const vx = R.pick([2, 2.5]);
-    const c = cand(`drum-roll-${seed}`, 'music', `Drum roll, please! The drum must go boom ${n === 3 ? 'three' : 'four'} times. Put the drum where the ball lands, and stand the plank up as a wall to send it back again and again.`, [
+    // A ball rolls off a high shelf. Further on is a drum pit: a narrow well with tall walls. The
+    // plank must throw the ball into the pit, and the drum must stand at its bottom: the walls send
+    // the ball back again and again, so it keeps bouncing on the drum. Boom, boom, boom!
+    const sh = R.int(18, 24), sl = R.int(6, 12);
+    const px = sl + R.int(16, 24); // the pit's middle
+    if (px + 5 > 62) return null;
+    const pw = 3.5; // half the pit's width, inside
+    const c = cand(`drum-roll-${seed}`, 'music', `Drum roll, please! The drum must go boom ${n === 3 ? 'three' : 'four'} times. Put the drum at the bottom of the pit, and use the plank to send the ball in. The walls will send it back to the drum again and again!`, [
       plank('shelf', sl / 2, sh, sl, 0),
-      { id: 'ball', type: 'ball', x: 2, y: sh + 1.6, kind: 'rubber', vx },
+      { id: 'ball', type: 'ball', x: 2, y: sh + 1.6, kind: 'rubber', vx: 1.5 },
+      wall('pitL', px - pw - 0.5, 0, 8),
+      wall('pitR', px + pw + 0.5, 0, 12),
       tune(Array(n).fill('drum')),
     ], [{ part: { type: 'drum' }, count: 1, ids: ['drum'] }, { part: { type: 'plank', rot: 0, len: 12 }, count: 1 }],
     [
-      { slot: 0, space: space(sl, sl + 14, 0, 0, [0], 1), hint: { x: sl + 6, y: 0, rot: 0 } },
-      { slot: 1, space: space(sl + 6, sl + 20, 5, 7, [6, 5, 7], 1), hint: { x: sl + 12, y: 6, rot: 6 } },
-    ], { maxRandom: 0.25, minNudge: 0.5, sample: 300 });
+      { slot: 0, space: space(px - 2, px + 2, 0, 0, [0], 1), hint: { x: px, y: 0, rot: 0 } },
+      { slot: 1, space: space(sl, px - 6, 8, sh - 2, [20, 21, 22, 23]), hint: { x: px - 13, y: sh - 7, rot: 22 } },
+    ], { maxRandom: 0.15, minNudge: 0.5 });
     return R.chance(0.5) ? mirror(c) : c;
   },
 };
@@ -406,9 +411,9 @@ const encore: Family = {
     // ball → the player's drum (boom) → up into the bell (ding) → the bell opens a trapdoor → a
     // marble drops onto the player's bar (ting) → rolls into the player's bowl → the hamster wakes
     // → its winch lifts the star. The tune and the star both count.
-    const sh = R.int(19, 22), sl = R.int(8, 10);
+    const sh = R.int(17, 24), sl = R.int(6, 12);
     const kx = sl + R.int(10, 12), kb = R.int(Math.round(sh * 0.7), Math.round(sh * 0.76));
-    const dx = R.int(28, 31), dy = R.int(26, 28); // trapdoor hinge (left end)
+    const dx = R.int(26, 33), dy = R.int(24, 29); // trapdoor hinge (left end)
     const hx = 53;
     const wx = 60;
     const parts: PartDef[] = [
