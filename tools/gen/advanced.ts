@@ -302,9 +302,9 @@ const toolbox: Family = {
   make(seed) {
     const R = rng(seed);
     const sy = R.int(6, 8); // start shelf, from x 1 to 7, sloping right
-    const wx = R.int(16, 18), wh = R.int(10, 12); // tall wall
+    const wx = R.int(16, 18), wh = R.int(10, 13); // tall wall
     const gx = wx + R.int(4, 5), ry = R.int(8, 9); // the low roof: from gx to the right wall, at ry
-    const d0 = gx + R.int(8, 10); // the den: a low roof from d0 to the right wall, a balloon stuck in its doorway
+    const near = R.int(8, 10), far = R.int(14, 16), d0 = gx + (seed % 2 ? far : near); // odd seeds: a deeper hall before the den // the den: a low roof from d0 to the right wall, a balloon stuck in its doorway
     const sh = plank('shelf', 4, sy, 7, 23);
     const parts: PartDef[] = [
       sh, ballOn('ball', sh, 2.5, 'rubber'),
@@ -327,7 +327,7 @@ const toolbox: Family = {
       [
         { slot: 0, space: space(8, wx - 3, 0, 0, [23, 0], 1), hint: { x: 11, y: 0, rot: 0 } },
         { slot: 1, space: space(wx + 2, gx + 6, ry + 3, wh + 6, [3, 4, 5, 6], 1), hint: { x: gx + 1, y: ry + 7, rot: 5 } },
-        { slot: 2, space: space(wx + 1, gx + 8, 0, 0, [0, 12], 1), hint: { x: wx + 2, y: 0, rot: 0 } },
+        { slot: 2, space: space(wx + 1, d0 - 3, 0, 0, [0, 12], 1), hint: { x: wx + 2, y: 0, rot: 0 } },
       ], { maxRandom: 0.1, sample: 2000 });
     return maybeMirror(R, c);
   },
