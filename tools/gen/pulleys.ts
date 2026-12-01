@@ -77,13 +77,13 @@ const openSesame: Family = {
 };
 
 // 3.6 Heavier Wins (introduces the Pail): a big pulley with the star weight on one side and nothing on the other. The
-// player hangs the pail on the empty side and chooses what to put in it: only the bowling ball makes the pail heavier
+// player hangs the pail on the empty side and chooses what to put in it: only the steel ball makes the pail heavier
 // than the weight (decoys: marble, rubber ball), so the pail sinks and the star rises to the high goal.
 const heavierWins: Family = {
   id: 'heavier-wins', set: 'pulleys', count: 2, seed0: 120200,
   titles: ['Heavier Wins', 'Tug of War'],
   lessons: [
-    { word: 'Heavier wins', text: 'A pulley is like a tug of war between its two sides. The heavier side pulls down, and that lifts the lighter side up.', quiz: { q: 'On a pulley, which side goes down?', a: ['The heavier side', 'The lighter side', 'The left side'] } },
+    { word: 'Heavier wins', text: 'A pulley is like a tug of war between its two sides. The heavier side pulls down, and that lifts the lighter side up. The little steel ball is small, but it is heavy!', quiz: { q: 'On a pulley, which side goes down?', a: ['The heavier side', 'The lighter side', 'The left side'] } },
   ],
   make(seed) {
     const R = rng(seed);
@@ -99,15 +99,15 @@ const heavierWins: Family = {
       [
         { part: { type: 'pail' }, count: 1, ids: ['pail'] },
         { part: { type: 'ball', kind: 'marble' }, count: 1 },
-        { part: { type: 'ball', kind: 'bowling' }, count: 1 },
+        { part: { type: 'ball', kind: 'steel' }, count: 1 },
         { part: { type: 'ball', kind: 'rubber' }, count: 1 },
       ],
       [
-        { slot: 0, space: space(px - 8, px, 4, pyl - 8, [0], 1), hint: { x: px - 2, y: ph, rot: 0 } },
-        { slot: 2, space: space(px - 8, px, 4, pyl - 4, [0], 1), hint: { x: px - 2, y: ph + 3, rot: 0 } },
+        { slot: 0, space: space(px - 8, px, 4, pyl - 8, [0]), hint: { x: px - 2, y: ph, rot: 0 } },
+        { slot: 2, space: space(px - 8, px, 4, pyl - 4, [0]), hint: { x: px - 2, y: ph + 4, rot: 0 } },
       ], { maxRandom: 0.15, sample: 200, wrongSwap: [2, 1] } as Partial<Candidate>);
     c.links = [{ id: 'rope', type: 'pulleyRope', pulley: 'pulley', a: 'pail', b: 'star' }];
-    c.wrong = [[{ slot: 0, x: px - 2, y: ph, rot: 0 }, { slot: 3, x: px - 2, y: ph + 3, rot: 0 }]];
+    c.wrong = [[{ slot: 0, x: px - 2, y: ph, rot: 0 }, { slot: 3, x: px - 2, y: ph + 4, rot: 0 }]];
     return R.chance(0.5) && !NOMIRROR ? mirror(c) : c;
   },
 };
