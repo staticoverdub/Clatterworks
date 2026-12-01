@@ -95,7 +95,7 @@ const pinAlley: Family = {
 // 10.5 Bumper: a spring turned on its side against the far wall fires the bowling ball back, fast,
 // up the player's launch ramp and over the wall in front of the goal.
 const bumper: Family = {
-  id: 'bumper', set: SET, count: 2, seed0: 232000,
+  id: 'wall-kick', set: SET, count: 2, seed0: 232000,
   titles: ['Bumper', 'Boomerang Ball', 'Back Atcha'],
   lessons: [
     { word: 'Bumper', text: 'A bumper is a spring standing sideways. When the ball squashed it, the spring pushed back hard and sent the ball zooming the other way.',
@@ -169,7 +169,7 @@ const teamWeight: Family = {
 // the top shelf by itself; two planks zigzag it back and forth so it rolls over B on the floor too.
 const twoButtons: Family = {
   id: 'two-buttons', set: SET, count: 2, seed0: 234000,
-  titles: ['One Ball, Two Buttons', 'Double Click', 'Both Keys'],
+  titles: ['One Ball, Two Buttons', 'Both Keys', 'Two to Open'],
   lessons: [
     { word: 'Both at once', text: 'This door needed two switches, like a lock with two keys. Pressing just one did nothing. Both had to be pressed.',
       quiz: { q: 'How many buttons did the door need?', a: ['Two', 'One', 'Three'] } },

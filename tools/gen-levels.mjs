@@ -46,7 +46,7 @@ if (!isMainThread) {
   const triesMul = ti >= 0 ? +args[ti + 1] : 3;
   const only = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--tries');
   const fams = FAMILIES.filter((f) => !only.length || only.includes(f.id));
-  const OUT = 'src/game/levels-gen.ts';
+  const OUT = process.env.GEN_OUT ?? 'src/game/levels-gen.ts'; // GEN_OUT: write elsewhere (e.g. a second run in parallel)
   let kept = {};
   if (only.length && existsSync(OUT)) kept = JSON.parse(/\/\*DATA\*\/([\s\S]*)\/\*END\*\//.exec(readFileSync(OUT, 'utf8'))[1]);
 
