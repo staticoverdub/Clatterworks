@@ -80,7 +80,8 @@ export function quizScript(l: Lesson): string {
   const tidy = (t: string) => t.replace(/[.!?]+$/, '');
   const last = tidy(a[a.length - 1]);
   const lower = /^[A-Z][a-z]/.test(last) && !/^I\b/.test(last) ? last[0].toLowerCase() + last.slice(1) : last;
-  return `${qz.q} Is it… ${a.slice(0, -1).map(tidy).join('? ')}? Or ${lower}?`;
+  // a question ending "called a…" runs straight into its answers
+  return `${qz.q}${/…$/.test(qz.q) ? '' : ' Is it…'} ${a.slice(0, -1).map(tidy).join('? ')}? Or ${lower}?`;
 }
 
 /** The narrator file for a lesson's question (question, then the answers in button order). */
