@@ -9,7 +9,7 @@ import { DT, Sim } from './sim/sim.ts';
 import { normRot } from './sim/rot.ts';
 import { PPM, STAGE_H, STAGE_W, View, artForPart, loadLevelArt, partBoundsPx, sy } from './render/view.ts';
 import { overlapping } from './sim/placement.ts';
-import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, flipDoor, timerSecs, solutionPlacements, lessonKey, quizKey, quizOrder, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
+import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, flipDoor, timerSecs, solutionPlacements, lessonKey, quizKey, quizOrder, quizScript, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
 import * as progress from './game/progress.ts';
 import { SET_NAMES, buildTitleHamster, maker, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
 import { plankArt } from './art/parts.ts';
@@ -288,7 +288,7 @@ function showLesson(lv: LevelDef, gate: boolean, onHeard: () => void) {
     void sound.speak(key, () => {
       say.classList.remove('talking');
       then?.();
-    });
+    }, lv.lesson!.text);
   };
   say.onclick = (e) => {
     e.stopPropagation();
@@ -296,7 +296,7 @@ function showLesson(lv: LevelDef, gate: boolean, onHeard: () => void) {
     if (say.classList.contains('talking') && heard) sound.stopSpeaking();
     else talk(heard ? undefined : finish);
   };
-  void sound.hasVoice(key).then((has) => {
+  void sound.canSpeak(key).then((has) => {
     say.hidden = !has;
     if (!gate) return onHeard();
     // Wait for the win jingle, then read it; without a voice, give them time to read it.
@@ -338,8 +338,8 @@ function showQuiz(lv: LevelDef, onRight: () => void) {
       const box = $('lesson');
       box.classList.add('listening');
       const again = () => { box.classList.remove('listening'); lock(false); $('quiz-note').textContent = 'Try again!'; };
-      void sound.hasVoice(lessonKey(lv.lesson!)).then((has) => {
-        if (has && sound.mode !== 'off') void sound.speak(lessonKey(lv.lesson!), again);
+      void sound.canSpeak(lessonKey(lv.lesson!)).then((has) => {
+        if (has && sound.mode !== 'off') void sound.speak(lessonKey(lv.lesson!), again, lv.lesson!.text);
         else lessonTimer = window.setTimeout(again, readTime(lv.lesson!.text) * 700);
       });
     };
@@ -348,8 +348,8 @@ function showQuiz(lv: LevelDef, onRight: () => void) {
   }
   host.hidden = false;
   lock(true);
-  void sound.hasVoice(key).then((has) => {
-    if (has && sound.mode !== 'off') void sound.speak(key, () => lock(false));
+  void sound.canSpeak(key).then((has) => {
+    if (has && sound.mode !== 'off') void sound.speak(key, () => lock(false), quizScript(lv.lesson!));
     else lessonTimer = window.setTimeout(() => lock(false), 1200);
   });
   host.scrollIntoView?.({ block: 'nearest' });

@@ -335,7 +335,7 @@ class Sound {
   // ---------- narrator ----------
 
   private voices: Set<string> | null = null;
-  private voiceNow: { src: AudioBufferSourceNode; done: () => void } | null = null;
+  private voiceNow: { src: AudioBufferSourceNode | null; done: () => void } | null = null;
 
   /** Is there a recorded lesson for this key? (public/audio/voice/voice.json lists them) */
   async hasVoice(key: string): Promise<boolean> {
@@ -350,11 +350,20 @@ class Sound {
     return this.voices.has(key);
   }
 
-  /** Read a lesson aloud (music dips while the narrator talks). Calls onEnd when finished or stopped. */
-  async speak(key: string, onEnd: () => void = () => {}) {
+  /** Can this line be read aloud: a recording, or the device's own speech voice as a stand-in. */
+  async canSpeak(key: string): Promise<boolean> {
+    return (await this.hasVoice(key)) || typeof speechSynthesis !== 'undefined';
+  }
+
+  /**
+   * Read a line aloud (music dips while the narrator talks). Calls onEnd when finished or stopped.
+   * Uses the narrator's recording if there is one, else the device's speech voice reads `text`.
+   */
+  async speak(key: string, onEnd: () => void = () => {}, text?: string) {
     this.stopSpeaking();
     const ctx = this.ctx;
-    if (!ctx || this.mode === 'off' || !(await this.hasVoice(key))) return onEnd();
+    if (!ctx || this.mode === 'off') return onEnd();
+    if (!(await this.hasVoice(key))) return text ? this.say(key, text, onEnd) : onEnd();
     try {
       const res = await fetch(`${BASE}audio/voice/${key}.mp3`);
       const buf = await ctx.decodeAudioData(await res.arrayBuffer());
@@ -379,10 +388,43 @@ class Sound {
     }
   }
 
+  /** The device's speech voice (Chromebooks have good ones), for lines not recorded yet. */
+  private say(key: string, text: string, onEnd: () => void) {
+    if (typeof speechSynthesis === 'undefined') return onEnd();
+    const u = new SpeechSynthesisUtterance(text.replace(/…/g, ','));
+    const voices = speechSynthesis.getVoices();
+    const pick = (re: RegExp) => voices.find((v) => re.test(v.lang) && /female|samantha|google uk english female|karen|moira|serena/i.test(v.name)) ?? voices.find((v) => re.test(v.lang));
+    const v = pick(/^en-GB/i) ?? pick(/^en/i);
+    if (v) u.voice = v;
+    u.lang = v?.lang ?? 'en-GB';
+    u.rate = 0.92;
+    u.pitch = 1.05;
+    let finished = false;
+    // (some browsers never fire onend for long lines: don't wait forever)
+    const guard = window.setTimeout(() => done(), 4000 + text.length * 110);
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(guard);
+      if (this.voiceNow?.done === done) this.voiceNow = null;
+      this.applyMode();
+      onEnd();
+    };
+    u.onend = done;
+    u.onerror = done;
+    if (this.ctx) this.musicBus.gain.setTargetAtTime(this.mode === 'all' ? 0.16 : 0, this.ctx.currentTime, 0.15);
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    this.voiceNow = { src: null, done };
+    this.log.push(`say:${key}`);
+  }
+
   stopSpeaking() {
     const v = this.voiceNow;
     if (!v) return;
-    try { v.src.stop(); } catch { /* already stopped */ }
+    if (v.src) {
+      try { v.src.stop(); } catch { /* already stopped */ }
+    } else if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
     v.done();
   }
 
