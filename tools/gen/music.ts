@@ -255,7 +255,7 @@ const doorbell: Family = {
     const c = cand(`doorbell-${seed}`, 'music', 'The hamster is asleep! Hang up the bell as a doorbell, and tilt the spring so it throws the falling ball into the bell. Ding! Wake up!', parts,
       [{ part: { type: 'spring', rot: 0, coils: 3 }, count: 1 }, { part: { type: 'bell', note: R.int(0, 7), hang: 3 }, count: 1, ids: ['bell'] }],
       [
-        { slot: 0, space: space(sx - 2, sx + 2, 0, 0, [20, 21, 22, 23, 0], 1), hint: { x: sx, y: 0, rot: 23 } },
+        { slot: 0, space: space(sx - 3, sx + 3, 1, 1, [20, 21, 22, 23, 0, 1], 1), hint: { x: sx, y: 1, rot: 23 } },
         { slot: 1, space: space(sx + 2, sx + 12, 10, 16, [0], 1), hint: { x: sx + 7, y: 14, rot: 0 } },
       ], { maxRandom: 0.15, minNudge: 0.5 });
     c.links = links;
@@ -287,7 +287,7 @@ const drumRoll: Family = {
     [
       { slot: 0, space: space(sl, sl + 14, 0, 0, [0], 1), hint: { x: sl + 6, y: 0, rot: 0 } },
       { slot: 1, space: space(sl + 6, sl + 20, 5, 7, [6, 5, 7], 1), hint: { x: sl + 12, y: 6, rot: 6 } },
-    ], { maxRandom: 0.15, minNudge: 0.5, sample: 300 });
+    ], { maxRandom: 0.25, minNudge: 0.5, sample: 300 });
     return R.chance(0.5) ? mirror(c) : c;
   },
 };
@@ -320,5 +320,124 @@ const mouseBand: Family = {
   },
 };
 
-export const MUSIC_FAMILIES: Family[] = [ding, boomDing, scale, pickTheNote, twoBells, tossDing, doorbell, drumRoll, mouseBand];
+// ======================= 12.10 Marble Melody =======================
+
+const marbleMelody: Family = {
+  id: 'marble-melody', set: 'music', count: 2, seed0: 279000,
+  titles: ['Marble Melody', 'Tumbling Tune'],
+  lessons: [
+    { word: 'Melody', text: 'A melody is notes played in an order. Change the order, and you get a different tune, even with the same notes. Long bars play low notes, short bars play high ones.', quiz: { q: 'What makes a melody?', a: ['Notes in an order', 'One loud note', 'Silence'] } },
+  ],
+  make(seed) {
+    const R = rng(seed);
+    const up = variant(seed, this.seed0) === 0; // version 1: low, middle, high. Version 2: high, middle, low.
+    // A marble drops into a tall chute. Three bars, tilted one way then the other, make it zigzag
+    // down; it plays each bar it rolls over. The order of the bars makes the tune.
+    const x0 = R.int(14, 30); // the chute's left wall
+    const mx = x0 + 4;
+    const parts: PartDef[] = [
+      wall('chuteL', x0, 0, 33),
+      wall('chuteR', x0 + 22, 0, 33),
+      { id: 'marble', type: 'ball', x: mx, y: 32, kind: 'marble' },
+      tune(up ? ['low', 'middle', 'high'] : ['high', 'middle', 'low'], true),
+    ];
+    const bin: Candidate['bin'] = [
+      { part: { type: 'bar', rot: 0, len: 12 }, count: 1, ids: ['low'] },
+      { part: { type: 'bar', rot: 0, len: 8 }, count: 1, ids: ['middle'] },
+      { part: { type: 'bar', rot: 0, len: 4 }, count: 1, ids: ['high'] },
+    ];
+    // where each bar goes (relative to the chute), top to bottom
+    const spots = up
+      ? [{ slot: 0, x: mx + 3, y: 26, rot: 22 }, { slot: 1, x: mx + 11, y: 18, rot: 2 }, { slot: 2, x: mx + 5, y: 11, rot: 22 }]
+      : [{ slot: 2, x: mx + 1, y: 26, rot: 22 }, { slot: 1, x: mx + 6, y: 18, rot: 2 }, { slot: 0, x: mx + 2, y: 10, rot: 22 }];
+    const c = cand(`marble-melody-${seed}`, 'music', up
+      ? 'Play the tune: low, middle, high! Tilt the bars so the marble zigzags down over all three. Which bar goes first?'
+      : 'Play the tune: high, middle, low! Tilt the bars so the marble zigzags down over all three. Which bar goes first?', parts, bin,
+    spots.map((p) => ({ slot: p.slot, space: space(x0 + 2, x0 + 20, p.y - 3, p.y + 3, [21, 22, 23, 1, 2, 3], 1), hint: { x: p.x, y: p.y, rot: p.rot } })),
+    { maxRandom: 0.1, minNudge: 0.5 });
+    // the same spots with the long and short bars swapped
+    c.wrong = [spots.map((p) => ({ ...p, slot: p.slot === 0 ? 2 : p.slot === 2 ? 0 : 1 }))];
+    return R.chance(0.5) ? mirror(c) : c;
+  },
+};
+
+// ======================= 12.11 Loud and Soft =======================
+
+const loudAndSoft: Family = {
+  id: 'loud-and-soft', set: 'music', count: 2, seed0: 280500,
+  titles: ['Loud and Soft', 'Ring It Loud'],
+  lessons: [
+    { word: 'Loud and soft', text: 'A hard, fast hit makes a big shake and a loud sound. A gentle tap makes a small shake and a quiet sound. The slow marble only whispered, but your fast one rang out!', quiz: { q: 'How do you make a bell ring louder?', a: ['Hit it harder', 'Hit it softer', 'Paint it'] } },
+  ],
+  make(seed) {
+    const R = rng(seed);
+    // A bell hangs low over a shelf, under a little roof. A marble already rolls gently into it
+    // from the right: too soft to ring. The player's marble must come in fast from the left.
+    const hs = R.int(5, 9), kx = R.int(32, 42);
+    const kb = hs + 0.6; // lip bottom
+    const roof = kb + 4;
+    const mount = kb + 2.25;
+    const c = cand(`loud-and-soft-${seed}`, 'music', 'Listen: the little marble rolls into the bell too gently to ring it. Drop your marble from high up and use the plank to send it into the bell FAST!', [
+      plank('shelf', kx - 4, hs, 26, 0),
+      plank('roof', kx, roof + 0.25, 10, 0),
+      { id: 'bell', type: 'bell', x: kx, y: mount, note: R.int(0, 7), hang: roof - mount },
+      { id: 'slow', type: 'ball', x: kx + 4, y: hs + 0.7, kind: 'marble', vx: -0.4 },
+      tune(['bell']),
+    ], [{ part: { type: 'ball', kind: 'marble' }, count: 1 }, { part: { type: 'plank', rot: 0, len: 12 }, count: 1 }],
+    [
+      { slot: 0, space: space(kx - 22, kx - 10, roof + 8, 34, [0], 2), hint: { x: kx - 16, y: 30, rot: 0 } },
+      { slot: 1, space: space(kx - 20, kx - 6, hs + 2, hs + 10, [20, 21, 22, 23]), hint: { x: kx - 12, y: hs + 4, rot: 22 } },
+    ], { maxRandom: 0.25, minNudge: 0.5 });
+    return R.chance(0.5) ? mirror(c) : c;
+  },
+};
+
+// ======================= 12.12 Encore =======================
+
+const encore: Family = {
+  id: 'encore', set: 'music', count: 2, seed0: 281500,
+  titles: ['Encore!', 'The Big Band'],
+  lessons: [
+    { word: 'Rhythm', text: 'Boom, ding, ting! Sounds spaced out in time make a rhythm. Your machine was a drummer, a bell ringer and a xylophone player all at once, and the music woke the hamster too.', quiz: { q: 'Sounds spaced out in time make a…', a: ['Rhythm', 'Rainbow', 'Rope'] } },
+  ],
+  make(seed) {
+    const R = rng(seed);
+    // ball → the player's drum (boom) → up into the bell (ding) → the bell opens a trapdoor → a
+    // marble drops onto the player's bar (ting) → rolls into the player's bowl → the hamster wakes
+    // → its winch lifts the star. The tune and the star both count.
+    const sh = R.int(19, 22), sl = R.int(8, 10);
+    const kx = sl + R.int(10, 12), kb = R.int(Math.round(sh * 0.7), Math.round(sh * 0.76));
+    const dx = R.int(28, 31), dy = R.int(26, 28); // trapdoor hinge (left end)
+    const hx = 53;
+    const wx = 60;
+    const parts: PartDef[] = [
+      plank('shelf', sl / 2, sh, sl, 0),
+      { id: 'ball', type: 'ball', x: 2, y: sh + 1.6, kind: 'rubber', vx: 2.5 },
+      { id: 'bell', type: 'bell', x: kx, y: kb + 2.25, note: R.int(0, 7), hang: 35.9 - kb - 2.25 },
+      plank('ledge', dx - 2.5, dy - 0.25, 4, 0),
+      { id: 'door', type: 'flapdoor', x: dx, y: dy, len: 6, rot: 0, openBy: 'bell' },
+      wall('stopR', dx + 6.7, dy - 1, 4),
+      { id: 'marble', type: 'ball', x: dx + 3, y: dy + 0.8, kind: 'marble' },
+      { id: 'hamster', type: 'hamster', x: hx, y: 4, wakeBy: 'bowl' },
+      { id: 'winch', type: 'winch', x: wx, y: 33 },
+      { id: 'star', type: 'crate', x: wx - 0.8, y: 1, star: true },
+      goal(wx - 4, 20, 7, 9, 'star'),
+      tune(['drum', 'bell', 'bar'], true),
+    ];
+    const c = cand(`encore-${seed}`, 'music', 'Play boom, ding, ting! The drum bounces the ball up to the bell, the bell opens the trapdoor, and the marble must ring the bar and land in the bowl to wake the hamster. Its winch lifts the star!', parts,
+      [{ part: { type: 'drum' }, count: 1, ids: ['drum'] }, { part: { type: 'bar', rot: 0, len: 8 }, count: 1, ids: ['bar'] }, { part: { type: 'bowl' }, count: 1, ids: ['bowl'] }],
+      [
+        { slot: 0, space: space(sl, kx + 4, 0, 0, [0], 1), hint: { x: sl + 4, y: 0, rot: 0 } },
+        { slot: 1, space: space(dx - 2, dx + 10, dy - 12, dy - 4, [21, 22, 23]), hint: { x: dx + 5, y: dy - 8, rot: 22 } },
+        { slot: 2, space: space(dx + 4, hx - 4, 0, 0, [0], 1), hint: { x: dx + 14, y: 0, rot: 0 } },
+      ], { maxRandom: 0.1, minNudge: 0.5 });
+    c.links = [
+      { id: 'belt', type: 'belt', from: 'hamster', to: 'winch' },
+      { id: 'lift', type: 'winch', winch: 'winch', b: 'star', stop: 3 },
+    ];
+    return c;
+  },
+};
+
+export const MUSIC_FAMILIES: Family[] = [ding, boomDing, scale, pickTheNote, twoBells, tossDing, doorbell, drumRoll, mouseBand, marbleMelody, loudAndSoft, encore];
 void catapultScene; void goal; void plank; void withSwap; void variant;

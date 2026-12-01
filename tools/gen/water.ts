@@ -397,7 +397,7 @@ const waterClock: Family = {
       goal(gx, 0, 6, 5, 'star'),
     ], [{ part: { type: 'pail' }, count: 1, ids: ['pail'] }, { part: { type: 'plank', rot: 0, len: 14 }, count: 1 }],
     [
-      { slot: 0, space: space(tx - 1, tx + 1, 0, ty - 6, [0], 1), hint: { x: tx, y: 0, rot: 0 } },
+      { slot: 0, space: space(2, 60, 0, 0, [0], 1), hint: { x: tx, y: 0, rot: 0 } },
       { slot: 1, space: space(dx - 2, gx, 3, dy - 5, [21, 22, 23]), hint: { x: dx + 8, y: Math.round(dy / 2), rot: 23 } },
     ], { maxRandom: 0.15, minNudge: 0.6 });
     return R.chance(0.5) ? mirror(c) : c;
