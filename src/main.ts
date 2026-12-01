@@ -338,7 +338,7 @@ function addPart(slot: number, x: number, y: number): PartDef | null {
   const n = freeCopy(slot);
   if (n < 0) return null;
   const t = def.bin[slot].part;
-  const d = placedPart(def, { slot, n, x, y, rot: t.type === 'plank' || t.type === 'pin' ? t.rot : 0 });
+  const d = placedPart(def, { slot, n, x, y, rot: t.type === 'plank' || t.type === 'pin' || t.type === 'spring' || t.type === 'flipflap' ? t.rot : 0 });
   level.parts.push(d);
   placedMeta.set(d.id, { slot, n });
   return d;
@@ -536,6 +536,17 @@ function rotateSelected(dir: number) {
   if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar' || d.type === 'paper' || d.type === 'log') d.rot = normRot(d.rot + dir);
   else if (d.type === 'seesaw') d.pivot = d.len - d.pivot; // flip it end for end
   else if (d.type === 'fan' || d.type === 'plane') d.dir = d.dir === 1 ? -1 : 1; // turn it round
+  else if (d.type === 'mouse') d.dir = d.dir === 1 ? -1 : 1;
+  else if (d.type === 'flipflap') d.rot = normRot(d.rot + 6 * dir); // quarter turns
+  else if (d.type === 'spring') {
+    // tilts like a plank, but only as far as lying on its side (−90° … +90°)
+    const r = normRot(d.rot + dir);
+    if (r > 6 && r < 18) {
+      bump(tools);
+      return;
+    }
+    d.rot = r;
+  }
   if (overlapping(level, d).length) {
     Object.assign(d, undo);
     bump(tools);
@@ -547,7 +558,22 @@ function rotateSelected(dir: number) {
 
 /** Planks and pins tilt; seesaws and fans flip round. */
 function turnable(d: PartDef): boolean {
-  return ['plank', 'pin', 'seesaw', 'fan', 'bar', 'plane', 'paper', 'log'].includes(d.type);
+  return ['plank', 'pin', 'seesaw', 'fan', 'bar', 'plane', 'paper', 'log', 'spring', 'flipflap', 'mouse'].includes(d.type);
+}
+
+/** A flip flap turns in quarter turns (⟲ ⟳) and also flips (⇆) to choose which way it opens. */
+function flipSelected() {
+  const d = level.parts.find((q) => q.id === selected);
+  if (!d || d.type !== 'flipflap') return;
+  const undo = { ...d };
+  d.dir = d.dir === 1 ? -1 : 1;
+  if (overlapping(level, d).length) {
+    Object.assign(d, undo);
+    bump(tools);
+    return;
+  }
+  sound.play('rotate', 1, { rate: 1.1 });
+  afterEdit();
 }
 
 function nudgeSelected(dx: number, dy: number) {
@@ -581,6 +607,7 @@ function bump(el: HTMLElement) {
 
 $('rotL').onclick = () => rotateSelected(1);
 $('rotR').onclick = () => rotateSelected(-1);
+$('flip').onclick = flipSelected;
 $('remove').onclick = returnSelected;
 $('done').onclick = () => {
   selected = null;
@@ -597,8 +624,9 @@ function placeTools() {
   tools.hidden = false;
   tools.classList.toggle('no-rotate', !turnable(d));
   // Seesaws and fans don't tilt, they flip round: one ⇆ button.
-  const flips = d.type === 'seesaw' || d.type === 'fan';
+  const flips = d.type === 'seesaw' || d.type === 'fan' || d.type === 'mouse';
   tools.classList.toggle('flip', flips);
+  tools.classList.toggle('turn-flip', d.type === 'flipflap'); // turns and flips: ⟲ ⟳ and ⇆
   $('rotL').textContent = flips ? '⇆' : '⟲';
   $('rotL').setAttribute('aria-label', flips ? 'Flip it round' : 'Tilt left');
   tools.classList.toggle('no-remove', !placedMeta.has(d.id));
@@ -633,6 +661,7 @@ window.addEventListener('keydown', (e) => {
       nudgeSelected(...moves[e.key]);
     } else if (e.key === 'q') rotateSelected(1);
     else if (e.key === 'e') rotateSelected(-1);
+    else if (e.key === 'f') flipSelected();
     else if (e.key === 'Delete' || e.key === 'Backspace') returnSelected();
     else if (e.key === 'd') view.debug = !view.debug;
     else if (e.key === 'Escape') {
@@ -675,6 +704,9 @@ const EMOJI: Record<string, string> = {
   'The wood caught fire!': '🔥',
   'Boom!': '💥',
   'Crumble! The blocks broke': '🧱',
+  'Boing! The spring popped': '🦘',
+  'The mouse turned round': '🐭',
+  'The mouse wound down': '🔑',
 };
 
 app.ticker.add((t) => {
@@ -770,7 +802,7 @@ for (const id of ['sound', 'sound-menu']) {
   });
 }
 // A soft click for menu buttons (game buttons have their own sounds).
-const OWN_SOUND = new Set(['go', 'rotL', 'rotR', 'remove', 'sound', 'sound-menu']);
+const OWN_SOUND = new Set(['go', 'rotL', 'rotR', 'flip', 'remove', 'sound', 'sound-menu']);
 document.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');
   if (b && !OWN_SOUND.has(b.id) && !b.classList.contains('slot') && b.id !== 'reset') sound.play('tap');

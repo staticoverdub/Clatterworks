@@ -269,6 +269,62 @@ export const MINECART = {
   density: 1.5,
 };
 
+// ---- Clockwork toys: Flip Flap, Pop-Up Spring, Wind-up Mouse ----
+// A Flip Flap: a one-way gate. A thin board hangs from a hinge on a little bracket; its stop
+// lets it swing open one way only, and it falls shut again after something passes.
+// origin = the hinge pin. At rot 0 the board hangs straight down and opens to +x (dir 1);
+// dir -1 opens the other way. It works the same in any of its four quarter-turns: turned, it
+// is pulled shut exactly as hard as it would be hanging down (see Sim.flapsShut), so a
+// floor hatch, a ceiling hatch and an upright gate all open just as easily.
+export const FLIPFLAP = {
+  len: 0.85, // the board reaches this far from the hinge: hung 4 cells up, it clears the floor by 0.15 m (too small for a marble)
+  board: { hw: 0.045, r: 0.03 },
+  knuckle: 0.06, // the hinge barrel
+  plate: { y: 0.075, hw: 0.14, hh: 0.045, r: 0.02 }, // the bracket (top 0.12 m above the hinge)
+  open: Math.PI / 2, // how far it can swing open: a quarter turn (then a bowling ball fits under a hinge 4 cells up)
+  density: 0.25,
+  friction: 0.02, // N·m of hinge friction (so it settles shut instead of swinging for ever)
+};
+
+// A Pop-Up Spring: a loaded spring under a plate. origin = bottom centre of the housing.
+// Rotation in 15° steps (0 = plate up). When something touches the plate (or `startBy` fires)
+// it springs once: whatever is on the plate gets its speed along the spring's axis SET to
+// SPRING.speed[coils - 1], whatever it weighed and however it landed.
+export const SPRING = {
+  housing: { y: 0.085, hw: 0.25, hh: 0.085, r: 0.03 }, // 0 … 0.17
+  plate: { hw: 0.25, hh: 0.04, r: 0.03 }, // plate body origin = plate centre
+  rest: 0.21, // plate centre at rest: its top is exactly 1 cell up
+  coil: { hw: 0.16, hh: 0.085 }, // the coil under the plate, hidden in the housing until it springs
+  rise: 0.17, // how far the plate pops up
+  riseTicks: 3,
+  speed: [5, 6.5, 8], // m/s for 1, 2, 3 coils
+  touch: 0.01, // a contact this close counts as touching the plate (m)
+  facing: 0.5, // …if it's on the plate's face: contact normal within 60° of the spring's axis
+};
+
+// A Wind-up Mouse. origin = bottom centre (wheels on the ground); drawn facing +x, mirrored
+// for dir -1. It drives itself along the ground like a little motor with a force cap, turns
+// round when it bumps something fixed (or gets stuck), and runs down after MOUSE.run ticks.
+export const MOUSE = {
+  cy: 0.125, // the body's centre (its physics origin) above its bottom
+  wheel: { x1: -0.12, x2: 0.1, y: 0.04, r: 0.04 },
+  body: { x1: -0.11, x2: 0.03, y: 0.145, r: 0.105 }, // capsule: its flat back is exactly 1 cell up
+  head: { x: 0.13, y: 0.2, r: 0.085 },
+  // its nose is held high, above a domino's middle, so a push tips the domino over instead of sliding it
+  snout: { x: 0.215, y: 0.26, r: 0.045 },
+  ear: { x: 0.1, y: 0.29, r: 0.06 },
+  back: 0.25, // a candle sits on its back at this height
+  density: 4.6, // about 0.53 kg
+  speed: 1.2, // m/s along the ground (relative to the ground: it adds to a moving belt)
+  force: 2.4, // N: the most its wheels can push
+  grip: 0.9, // its wheels slip on ground steeper than this (cos of ~25°): it climbs 15°, not 30°
+  run: 480, // ticks it runs for once wound (8 s)
+  turnGap: 10, // ticks between turns (so it doesn't jitter at a wall)
+  stall: 40, // it's stuck if its wheels haven't carried it…
+  progress: 0.1, // …this far (m, over the ground) in that many ticks: it gives up and turns round
+  candle: { dx: -0.12, reach: 1 }, // a candle rides this far back from the middle; snaps on from up to 1 cell above
+};
+
 // ---------- primitives per part ----------
 
 export function crateShape(): Prim[] {
@@ -531,6 +587,38 @@ export function minecartShape(): Prim[] {
     { k: 'rbox', x: 0, ...M.floor },
     { k: 'rbox', ...M.side, x: -M.side.x },
     { k: 'rbox', ...M.side },
+  ];
+}
+
+/** The Flip Flap's fixed bracket and hinge barrel (origin = hinge, rot 0). */
+export function flipflapFrameShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...FLIPFLAP.plate }, { k: 'circle', x: 0, y: 0, r: FLIPFLAP.knuckle }];
+}
+/** The swinging board, in its own frame (origin = hinge; hangs down at rot 0). */
+export function flipflapBoardShape(): Prim[] {
+  const L = FLIPFLAP.len;
+  return [{ k: 'rbox', x: 0, y: -L / 2 - 0.01, hw: FLIPFLAP.board.hw, hh: L / 2 - 0.01, r: FLIPFLAP.board.r }];
+}
+
+export function springHousingShape(): Prim[] {
+  return [{ k: 'rbox', x: 0, ...SPRING.housing }];
+}
+/** The plate and the coil under it, in the plate body's frame (origin = plate centre). */
+export function springPlateShape(): Prim[] {
+  const P = SPRING.plate, C = SPRING.coil;
+  return [{ k: 'rbox', x: 0, y: 0, ...P }, { k: 'rbox', x: 0, y: -P.hh - C.hh, hw: C.hw, hh: C.hh, r: 0.02 }];
+}
+
+/** The mouse's solid shape, relative to its bottom centre, facing dir. */
+export function mouseShape(dir: 1 | -1 = 1): Prim[] {
+  const M = MOUSE;
+  return [
+    { k: 'circle', x: dir * M.wheel.x1, y: M.wheel.y, r: M.wheel.r },
+    { k: 'circle', x: dir * M.wheel.x2, y: M.wheel.y, r: M.wheel.r },
+    { k: 'capsule', x1: dir * M.body.x1, y1: M.body.y, x2: dir * M.body.x2, y2: M.body.y, r: M.body.r },
+    { k: 'circle', x: dir * M.head.x, y: M.head.y, r: M.head.r },
+    { k: 'circle', x: dir * M.snout.x, y: M.snout.y, r: M.snout.r },
+    { k: 'circle', x: dir * M.ear.x, y: M.ear.y, r: M.ear.r },
   ];
 }
 

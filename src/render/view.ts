@@ -15,7 +15,9 @@ import {
   raftArt, duckArt, spoutArt, waterwheelArt, waterwheelStandArt, composite, bellArt, drumArt, barArt, barColour, BAR_COLOURS, batteryArt, bulbArt, motorArt, motorPulleyArt, magnetArt, socketArt, mushroomArt, leafArt, treeArt, appleArt, potArt, potHeadArt,
   blockArt, kegArt, minecartArt, minecartWheelArt,
   planeArt, pinwheelStandArt, pinwheelBladesArt, ventArt, cartArt, cartWheelArt, candleArt, paperArt, logArt, rocketArt,
+  flipflapFrameArt, flipflapBoardArt, flipflapIconArt, springHousingArt, springPlateArt, springIconArt, mouseArt, mouseWheelArt, mouseKeyArt, mouseIconArt, MOUSE_KEY,
 } from '../art/parts.ts';
+import { FLIPFLAP, SPRING, MOUSE, flipflapBoardShape, springPlateShape, mouseShape } from '../sim/geometry.ts';
 
 export const PPM = 96;
 const FLOOR_M = 0.3;
@@ -94,6 +96,13 @@ function artFor(key: string): Art {
     case 'keg': return kegArt();
     case 'minecart': return minecartArt();
     case 'mcwheel': return minecartWheelArt();
+    case 'ffframe': return flipflapFrameArt();
+    case 'ffboard': return flipflapBoardArt();
+    case 'sphousing': return springHousingArt(Number(a));
+    case 'spplate': return springPlateArt(Number(a));
+    case 'mouse': return mouseArt();
+    case 'mwheel': return mouseWheelArt();
+    case 'mkey': return mouseKeyArt();
   }
   throw new Error(`no art for ${key}`);
 }
@@ -166,6 +175,9 @@ function keysFor(d: PartDef): string[] {
     case 'block': return [`block:${d.kind}`];
     case 'keg': return ['keg'];
     case 'minecart': return ['minecart', 'mcwheel'];
+    case 'flipflap': return ['ffframe', 'ffboard'];
+    case 'spring': return [`sphousing:${d.coils ?? 1}`, `spplate:${d.coils ?? 1}`];
+    case 'mouse': return ['mouse', 'mwheel', 'mkey'];
   }
 }
 
@@ -188,7 +200,22 @@ export function artForPart(d: PartDef): Art {
   if (d.type === 'cart') return composite([{ art: cartArt() }, { art: cartWheelArt(), dx: -m(CART.wheel.x), dy: -m(CART.wheel.y) }, { art: cartWheelArt(), dx: m(CART.wheel.x), dy: -m(CART.wheel.y) }]);
   if (d.type === 'minecart') return composite([{ art: minecartArt() }, { art: minecartWheelArt(), dx: -m(MINECART.wheel.x), dy: -m(MINECART.wheel.y) }, { art: minecartWheelArt(), dx: m(MINECART.wheel.x), dy: -m(MINECART.wheel.y) }]);
   if (d.type === 'plane' && d.dir === -1) return composite([{ art: planeArt(), rot: 180 }]);
+  if (d.type === 'flipflap') return flipflapIconArt(d.rot);
+  if (d.type === 'spring') return composite([{ art: springIconArt(d.coils ?? 1), rot: -d.rot * 15 }]);
+  if (d.type === 'mouse') return mouseIconArt(d.dir === -1 ? -1 : 1);
   return artFor(keysFor(d)[0]);
+}
+
+/** The mouse's curly tail and whiskers (facing right, origin = its bottom centre). Drawing only. */
+function drawMouseDeco(g: Graphics) {
+  const tx = m(MOUSE.body.x1 - MOUSE.body.r) + 3, ty = -m(MOUSE.body.y) + 2;
+  for (const [w, col] of [[4.5, PAL.ink], [2, PAL.pinkDk]] as const) {
+    g.moveTo(tx, ty).bezierCurveTo(tx - 14, ty + 4, tx - 22, ty - 10, tx - 14, ty - 16).bezierCurveTo(tx - 8, ty - 20, tx - 4, ty - 14, tx - 9, ty - 11);
+    g.stroke({ width: w, color: hex(col), cap: 'round', join: 'round' });
+  }
+  const nx = m(MOUSE.snout.x), ny = -m(MOUSE.snout.y);
+  for (const k of [-1, 0, 1]) g.moveTo(nx + 1, ny + 1).quadraticCurveTo(nx + 9, ny + 1 + k * 3, nx + 15, ny + 2 + k * 6);
+  g.stroke({ width: 1.2, color: hex(PAL.ink), alpha: 0.8, cap: 'round' });
 }
 
 function sprite(key: string): Sprite {
@@ -419,7 +446,7 @@ export class View {
     this.scissors.forEach((s) => s.destroy());
     this.scissors.clear();
     this.pulleyStart.clear();
-    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'vent', 'pinwheel', 'candle', 'log', 'paper', 'tree', 'pot', 'mushroom', 'battery', 'bulb', 'motor', 'magnet', 'socket', 'bell', 'bar', 'drum', 'hook', 'pulley', 'spout', 'waterwheel', 'fan', 'plank', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'weight', 'crate', 'ball', 'apple', 'leaf', 'duck', 'balloon', 'cart', 'rocket', 'plane', 'block', 'keg', 'minecart'];
+    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'vent', 'pinwheel', 'candle', 'log', 'paper', 'tree', 'pot', 'mushroom', 'battery', 'bulb', 'motor', 'magnet', 'socket', 'bell', 'bar', 'drum', 'hook', 'pulley', 'spout', 'waterwheel', 'fan', 'plank', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'weight', 'crate', 'ball', 'apple', 'leaf', 'duck', 'balloon', 'cart', 'rocket', 'plane', 'block', 'keg', 'minecart', 'spring', 'flipflap', 'mouse'];
     const defs = [...sim.level.parts].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
     for (const d of defs) {
       const it = this.makeItem(d);
@@ -543,6 +570,32 @@ export class View {
         it.spin = add('fanblades');
         it.spin.y = -m(FAN.head.y);
         break;
+      case 'flipflap':
+        it.zone = new Graphics(); // while building: which way it swings
+        node.addChild(it.zone);
+        it.spin = add('ffboard');
+        it.main = add('ffframe');
+        break;
+      case 'spring':
+        it.zone = new Graphics(); // while building: which way it throws
+        node.addChild(it.zone);
+        it.spin = add(`spplate:${d.coils ?? 1}`);
+        it.main = add(`sphousing:${d.coils ?? 1}`);
+        break;
+      case 'mouse': {
+        it.zone = new Graphics(); // while building: which way it will walk
+        node.addChild(it.zone);
+        const deco = new Graphics(); // tail and whiskers (not solid: drawn, not collided)
+        drawMouseDeco(deco);
+        node.addChild(deco);
+        it.main = add('mouse');
+        it.many = [add('mwheel'), add('mwheel')];
+        it.many[0].position.set(m(MOUSE.wheel.x1), -m(MOUSE.wheel.y));
+        it.many[1].position.set(m(MOUSE.wheel.x2), -m(MOUSE.wheel.y));
+        it.spin = add('mkey');
+        it.spin.position.set(m(MOUSE_KEY.x), -m(MOUSE_KEY.y));
+        break;
+      }
       default:
         it.main = add(keysFor(d)[0]);
     }
@@ -790,6 +843,70 @@ export class View {
           burnTint(it, rt, d.type === 'paper' ? PAPER.burn : LOG.burn, sim.tick);
           break;
         }
+        case 'flipflap': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          const base = d.rot * (Math.PI / 12);
+          it.node.rotation = -base;
+          it.spin!.rotation = -(sim.poseOf(rt.leaf).a - base);
+          const z = it.zone!;
+          z.clear();
+          if (editing) {
+            // a dashed arc from the board to where it can swing, with an arrow: things pass this way
+            const R = m(FLIPFLAP.len) * 0.85, s = d.dir;
+            for (let k = 1; k <= 7; k++) {
+              const a = (k / 7) * (Math.PI / 2);
+              z.circle(s * Math.sin(a) * R, Math.cos(a) * R, 2.6);
+            }
+            z.fill({ color: hex(PAL.tomatoDk), alpha: 0.45 });
+            const ay = m(FLIPFLAP.len) * 0.55;
+            z.moveTo(-s * 20, ay).lineTo(s * 22, ay).moveTo(s * 13, ay - 8).lineTo(s * 22, ay).lineTo(s * 13, ay + 8);
+            z.stroke({ width: 4, color: hex(PAL.tomatoDk), alpha: 0.55, cap: 'round', join: 'round' });
+          }
+          break;
+        }
+        case 'spring': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          const base = d.rot * (Math.PI / 12);
+          it.node.rotation = -base;
+          const p = sim.poseOf(rt.plate);
+          const ax = -Math.sin(base), ay = Math.cos(base); // drawing only
+          const up = (p.x - d.x * CELL) * ax + (p.y - d.y * CELL) * ay;
+          it.spin!.position.set(0, -m(up));
+          const z = it.zone!;
+          z.clear();
+          if (editing && rt.sprungTick === undefined) {
+            // an arrow out of the plate, longer for more coils: the way (and how hard) it throws
+            const y0 = -m(SPRING.rest + 0.1), L = 26 + 16 * (d.coils ?? 1);
+            z.moveTo(0, y0).lineTo(0, y0 - L).moveTo(-9, y0 - L + 10).lineTo(0, y0 - L).lineTo(9, y0 - L + 10);
+            z.stroke({ width: 4, color: hex(PAL.tealDk), alpha: 0.5, cap: 'round', join: 'round' });
+          }
+          break;
+        }
+        case 'mouse': {
+          const p = sim.pose(d.id)!;
+          it.node.position.set(sx(p.x), sy(p.y - MOUSE.cy));
+          const f = rt.facing ?? 1;
+          it.node.scale.x = f;
+          // wheels roll with the ground it covers; the key turns while it's wound up
+          for (const w of it.many!) w.rotation = f * (rt.odo ?? 0) / MOUSE.wheel.r;
+          it.spin!.rotation = -Math.min(sim.tick, MOUSE.run) * 0.12;
+          // a little trot: it bobs while it runs
+          const running = sim.tick < MOUSE.run && !!rt.ground;
+          it.main!.y = running ? -Math.abs(Math.sin((rt.odo ?? 0) * 18)) * 1.5 : 0;
+          const z = it.zone!;
+          z.clear();
+          if (editing) {
+            const y = -m(MOUSE.back) - 14;
+            z.moveTo(-14, y).lineTo(16, y).moveTo(8, y - 7).lineTo(16, y).lineTo(8, y + 7);
+            z.stroke({ width: 4, color: hex(PAL.tealDk), alpha: 0.55, cap: 'round', join: 'round' });
+          }
+          break;
+        }
+        case 'candle': {
+          const [cx, cy] = sim.candleAt(d.id);
+          it.node.position.set(sx(cx), sy(cy));
+          break;
+        }
         case 'fan': {
           it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
           it.main!.scale.x = d.dir / RES;
@@ -988,13 +1105,14 @@ export class View {
       const d = it.def;
       const rt = sim.parts.get(d.id)!;
       if (d.type === 'candle') {
-        const x = sx(d.x * CELL), y = sy(d.y * CELL + CANDLE.flame);
+        const [bx, by] = sim.candleAt(d.id); // its flame follows it (it may be riding a mouse)
+        const x = sx(bx), y = sy(by + CANDLE.flame);
         g.circle(x, y, 26 + Math.sin(t * 0.21 + d.x) * 2).fill({ color: hex(PAL.flameLt), alpha: 0.14 });
-        g.moveTo(x, sy(d.y * CELL + CANDLE.wax.y + CANDLE.wax.hh) + 2).lineTo(x + 1, y + 6).stroke({ width: 2.4, color: hex(PAL.ink), cap: 'round' });
+        g.moveTo(x, sy(by + CANDLE.wax.y + CANDLE.wax.hh) + 2).lineTo(x + 1, y + 6).stroke({ width: 2.4, color: hex(PAL.ink), cap: 'round' });
         flame(g, x, y + 10, 1, t, d.x);
         if (editing) {
           const H = CANDLE.heat;
-          dashedRect(g, sx(d.x * CELL - H.hw), sy(d.y * CELL + CANDLE.flame + H.above), 2 * H.hw * PPM, (H.above + H.below) * PPM, 6, 6);
+          dashedRect(g, sx(bx - H.hw), sy(by + CANDLE.flame + H.above), 2 * H.hw * PPM, (H.above + H.below) * PPM, 6, 6);
           g.stroke({ width: 2, color: hex(PAL.tomato), alpha: 0.35 });
         }
       } else if (d.type === 'keg') {
@@ -1107,9 +1225,10 @@ export class View {
       let best: [number, number] = [(r.ax + r.bx) / 2, (r.ay + r.by) / 2], bd = Infinity;
       for (const q of sim.level.parts) {
         if (q.type !== 'candle') continue;
+        const [qx, qy] = sim.candleAt(q.id);
         for (let k = 0; k <= 8; k++) {
           const x = r.ax + ((r.bx - r.ax) * k) / 8, y = r.ay + ((r.by - r.ay) * k) / 8;
-          const dd = (x - q.x * CELL) ** 2 + (y - q.y * CELL - CANDLE.flame) ** 2;
+          const dd = (x - qx) ** 2 + (y - qy - CANDLE.flame) ** 2;
           if (dd < bd) { bd = dd; best = [x, y]; }
         }
       }
@@ -1470,6 +1589,11 @@ function rboxCorners(p: Extract<Prim, { k: 'rbox' }>): [number, number][] {
   return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [p.x + c * u * p.hw - s * v * p.hh, p.y + s * u * p.hw + c * v * p.hh]);
 }
 
+function shiftPrim(p: Prim, dx: number, dy: number): Prim {
+  if (p.k === 'capsule') return { ...p, x1: p.x1 + dx, y1: p.y1 + dy, x2: p.x2 + dx, y2: p.y2 + dy };
+  return { ...p, x: p.x + dx, y: p.y + dy };
+}
+
 /** Solid shapes where the physics has them right now (moving parts follow their bodies). */
 function livePrims(sim: Sim, d: PartDef): Prim[] {
   const rt = sim.parts.get(d.id);
@@ -1486,6 +1610,13 @@ function livePrims(sim: Sim, d: PartDef): Prim[] {
       return { ...q, x, y, q: [c * qc - s * qs, s * qc + c * qs] };
     });
   };
+  if (d.type === 'flipflap') return [...partPrims(d).slice(0, 2), ...at(rt.leaf, flipflapBoardShape())];
+  if (d.type === 'spring') return [...partPrims(d).slice(0, 1), ...at(rt.plate, springPlateShape())];
+  if (d.type === 'mouse') return at(rt.body, mouseShape(rt.facing ?? 1).map((q) => shiftPrim(q, 0, -MOUSE.cy)));
+  if (d.type === 'candle' && rt.mount) {
+    const [cx, cy] = sim.candleAt(d.id);
+    return partPrims(d).map((q) => shiftPrim(q, cx - d.x * CELL, cy - d.y * CELL));
+  }
   if (d.type === 'seesaw') return [...partPrims(d).slice(0, 3), ...at(rt.beam, seesawBeamShape(d.len * CELL, d.pivot * CELL))];
   if (d.type === 'dominoes') return rt.bodies!.flatMap((b: unknown) => at(b, dominoShape()));
   if (d.type === 'balloon') return at(rt.body, balloonShape());

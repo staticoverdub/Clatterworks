@@ -8,7 +8,16 @@ import { GENERATED } from './levels-gen.ts';
 
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 /** Parts a player can place from the bin: loose things and planks. */
-export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' | 'plane' | 'pinwheel' | 'vent' | 'cart' | 'candle' | 'paper' | 'log' | 'rocket' | 'block' | 'keg' | 'minecart' }>;
+export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' | 'plane' | 'pinwheel' | 'vent' | 'cart' | 'candle' | 'paper' | 'log' | 'rocket' | 'block' | 'keg' | 'minecart' }> | ClockworkPlaceable;
+/**
+ * The clockwork toys. How the player sets them (Placement.rot):
+ * - Flip Flap: rot 0, 6, 12 or 18 is its quarter turn (⟲ ⟳); add 24 when it's flipped (⇆) from how
+ *   the bin gives it, i.e. opening the other way. So rot 30 = a quarter turn, flipped.
+ * - Pop-Up Spring: tilts in 15° steps from −90° to +90° (rot 18…23, 0…6), like a plank. How hard
+ *   it throws (1, 2 or 3 coils) comes with the bin slot: give the bin a template per strength.
+ * - Wind-up Mouse: only flips, like a fan (rot 12 = facing the other way from the bin).
+ */
+type ClockworkPlaceable = Extract<PartDef, { type: 'flipflap' | 'spring' | 'mouse' }>;
 export type PartTemplate = DistOmit<Placeable, 'id' | 'x' | 'y' | 'movable'>;
 
 export interface BinSlot {
@@ -59,6 +68,13 @@ export function placedPart(level: LevelDef, p: Placement): PartDef {
   // Seesaws and fans only flip: rot 12 (half a turn) means the mirror image.
   if (d.type === 'seesaw' && p.rot === 12) d.pivot = d.len - d.pivot;
   if ((d.type === 'fan' || d.type === 'plane') && p.rot === 12) d.dir = d.dir === 1 ? -1 : 1;
+  // Clockwork toys (see ClockworkPlaceable)
+  if (d.type === 'spring') d.rot = p.rot;
+  if (d.type === 'mouse' && p.rot === 12) d.dir = d.dir === 1 ? -1 : 1;
+  if (d.type === 'flipflap') {
+    d.rot = p.rot % 24;
+    if (p.rot >= 24) d.dir = d.dir === 1 ? -1 : 1;
+  }
   return d;
 }
 
@@ -69,6 +85,9 @@ export function placementRot(level: LevelDef, slot: number, d: PartDef): number 
   if (d.type === 'seesaw' && t.type === 'seesaw') return d.pivot !== t.pivot ? 12 : 0;
   if (d.type === 'fan' && t.type === 'fan') return d.dir !== t.dir ? 12 : 0;
   if (d.type === 'plane' && t.type === 'plane') return d.dir !== t.dir ? 12 : 0;
+  if (d.type === 'spring') return d.rot;
+  if (d.type === 'mouse' && t.type === 'mouse') return d.dir !== t.dir ? 12 : 0;
+  if (d.type === 'flipflap' && t.type === 'flipflap') return d.rot + (d.dir !== t.dir ? 24 : 0);
   return 0;
 }
 

@@ -19,6 +19,7 @@ import {
   BATTERY, BULB, MOTOR, MAGNET, SOCKET, batteryShape, bulbShape, motorShape, magnetShape, socketShape,
   BELL, DRUM, BAR, bellShape, drumShape, barShape,
   DUCK, RAFT, SPOUT, WATERWHEEL, raftShape, duckShape, spoutShape, waterwheelShape, waterwheelStandShape,
+  FLIPFLAP, SPRING, MOUSE, flipflapFrameShape, flipflapBoardShape, springHousingShape, springPlateShape, mouseShape,
   type BallKind, type Prim,
 } from '../sim/geometry.ts';
 
@@ -1300,6 +1301,133 @@ export function minecartWheelArt(): Art {
     <circle r="3" fill="${PAL.steelLt}" stroke="${PAL.ink}" stroke-width="1.5"/>`);
 }
 
+// ---------- clockwork toys: flip flap, pop-up spring, wind-up mouse ----------
+
+/** The flip flap's bracket and brass hinge barrel. origin = the hinge. */
+export function flipflapFrameArt(): Art {
+  const prims = flipflapFrameShape();
+  const box = bounds([...prims, ...flipflapBoardShape()]);
+  const P = FLIPFLAP.plate;
+  const py = -m(P.y), phw = m(P.hw) - 3;
+  const R = m(FLIPFLAP.knuckle);
+  return doc(box, `
+    ${base([prims[0]], PAL.iron, 3)}
+    <rect x="${-phw}" y="${py - m(P.hh) + 3}" width="${2 * phw}" height="1.8" fill="${PAL.ironLt}"/>
+    <circle cx="${-phw + 4}" cy="${py}" r="1.5" fill="${PAL.ink}"/><circle cx="${phw - 4}" cy="${py}" r="1.5" fill="${PAL.ink}"/>
+    ${base([prims[1]], PAL.mustard, 2.5)}
+    <path d="M ${-R * 0.55} ${-R * 0.25} A ${R * 0.6} ${R * 0.6} 0 0 1 ${R * 0.2} ${-R * 0.6}" fill="none" stroke="${PAL.mustardLt}" stroke-width="1.6" stroke-linecap="round"/>
+    <circle r="1.8" fill="${PAL.ink}"/>`);
+}
+
+/** The swinging board, hanging down from the hinge (origin). Red with cream bands, like a little door. */
+export function flipflapBoardArt(): Art {
+  const prims = flipflapBoardShape();
+  const box = bounds(prims);
+  const B = prims[0] as Extract<Prim, { k: 'rbox' }>;
+  const cy = -m(B.y), hh = m(B.hh) - 3, hw = m(B.hw) - 3;
+  let bands = '';
+  for (let k = 1; k <= 3; k++) bands += `<rect x="${-hw}" y="${cy - hh + (2 * hh * k) / 4 - 2}" width="${2 * hw}" height="4" fill="${PAL.cream}"/>`;
+  return doc(box, `
+    ${base(prims, PAL.tomato, 3)}
+    <g clip-path="url(#c)">
+      ${bands}
+      <rect x="${hw - 1.6}" y="${cy - hh}" width="1.6" height="${2 * hh}" fill="${PAL.tomatoDk}" opacity="0.8"/>
+      <rect x="${-hw}" y="${cy - hh}" width="1.4" height="${2 * hh}" fill="${PAL.tomatoLt}"/>
+    </g>`, 'c', clipOf(prims, 3));
+}
+
+/** The spring's housing: a teal tin box with one yellow chevron per coil (how hard it throws). origin = bottom centre. */
+export function springHousingArt(coils = 1): Art {
+  const prims = springHousingShape();
+  const box = bounds(prims);
+  const H = SPRING.housing;
+  const cy = -m(H.y), hw = m(H.hw) - 4, hh = m(H.hh) - 4;
+  let chev = '';
+  for (let k = 0; k < coils; k++) {
+    const x = (k - (coils - 1) / 2) * 11;
+    chev += `<path d="M ${x - 4} ${cy + 2.5} L ${x} ${cy - 2.5} L ${x + 4} ${cy + 2.5}" fill="none" stroke="${PAL.ink}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    chev += `<path d="M ${x - 4} ${cy + 2.5} L ${x} ${cy - 2.5} L ${x + 4} ${cy + 2.5}" fill="none" stroke="${PAL.mustardLt}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  return doc(box, `
+    ${base(prims, PAL.teal)}
+    <g clip-path="url(#c)">
+      <rect x="${-hw}" y="${cy - hh}" width="${2 * hw}" height="2" fill="${PAL.tealLt}"/>
+      <rect x="${-hw}" y="${cy + hh - 2.5}" width="${2 * hw}" height="2.5" fill="${PAL.tealDk}"/>
+      <circle cx="${-hw + 3.5}" cy="${cy}" r="1.5" fill="${PAL.ink}"/><circle cx="${hw - 3.5}" cy="${cy}" r="1.5" fill="${PAL.ink}"/>
+      ${chev}
+    </g>`, 'c', clipOf(prims));
+}
+
+/** The spring's plate and, under it, the coil (hidden in the housing until it pops up). origin = plate centre. */
+export function springPlateArt(coils = 1): Art {
+  const prims = springPlateShape();
+  const box = bounds(prims);
+  const [plate, coil] = prims as Extract<Prim, { k: 'rbox' }>[];
+  const chw = m(coil.hw) - 3, ccy = -m(coil.y), chh = m(coil.hh) - 3;
+  const phw = m(plate.hw) - 3.5, phh = m(plate.hh) - 3.5;
+  // the coil: 2 turns per coil, drawn as a zig-zag of springy steel
+  const turns = 2 * coils;
+  let zig = `M ${-chw} ${ccy + chh}`;
+  for (let k = 1; k <= turns; k++) zig += ` L ${k % 2 ? chw : -chw} ${ccy + chh - (2 * chh * k) / turns}`;
+  return doc(box, `
+    ${base([coil], PAL.steelLt, 3)}
+    <g clip-path="url(#k)">
+      <path d="${zig}" fill="none" stroke="${PAL.ink}" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="${zig}" fill="none" stroke="${PAL.steel}" stroke-width="1.6" stroke-linejoin="round"/>
+    </g>
+    ${base([plate], PAL.tomato, 3.5)}
+    <rect x="${-phw}" y="${-phh}" width="${2 * phw}" height="1.8" fill="${PAL.tomatoLt}"/>
+    <rect x="${-phw + 6}" y="${-0.9}" width="${2 * phw - 12}" height="1.8" rx="0.9" fill="${PAL.tomatoDk}"/>`, 'k', clipOf([coil], 3));
+}
+
+/** A grey clockwork toy mouse facing right (its wheels and key are drawn on top, so they can turn). origin = bottom centre. */
+export function mouseArt(): Art {
+  const prims = mouseShape(1);
+  const box = bounds(prims);
+  const M = MOUSE;
+  const P = (p: { x: number; y: number }) => [m(p.x), -m(p.y)];
+  const [hx, hy] = P(M.head), [sx, sy] = P(M.snout), [ex, ey] = P(M.ear);
+  const by = -m(M.body.y), br = m(M.body.r);
+  return doc(box, `
+    ${base(prims, PAL.steelLt, 2.6)}
+    <g clip-path="url(#c)">
+      <rect x="${m(M.body.x1) - br}" y="${by + br * 0.35}" width="${m(M.body.x2 - M.body.x1) + 2 * br}" height="${br}" fill="${PAL.steel}"/>
+      <path d="M ${m(M.body.x1) - br * 0.6} ${by - br * 0.55} Q ${m(M.body.x1) + 4} ${by - br * 0.95} ${m(M.body.x2)} ${by - br * 0.75}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+      <path d="M ${m(M.body.x1) - br + 3} ${by + 1} H ${m(M.body.x2) + 2}" stroke="${PAL.steelDk}" stroke-width="1.2" stroke-dasharray="2 3"/>
+      <circle cx="${ex}" cy="${ey}" r="${m(M.ear.r) - 4.4}" fill="${PAL.pink}"/>
+      <ellipse cx="${hx + 2}" cy="${hy + 3.5}" rx="2.8" ry="1.7" fill="${PAL.pinkDk}" opacity="0.7"/>
+    </g>
+    <circle cx="${hx + 3.2}" cy="${hy - 1.5}" r="1.9" fill="${PAL.ink}"/>
+    <circle cx="${hx + 3.7}" cy="${hy - 2.2}" r="0.7" fill="#fff"/>
+    <circle cx="${sx + m(M.snout.r) - 2.6}" cy="${sy}" r="2.1" fill="${PAL.tomato}" stroke="${PAL.ink}" stroke-width="1"/>
+    <circle cx="${m(M.wheel.x1)}" cy="${-m(M.wheel.y)}" r="${m(M.wheel.r) - 2.6}" fill="${PAL.navy}"/>
+    <circle cx="${m(M.wheel.x2)}" cy="${-m(M.wheel.y)}" r="${m(M.wheel.r) - 2.6}" fill="${PAL.navy}"/>`, 'c', clipOf(prims, 2.6));
+}
+
+/** One of the mouse's little wheels (drawn over the body so it can turn). origin = axle. */
+export function mouseWheelArt(): Art {
+  const R = m(MOUSE.wheel.r);
+  const box = { x: -Math.ceil(R) - 1, y: -Math.ceil(R) - 1, w: 2 * Math.ceil(R) + 2, h: 2 * Math.ceil(R) + 2 };
+  return doc(box, `
+    <circle r="${R - 1.3}" fill="${PAL.navy}" stroke="${PAL.ink}" stroke-width="2.6"/>
+    <path d="M ${-R + 2.6} 0 H ${R - 2.6}" stroke="${PAL.navyLt}" stroke-width="1.4"/>
+    <circle r="1.2" fill="${PAL.mustard}"/>`);
+}
+
+/** The brass wind-up key on the mouse's side; it turns while the mouse runs. origin = its pivot. */
+export function mouseKeyArt(): Art {
+  const box = { x: -8, y: -9, w: 16, h: 18 };
+  const lobe = (s: number) => `<path d="M 0 0 C ${-5 * s} ${-2 * s}, ${-5 * s} ${-8 * s}, 0 ${-7.5 * s} C ${5 * s} ${-8 * s}, ${5 * s} ${-2 * s}, 0 0 Z" fill="${PAL.mustard}" stroke="${PAL.ink}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  return doc(box, `${lobe(1)}${lobe(-1)}<circle r="2.2" fill="${PAL.mustardDk}" stroke="${PAL.ink}" stroke-width="1.2"/>`);
+}
+
+/** The same drawing, mirrored left ↔ right (for parts that face the other way). */
+export function mirrored(art: Art): Art {
+  const b = art.box;
+  const inner = art.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  return doc({ x: -(b.x + b.w), y: b.y, w: b.w, h: b.h }, `<g transform="scale(-1 1)">${inner}</g>`);
+}
+
 // ---------- composite icons (parts box) ----------
 
 /** Several drawings in one picture (for the parts box). Each gets its own clip ids. */
@@ -1329,6 +1457,31 @@ export function seesawIconArt(len: number, pivot: number, cell: number): Art {
 export function dominoesIconArt(n: number, cell: number): Art {
   return composite(Array.from({ length: Math.min(n, 5) }, (_, i) => ({ art: dominoArt(i % 6), dx: i * m(cell) })));
 }
+
+/** A flip flap turned by rot (15° steps), board shut. */
+export function flipflapIconArt(rot: number): Art {
+  return composite([{ art: flipflapBoardArt(), rot: -rot * 15 }, { art: flipflapFrameArt(), rot: -rot * 15 }]);
+}
+
+/** A pop-up spring, loaded (or sprung: plate up, coil showing). */
+export function springIconArt(coils: number, sprung = false): Art {
+  const y = -m(SPRING.rest + (sprung ? SPRING.rise : 0));
+  return composite([{ art: springPlateArt(coils), dy: y }, { art: springHousingArt(coils) }]);
+}
+
+/** The wind-up mouse with its wheels and key, facing dir. */
+export function mouseIconArt(dir: 1 | -1): Art {
+  const M = MOUSE;
+  const art = composite([
+    { art: mouseArt() },
+    { art: mouseWheelArt(), dx: m(M.wheel.x1), dy: -m(M.wheel.y) },
+    { art: mouseWheelArt(), dx: m(M.wheel.x2), dy: -m(M.wheel.y) },
+    { art: mouseKeyArt(), dx: m(MOUSE_KEY.x), dy: -m(MOUSE_KEY.y) },
+  ]);
+  return dir === 1 ? art : mirrored(art);
+}
+/** Where the wind-up key sits on the mouse's side (m, from its bottom centre, facing right). */
+export const MOUSE_KEY = { x: -0.05, y: 0.15 };
 
 export function fanIconArt(): Art {
   return composite([{ art: fanBodyArt() }, { art: fanBladesArt(), dy: -m(FAN.head.y) }]);
@@ -1446,5 +1599,15 @@ export function catalogue(): CatalogueEntry[] {
     { id: 'keg', name: 'Powder keg', note: 'Light it with a flame: boom! Breaks dirt, sand and wood.', art: kegArt(), shape: kegShape() },
     { id: 'minecart', name: 'Mine cart', note: 'Rolls on its wheels; carries things.', art: minecartArt(), shape: minecartShape() },
     { id: 'minecart-wheel', name: 'Mine cart wheel', note: '', art: minecartWheelArt(), shape: [{ k: 'circle', x: 0, y: 0, r: MINECART.wheel.r }] },
+    { id: 'flipflap-frame', name: 'Flip flap bracket', note: 'Fixed: the hinge the board swings on.', art: flipflapFrameArt(), shape: flipflapFrameShape() },
+    { id: 'flipflap-board', name: 'Flip flap', note: 'A one-way door: it swings open one way only, then falls shut.', art: flipflapBoardArt(), shape: flipflapBoardShape() },
+    { id: 'flipflap-icon', name: 'Flip flap (parts box)', note: '', art: flipflapIconArt(0), shape: null },
+    ...[1, 2, 3].map((n) => ({ id: `spring-housing-${n}`, name: `Pop-up spring (${n} coil${n > 1 ? 's' : ''})`, note: n === 1 ? 'Springs once when something lands on it, throwing it along its arrow. More chevrons, more coils: a harder throw.' : '', art: springHousingArt(n), shape: springHousingShape() })),
+    ...[1, 2, 3].map((n) => ({ id: `spring-plate-${n}`, name: `Spring plate (${n} coil${n > 1 ? 's' : ''})`, note: n === 1 ? 'Pops up when the spring lets go.' : '', art: springPlateArt(n), shape: springPlateShape() })),
+    { id: 'spring-icon', name: 'Pop-up spring (sprung)', note: '', art: springIconArt(3, true), shape: null },
+    { id: 'mouse', name: 'Wind-up mouse', note: 'Walks the way its nose points, turns round when it bumps something, and runs for 8 seconds.', art: mouseArt(), shape: mouseShape(1) },
+    { id: 'mouse-wheel', name: 'Mouse wheel', note: '', art: mouseWheelArt(), shape: null, within: [{ k: 'circle', x: 0, y: 0, r: MOUSE.wheel.r }] },
+    { id: 'mouse-key', name: 'Wind-up key', note: 'Turns while the mouse runs.', art: mouseKeyArt(), shape: null },
+    { id: 'mouse-icon', name: 'Wind-up mouse (parts box)', note: '', art: mouseIconArt(1), shape: null },
   ];
 }
