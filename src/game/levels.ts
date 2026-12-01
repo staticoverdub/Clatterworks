@@ -4,17 +4,22 @@
 
 import type { Level, LinkDef, PartDef } from '../sim/level.ts';
 import { TEST_BENCH } from '../sim/level.ts';
+import { defaultSwing } from '../sim/geometry.ts';
+import { normRot, rotCos } from '../sim/rot.ts';
 import { GENERATED } from './levels-gen.ts';
 
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 /** Parts a player can place from the bin: loose things and planks. */
-export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' | 'plane' | 'pinwheel' | 'vent' | 'cart' | 'candle' | 'paper' | 'log' | 'rocket' | 'block' | 'keg' | 'minecart' }>;
+export type Placeable = Extract<PartDef, { type: 'plank' | 'ball' | 'crate' | 'weight' | 'bowl' | 'seesaw' | 'dominoes' | 'balloon' | 'pin' | 'fan' | 'raft' | 'duck' | 'spout' | 'waterwheel' | 'bell' | 'drum' | 'bar' | 'motor' | 'magnet' | 'socket' | 'mushroom' | 'leaf' | 'apple' | 'pot' | 'plane' | 'pinwheel' | 'vent' | 'cart' | 'candle' | 'paper' | 'log' | 'rocket' | 'block' | 'keg' | 'minecart' | 'button' | 'flapdoor' | 'winch' | 'pail' }>;
 export type PartTemplate = DistOmit<Placeable, 'id' | 'x' | 'y' | 'movable'>;
 
 export interface BinSlot {
   part: PartTemplate;
   count: number;
-  /** Fixed ids for the placed copies, when other parts refer to them (a hamster's bowl). */
+  /**
+   * Fixed ids for the placed copies, when other parts or links refer to them: a hamster's bowl, a
+   * button a fan starts by, a balloon or pail tied by a rope, a pinwheel or motor belted to a winch…
+   */
   ids?: string[];
 }
 
@@ -59,7 +64,19 @@ export function placedPart(level: LevelDef, p: Placement): PartDef {
   // Seesaws and fans only flip: rot 12 (half a turn) means the mirror image.
   if (d.type === 'seesaw' && p.rot === 12) d.pivot = d.len - d.pivot;
   if ((d.type === 'fan' || d.type === 'plane') && p.rot === 12) d.dir = d.dir === 1 ? -1 : 1;
+  if (d.type === 'winch' && p.rot === 12) d.dir = d.dir === -1 ? 1 : -1;
+  if (d.type === 'flapdoor' && p.rot === 12) Object.assign(d, flipDoor(d, false));
   return d;
+}
+
+/**
+ * A flap door's mirror image: hinged at the other end, opening the other way. The panel stays
+ * where it is when it lies flat (`shift`: move the hinge to the other end); an upright door
+ * just opens the other way.
+ */
+export function flipDoor(d: Extract<PartDef, { type: 'flapdoor' }>, shift = true): { x: number; rot: number; swing: 1 | -1 } {
+  const swing = d.swing ?? defaultSwing(d.rot);
+  return { x: shift ? d.x + Math.round(d.len * rotCos(d.rot)) : d.x, rot: normRot(12 - d.rot), swing: swing === 1 ? -1 : 1 };
 }
 
 /** How a placed part is stored: its rotation, or 12 for a flipped seesaw or fan. */
@@ -69,6 +86,8 @@ export function placementRot(level: LevelDef, slot: number, d: PartDef): number 
   if (d.type === 'seesaw' && t.type === 'seesaw') return d.pivot !== t.pivot ? 12 : 0;
   if (d.type === 'fan' && t.type === 'fan') return d.dir !== t.dir ? 12 : 0;
   if (d.type === 'plane' && t.type === 'plane') return d.dir !== t.dir ? 12 : 0;
+  if (d.type === 'winch' && t.type === 'winch') return (d.dir ?? 1) !== (t.dir ?? 1) ? 12 : 0;
+  if (d.type === 'flapdoor' && t.type === 'flapdoor') return d.rot !== t.rot || (d.swing ?? defaultSwing(d.rot)) !== (t.swing ?? defaultSwing(t.rot)) ? 12 : 0;
   return 0;
 }
 

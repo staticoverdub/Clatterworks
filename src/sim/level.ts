@@ -8,18 +8,26 @@ export const CELL = 0.25;
 export const WORLD_W = 16; // metres
 export const WORLD_H = 9;
 
+/**
+ * What sets something off: the id of a trigger source, or a list of ids that must ALL have fired.
+ * Sources (each latches once it fires): a button (pressed), a bowl (something landed in it), a
+ * bell, drum or xylophone bar (struck), a bulb (lit), a pail (full of water).
+ */
+export type Trigger = string | string[];
+
 export type PartDef =
   | { id: string; type: 'plank'; x: number; y: number; rot: number; len: number; thin?: boolean; movable?: boolean }
   | { id: string; type: 'ball'; x: number; y: number; kind: BallKind; vx?: number; movable?: boolean }
   | { id: string; type: 'crate'; x: number; y: number; star?: boolean; movable?: boolean }
   | { id: string; type: 'weight'; x: number; y: number; movable?: boolean }
   | { id: string; type: 'bowl'; x: number; y: number; movable?: boolean } // origin: bottom centre
-  | { id: string; type: 'hamster'; x: number; y: number; wakeBy: string } // origin: wheel axle
+  | { id: string; type: 'hamster'; x: number; y: number; wakeBy: Trigger } // origin: wheel axle
   | { id: string; type: 'conveyor'; x: number; y: number; len: number } // origin: drive roller (left end)
   | { id: string; type: 'gear'; x: number; y: number }
   | { id: string; type: 'hook'; x: number; y: number }
-  | { id: string; type: 'pulley'; x: number; y: number }
-  | { id: string; type: 'button'; x: number; y: number } // origin: bottom centre
+  | { id: string; type: 'pulley'; x: number; y: number; big?: boolean } // big: a 1 m wheel (its plate is 0.75 m above the axle)
+  // heavy: a wide iron plate that only goes down under 2 kg or more. origin: bottom centre.
+  | { id: string; type: 'button'; x: number; y: number; heavy?: boolean; movable?: boolean }
   | { id: string; type: 'goal'; x: number; y: number; w: number; h: number; target: string }
   // A lever: a plank on a pivot. origin = the pivot pin; `pivot` = cells from the plank's left end.
   // An off-centre plank starts tipped 15° onto its heavier (longer) side, where its stop is.
@@ -30,9 +38,9 @@ export type PartDef =
   | { id: string; type: 'balloon'; x: number; y: number; colour?: number; movable?: boolean }
   // A sharp pin; rot in 15° steps (0 = point up). origin = the base of the pin.
   | { id: string; type: 'pin'; x: number; y: number; rot: number; movable?: boolean }
-  // Blows air: dir 1 = to the right, -1 = left. Runs from the start, or once button `startBy` is pressed.
+  // Blows air: dir 1 = to the right, -1 = left. Runs from the start, or once `startBy` fires.
   // origin = bottom centre of its base.
-  | { id: string; type: 'fan'; x: number; y: number; dir: 1 | -1; startBy?: string; movable?: boolean }
+  | { id: string; type: 'fan'; x: number; y: number; dir: 1 | -1; startBy?: Trigger; movable?: boolean }
   // ---- Splash Lab ----
   // A body of water (no walls of its own). origin = bottom-left corner; w × h cells.
   | { id: string; type: 'water'; x: number; y: number; w: number; h: number }
@@ -40,9 +48,9 @@ export type PartDef =
   | { id: string; type: 'raft'; x: number; y: number; len: number; movable?: boolean }
   // A rubber duck: floats high, the star of many water puzzles. origin = centre of its body.
   | { id: string; type: 'duck'; x: number; y: number; movable?: boolean }
-  // A tap that pours water straight down. Runs from the start, or once button `startBy` is pressed.
+  // A tap that pours water straight down. Runs from the start, or once `startBy` fires.
   // origin = the nozzle's mouth.
-  | { id: string; type: 'spout'; x: number; y: number; startBy?: string; movable?: boolean }
+  | { id: string; type: 'spout'; x: number; y: number; startBy?: Trigger; movable?: boolean }
   // A paddle wheel turned by pouring water; belt it to a conveyor. origin = axle.
   | { id: string; type: 'waterwheel'; x: number; y: number; movable?: boolean }
   // ---- Music Room ----
@@ -78,8 +86,8 @@ export type PartDef =
   | { id: string; type: 'plane'; x: number; y: number; dir: 1 | -1; movable?: boolean }
   // A pinwheel on a stick: wind spins it, and a belt can carry the spin to a conveyor. origin = hub.
   | { id: string; type: 'pinwheel'; x: number; y: number; movable?: boolean }
-  // A floor vent: blows air straight up (from the start, or once button `startBy` is pressed). origin = bottom centre.
-  | { id: string; type: 'vent'; x: number; y: number; startBy?: string; movable?: boolean }
+  // A floor vent: blows air straight up (from the start, or once `startBy` fires). origin = bottom centre.
+  | { id: string; type: 'vent'; x: number; y: number; startBy?: Trigger; movable?: boolean }
   // A sail cart: rolls easily, and its sail catches the wind. origin = centre of its deck.
   | { id: string; type: 'cart'; x: number; y: number; movable?: boolean }
   // ---- Hot Stuff ---- (ropes burn too)
@@ -97,16 +105,34 @@ export type PartDef =
   // A powder keg: a flame lights it, and its blast breaks dirt, sand and wood. origin = centre.
   | { id: string; type: 'keg'; x: number; y: number; movable?: boolean }
   // A mine cart on wheels. origin = centre of its floor.
-  | { id: string; type: 'minecart'; x: number; y: number; movable?: boolean };
+  | { id: string; type: 'minecart'; x: number; y: number; movable?: boolean }
+  // ---- Machine parts: trapdoors, winches and pails ----
+  // A Flap Door: a wooden panel on a hinge, locked shut until `openBy` fires or the rope `heldBy`
+  // is cut or burned (either one opens it); then it swings open by up to 90° and stays open.
+  // origin = the hinge pin; the panel reaches `len` cells from it in direction `rot` (15° steps:
+  // 0 = to the right, 6 = straight up, a drawbridge). swing: which way it opens, -1 = clockwise,
+  // 1 = anticlockwise; default: the way its free end drops (clockwise if upright).
+  | { id: string; type: 'flapdoor'; x: number; y: number; len: number; rot: number; swing?: 1 | -1; openBy?: Trigger; heldBy?: string; movable?: boolean }
+  // A winch: a drum on a ceiling bracket. Belt something that turns (hamster, motor, paddle wheel,
+  // pinwheel) to it and it winds in its rope (a `winch` link). Ratchet: it only winds, never unwinds.
+  // dir 1: the rope hangs off the drum's left side and winds when the drum turns clockwise (the way a
+  // hamster runs); -1: the mirror image. origin = the drum's axle; its bracket reaches 2 cells up.
+  | { id: string; type: 'winch'; x: number; y: number; dir?: 1 | -1; movable?: boolean }
+  // A pail (bucket): catches what drops in, hangs from ropes and pulleys by its handle, fills under a
+  // running tap, spills when tipped over. It's a trigger source once full. origin = bottom centre.
+  | { id: string; type: 'pail'; x: number; y: number; movable?: boolean };
 
 export type LinkDef =
-  | { id: string; type: 'rope'; a: string; b: string; cutBy?: string; chain?: boolean } // chain: iron, so it won't burn
+  | { id: string; type: 'rope'; a: string; b: string; cutBy?: Trigger; chain?: boolean } // chain: iron, so it won't burn
   | { id: string; type: 'pulleyRope'; pulley: string; a: string; b: string }
   | { id: string; type: 'belt'; from: string; to: string }
   | { id: string; type: 'mesh'; from: string; to: string }
   // Electricity flows from the battery to the device while every switch in `via` is closed
   // (a pressed button, or a socket with steel resting in it).
-  | { id: string; type: 'wire'; from: string; to: string; via?: string[] };
+  | { id: string; type: 'wire'; from: string; to: string; via?: string[] }
+  // A winch's rope, from its drum down to part b. It starts as long as the gap; the winch winds it
+  // in until `stop` cells are left (default 2).
+  | { id: string; type: 'winch'; winch: string; b: string; stop?: number; chain?: boolean };
 
 export interface Level {
   name: string;
@@ -283,4 +309,47 @@ export const QUARRY_BENCH: Level = {
     { id: 'gem2', type: 'block', x: 36, y: 12, kind: 'crystal' },
   ],
   links: [],
+};
+
+// The seventh bench: machine parts and triggers. A hamster's winch lifts a pail until it tips on a
+// peg; a tap fills a pail on a heavy plate (heavy enough: snip!), a falling steel ball rings a bell,
+// and the bell AND the full pail open a trapdoor; its crate lands in a bowl that switches on a fan;
+// a candle burns the rope holding up a drawbridge.
+export const MACHINE_BENCH: Level = {
+  name: 'Machine bench',
+  parts: [
+    { id: 'bowl', type: 'bowl', x: 4, y: 0 },
+    { id: 'marble', type: 'ball', x: 4, y: 12, kind: 'marble' },
+    { id: 'hamster', type: 'hamster', x: 11, y: 4, wakeBy: 'bowl' },
+    { id: 'winch', type: 'winch', x: 18, y: 33 },
+    { id: 'pail0', type: 'pail', x: 17, y: 0 },
+    { id: 'rider', type: 'ball', x: 17, y: 1.7, kind: 'rubber' },
+    { id: 'peg', type: 'plank', x: 14, y: 29, rot: 0, len: 4 },
+    { id: 'tap', type: 'spout', x: 26, y: 20 },
+    { id: 'plate', type: 'button', x: 26, y: 0, heavy: true },
+    { id: 'pail1', type: 'pail', x: 26, y: 1.05 },
+    { id: 'hook', type: 'hook', x: 32, y: 34 },
+    { id: 'steel', type: 'ball', x: 32, y: 29, kind: 'steel' },
+    { id: 'bell', type: 'bell', x: 33, y: 24, note: 5, hang: 11.9 },
+    { id: 'door', type: 'flapdoor', x: 35, y: 14, rot: 0, len: 6, openBy: ['bell', 'pail1'] },
+    { id: 'shelf', type: 'plank', x: 31, y: 14, rot: 0, len: 6 },
+    { id: 'crate', type: 'crate', x: 38, y: 15.4 },
+    { id: 'bowl2', type: 'bowl', x: 39, y: 0 },
+    { id: 'fan', type: 'fan', x: 43, y: 0, dir: 1, startBy: 'bowl2' },
+    { id: 'rolly', type: 'ball', x: 47, y: 1.2, kind: 'rubber' },
+    { id: 'hook2', type: 'hook', x: 53, y: 34 },
+    { id: 'candle', type: 'candle', x: 52, y: 17 },
+    { id: 'bridge', type: 'flapdoor', x: 51, y: 5, rot: 6, len: 10, heldBy: 'hold' },
+    { id: 'pulley', type: 'pulley', x: 60, y: 31, big: true },
+    { id: 'pail2', type: 'pail', x: 58, y: 18 },
+    { id: 'lifted', type: 'weight', x: 62, y: 1.05 },
+    { id: 'tap2', type: 'spout', x: 58, y: 28, startBy: 'pail1' },
+  ],
+  links: [
+    { id: 'belt', type: 'belt', from: 'hamster', to: 'winch' },
+    { id: 'lift', type: 'winch', winch: 'winch', b: 'pail0' },
+    { id: 'tether', type: 'rope', a: 'hook', b: 'steel', cutBy: 'plate' },
+    { id: 'hold', type: 'rope', a: 'hook2', b: 'bridge' },
+    { id: 'pull', type: 'pulleyRope', pulley: 'pulley', a: 'pail2', b: 'lifted' },
+  ],
 };

@@ -3,8 +3,8 @@
 // Every sprite's origin is its physics body's origin, so art and physics line up exactly.
 
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { CELL, WORLD_H, WORLD_W, type Level, type PartDef } from '../sim/level.ts';
-import { BLOCK, KEG, MINECART, minecartShape, cartShape, PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, SPOUT, WATERWHEEL, MOTOR, BULB, MAGNET, BATTERY, POT, potHeadShape, balloonShape, dominoShape, seesawBeamShape, waterwheelShape, type Prim } from '../sim/geometry.ts';
+import { CELL, WORLD_H, WORLD_W, type Level, type PartDef, type Trigger } from '../sim/level.ts';
+import { HEAVY, FLAPDOOR, WINCH, PAIL, pulleyR, flapdoorPanelShape, pailShape, BLOCK, KEG, MINECART, minecartShape, cartShape, PLANE, PINWHEEL, VENT, CART, CANDLE, PAPER, LOG, ROCKET, BUTTON, CONVEYOR, FAN, HAMSTER, PULLEY, SPOUT, WATERWHEEL, MOTOR, BULB, MAGNET, BATTERY, POT, potHeadShape, balloonShape, dominoShape, seesawBeamShape, waterwheelShape, type Prim } from '../sim/geometry.ts';
 import { partPrims } from '../sim/placement.ts';
 import type { Hit, Sim } from '../sim/sim.ts';
 import {
@@ -14,6 +14,7 @@ import {
   balloonArt, dominoArt, dominoesIconArt, fanBladesArt, fanBodyArt, fanIconArt, pinArt, popArt, seesawBeamArt, seesawFrameArt, seesawIconArt,
   raftArt, duckArt, spoutArt, waterwheelArt, waterwheelStandArt, composite, bellArt, drumArt, barArt, barColour, BAR_COLOURS, batteryArt, bulbArt, motorArt, motorPulleyArt, magnetArt, socketArt, mushroomArt, leafArt, treeArt, appleArt, potArt, potHeadArt,
   blockArt, kegArt, minecartArt, minecartWheelArt,
+  flapdoorPinArt, flapdoorPanelArt, flapdoorIconArt, winchArt, winchDrumArt, winchIconArt, pailArt, pailBackArt, pailHandleArt, pailIconArt,
   planeArt, pinwheelStandArt, pinwheelBladesArt, ventArt, cartArt, cartWheelArt, candleArt, paperArt, logArt, rocketArt,
 } from '../art/parts.ts';
 
@@ -45,11 +46,18 @@ function artFor(key: string): Art {
     case 'hamster': return hamsterArt(a === 'sleep' ? 'sleep' : (Number(a) as 0 | 1 | 2 | 3));
     case 'conveyor': return conveyorArt(Number(a) * CELL);
     case 'gear': return gearArt();
-    case 'pframe': return pulleyFrameArt();
-    case 'pwheel': return pulleyWheelArt();
+    case 'pframe': return pulleyFrameArt(a === 'big');
+    case 'pwheel': return pulleyWheelArt(a === 'big');
     case 'hook': return hookArt();
-    case 'bbase': return buttonBaseArt();
-    case 'bcap': return buttonCapArt();
+    case 'bbase': return buttonBaseArt(a === 'heavy');
+    case 'bcap': return buttonCapArt(a === 'heavy');
+    case 'fdpin': return flapdoorPinArt();
+    case 'fdpanel': return flapdoorPanelArt(Number(a) * CELL);
+    case 'winch': return winchArt();
+    case 'winchdrum': return winchDrumArt();
+    case 'pail': return pailArt();
+    case 'pailhandle': return pailHandleArt();
+    case 'pailback': return pailBackArt();
     case 'scissors': return scissorsArt(a === 'closed');
     case 'star': return goalStarArt();
     case 'sframe': return seesawFrameArt();
@@ -128,8 +136,11 @@ function keysFor(d: PartDef): string[] {
     case 'conveyor': return [`conveyor:${d.len}`];
     case 'gear': return ['gear'];
     case 'hook': return ['hook'];
-    case 'pulley': return ['pframe', 'pwheel'];
-    case 'button': return ['bbase', 'bcap'];
+    case 'pulley': return d.big ? ['pframe:big', 'pwheel:big'] : ['pframe', 'pwheel'];
+    case 'button': return d.heavy ? ['bbase:heavy', 'bcap:heavy'] : ['bbase', 'bcap'];
+    case 'flapdoor': return ['fdpin', `fdpanel:${d.len}`];
+    case 'winch': return ['winch', 'winchdrum'];
+    case 'pail': return ['pail', 'pailhandle', 'pailback'];
     case 'goal': return ['star'];
     case 'seesaw': return ['sframe', `sbeam:${d.len}:${d.pivot}`];
     case 'dominoes': return [0, 1, 2, 3, 4, 5].map((k) => `domino:${k}`);
@@ -181,6 +192,10 @@ export function artForPart(d: PartDef): Art {
   if (d.type === 'seesaw') return seesawIconArt(d.len, d.pivot, CELL);
   if (d.type === 'dominoes') return dominoesIconArt(d.n, CELL);
   if (d.type === 'fan') return fanIconArt();
+  if (d.type === 'flapdoor') return flapdoorIconArt(d.len * CELL, d.rot);
+  if (d.type === 'winch') return winchIconArt();
+  if (d.type === 'pail') return pailIconArt();
+  if (d.type === 'button') return composite([{ art: buttonBaseArt(d.heavy) }, { art: buttonCapArt(d.heavy), dy: -m((d.heavy ? HEAVY : BUTTON).cap.y) }]);
   if (d.type === 'motor') return composite([{ art: motorArt() }, { art: motorPulleyArt() }]);
   if (d.type === 'pot') return composite([{ art: potArt() }, { art: potHeadArt(), dy: -m(POT.start) }]);
   if (d.type === 'waterwheel') return composite([{ art: waterwheelStandArt() }, { art: waterwheelArt() }]);
@@ -419,7 +434,7 @@ export class View {
     this.scissors.forEach((s) => s.destroy());
     this.scissors.clear();
     this.pulleyStart.clear();
-    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'vent', 'pinwheel', 'candle', 'log', 'paper', 'tree', 'pot', 'mushroom', 'battery', 'bulb', 'motor', 'magnet', 'socket', 'bell', 'bar', 'drum', 'hook', 'pulley', 'spout', 'waterwheel', 'fan', 'plank', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'weight', 'crate', 'ball', 'apple', 'leaf', 'duck', 'balloon', 'cart', 'rocket', 'plane', 'block', 'keg', 'minecart'];
+    const order: PartDef['type'][] = ['water', 'tune', 'goal', 'vent', 'pinwheel', 'candle', 'log', 'paper', 'tree', 'pot', 'mushroom', 'battery', 'bulb', 'motor', 'magnet', 'socket', 'bell', 'bar', 'drum', 'hook', 'pulley', 'winch', 'spout', 'waterwheel', 'fan', 'plank', 'flapdoor', 'seesaw', 'conveyor', 'gear', 'bowl', 'hamster', 'button', 'pin', 'dominoes', 'raft', 'pail', 'weight', 'crate', 'ball', 'apple', 'leaf', 'duck', 'balloon', 'cart', 'rocket', 'plane', 'block', 'keg', 'minecart'];
     const defs = [...sim.level.parts].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
     for (const d of defs) {
       const it = this.makeItem(d);
@@ -457,13 +472,28 @@ export class View {
         it.hamster.y = m(HAMSTER.wheelR) - 15 - 30;
         break;
       case 'pulley':
-        it.main = add('pframe');
-        it.spin = add('pwheel');
+        it.main = add(keysFor(d)[0]);
+        it.spin = add(keysFor(d)[1]);
         break;
       case 'button':
-        it.main = add('bbase');
-        it.cap = sprite('bcap');
+        it.main = add(keysFor(d)[0]);
+        it.cap = sprite(keysFor(d)[1]);
         node.addChildAt(it.cap, 0);
+        break;
+      case 'flapdoor':
+        it.spin = add(`fdpanel:${d.len}`);
+        it.main = add('fdpin');
+        break;
+      case 'winch':
+        it.treads = new Graphics(); // the rope wound round the drum
+        it.main = add('winch');
+        node.addChild(it.treads);
+        it.spin = add('winchdrum');
+        break;
+      case 'pail':
+        add('pailback'); // the inside, behind whatever it holds
+        it.cap = add('pailhandle');
+        it.main = add('pail');
         break;
       case 'conveyor': {
         it.main = add(keysFor(d)[0]);
@@ -584,7 +614,7 @@ export class View {
           const pv = sim.pulleyViews().find((p) => p.pulley === d.id);
           if (pv) {
             const lenA = Math.hypot(pv.ga[0] - pv.a[0], pv.ga[1] - pv.a[1]);
-            it.spin!.rotation = (lenA - (this.pulleyStart.get(d.id) ?? lenA)) / PULLEY.r;
+            it.spin!.rotation = (lenA - (this.pulleyStart.get(d.id) ?? lenA)) / pulleyR(d.big);
           }
           break;
         }
@@ -592,6 +622,24 @@ export class View {
           it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
           const c = sim.poseOf(rt.cap);
           it.cap!.position.set(0, -(c.y - d.y * CELL) * PPM);
+          break;
+        }
+        case 'flapdoor': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          it.spin!.rotation = -sim.poseOf(rt.panel).a;
+          break;
+        }
+        case 'winch': {
+          it.node.position.set(sx(d.x * CELL), sy(d.y * CELL));
+          const dir = d.dir ?? 1;
+          it.spin!.rotation = (dir * (rt.wound ?? 0)) / WINCH.drum; // clockwise on screen as it winds (dir 1)
+          // rope wound on the drum: a band that thickens as more rope goes on
+          const g = it.treads!;
+          g.clear();
+          const k = Math.min(1, (rt.wound ?? 0) / 4);
+          const R = m(WINCH.drum) - 3;
+          g.circle(0, 0, R - 2).stroke({ width: 4 + 5 * k, color: hex(PAL.ink) });
+          g.circle(0, 0, R - 2).stroke({ width: 2 + 4 * k, color: hex('#C9955A') });
           break;
         }
         case 'conveyor': {
@@ -1198,6 +1246,37 @@ export class View {
         g.circle(x + dx, y1 + dy - 2, 3.2 * (1 - ph) + 1).fill({ color: hex(PAL.sky), alpha: ramp * (1 - ph) });
       }
     }
+    // Water in pails: a level that rises as it fills (it stays level when the pail swings).
+    for (const d of this.sim.level.parts) {
+      if (d.type !== 'pail') continue;
+      const rt = this.sim.parts.get(d.id)!;
+      const w = rt.water ?? 0;
+      if (rt.popped || w <= 0) continue;
+      const p = this.sim.pose(d.id)!;
+      const c = Math.cos(p.a), s = Math.sin(p.a);
+      const P = (lx: number, ly: number) => [sx(p.x + c * lx - s * ly), sy(p.y + s * lx + c * ly)];
+      const h = PAIL.t + (w / PAIL.full) * (PAIL.wall - PAIL.t - 0.04);
+      const iw = PAIL.inner - 0.005;
+      const wob = Math.sin(t * 0.25 + d.x) * 0.012;
+      const pts = [...P(-iw, PAIL.t - 0.01), ...P(iw, PAIL.t - 0.01), ...P(iw, h - wob), ...P(-iw, h + wob)];
+      g.poly(pts).fill({ color: hex(PAL.sky), alpha: 0.75 });
+      const [ax, ay] = P(-iw, h + wob), [bx, by] = P(iw, h - wob);
+      g.moveTo(ax, ay).lineTo(bx, by).stroke({ width: 3, color: hex(PAL.skyDk), alpha: 0.9, cap: 'round' });
+      g.moveTo(ax + 6, ay + 5).lineTo(ax + (bx - ax) * 0.4, ay + (by - ay) * 0.4 + 5).stroke({ width: 2, color: 0xffffff, alpha: 0.6, cap: 'round' });
+    }
+    // Splashes (a pail tipping over): a burst of drops falling out of the splash box.
+    for (const sp of this.sim.splashViews()) {
+      const age = t - sp.tick;
+      const q = age / 30;
+      const cx = (sp.x0 + sp.x1) / 2, top = sp.y1;
+      for (let k = 0; k < 14; k++) {
+        const vx = ((k % 7) - 3) * 0.26, vy = 1.4 + (k % 3) * 0.5;
+        const tt = age / 60;
+        const x = cx + vx * tt * 2.2, y = top - 0.15 + vy * tt - 5 * tt * tt;
+        g.circle(sx(x), sy(y), (5 - (k % 3)) * (1 - q * 0.5)).fill({ color: hex(PAL.sky), alpha: 0.85 * (1 - q) });
+      }
+      g.ellipse(sx(cx), sy(sp.y0) - 4, 40 + q * 50, 8 + q * 4).fill({ color: hex(PAL.sky), alpha: 0.35 * (1 - q) });
+    }
   }
 
   private drawRopes() {
@@ -1263,26 +1342,22 @@ export class View {
         sc.alpha = 1;
         sc.rotation = Math.atan2(by - ay, bx - ax) + Math.PI / 2;
       }
-      // wire from the button that triggers the snip
+      // wire from whatever triggers the snip
       const link = this.sim.level.links.find((l) => l.id === r.id);
-      if (link?.type === 'rope' && link.cutBy) {
-        const btn = this.sim.parts.get(link.cutBy)!.def;
-        const x0 = sx(btn.x * CELL) - 30, y0 = sy(btn.y * CELL + 0.08);
-        dashedLine(w, x0, y0, x0, my, 10, 7);
-        dashedLine(w, x0, my, mx - 14, my, 10, 7);
-        w.stroke({ width: 3, color: hex(PAL.tomato), alpha: 0.75, cap: 'round' });
-      }
+      if (link?.type === 'rope' && link.cutBy) this.signal(link.cutBy, -1, mx - 14, my, 0.75);
     }
-    // Wires from a button to the fan or tap it switches on.
+    // Wires from a trigger to the fan or tap it switches on, the trapdoor it opens, the hamster it wakes.
     for (const d of this.sim.level.parts) {
-      if ((d.type !== 'fan' && d.type !== 'spout') || !d.startBy) continue;
-      const btn = this.sim.level.parts.find((q) => q.id === d.startBy);
-      if (!btn) continue;
-      const x0 = sx(btn.x * CELL) + 30, y0 = sy(btn.y * CELL + 0.08);
-      const x1 = d.type === 'fan' ? sx(d.x * CELL) - d.dir * 26 : sx(d.x * CELL + SPOUT.pipe.x2), y1 = d.type === 'fan' ? sy(d.y * CELL + 0.06) : sy(d.y * CELL + SPOUT.pipe.y);
-      dashedLine(w, x0, y0, x0, y1, 10, 7); // up from the button…
-      dashedLine(w, x0, y1, x1, y1, 10, 7); // …and across to the fan's base
-      w.stroke({ width: 3, color: hex(PAL.tomato), alpha: this.sim.parts.get(d.id)?.on ? 0.35 : 0.75, cap: 'round' });
+      if ((d.type === 'fan' || d.type === 'spout') && d.startBy) {
+        const x1 = d.type === 'fan' ? sx(d.x * CELL) - d.dir * 26 : sx(d.x * CELL + SPOUT.pipe.x2), y1 = d.type === 'fan' ? sy(d.y * CELL + 0.06) : sy(d.y * CELL + SPOUT.pipe.y);
+        this.signal(d.startBy, 1, x1, y1, this.sim.parts.get(d.id)?.on ? 0.35 : 0.75);
+      } else if (d.type === 'flapdoor' && d.openBy) {
+        this.signal(d.openBy, 1, sx(d.x * CELL), sy(d.y * CELL), this.sim.parts.get(d.id)?.opened ? 0.35 : 0.75);
+      } else if (d.type === 'hamster') {
+        // a bowl wakes its hamster without a wire (it's the snack); anything else gets one
+        const srcs = (typeof d.wakeBy === 'string' ? [d.wakeBy] : d.wakeBy).filter((id) => this.sim.parts.get(id)?.def.type !== 'bowl');
+        if (srcs.length) this.signal(srcs, 1, sx(d.x * CELL), sy(d.y * CELL - HAMSTER.wheelR), this.sim.parts.get(d.id)?.awake ? 0.35 : 0.75);
+      }
     }
     // Electric wires: battery → each switch → the device. Yellow and fizzing while current flows.
     for (const l of this.sim.level.links) {
@@ -1325,10 +1400,37 @@ export class View {
       const cx = (p.ga[0] + p.gb[0]) / 2, cy = p.ga[1];
       ropePath(() => {
         g.moveTo(sx(p.a[0]), sy(p.a[1])).lineTo(sx(p.ga[0]), sy(p.ga[1]));
-        g.arc(sx(cx), sy(cy), PULLEY.r * PPM, Math.PI, 0);
+        g.arc(sx(cx), sy(cy), ((p.gb[0] - p.ga[0]) / 2) * PPM, Math.PI, 0);
         g.lineTo(sx(p.b[0]), sy(p.b[1]));
       });
     }
+  }
+
+  /**
+   * A dashed red signal wire from each trigger source to (x1, y1): up (or down) from the source,
+   * then across. side: which side of a button it leaves from. Sources still in the parts box: none.
+   */
+  private signal(t: Trigger, side: number, x1: number, y1: number, alpha: number) {
+    const w = this.wireG;
+    for (const id of typeof t === 'string' ? [t] : t) {
+      const rt = this.sim.parts.get(id);
+      if (!rt) continue;
+      const d = rt.def;
+      let x0 = sx(d.x * CELL), y0 = sy(d.y * CELL);
+      if (d.type === 'button') {
+        x0 += side * 30;
+        y0 = sy(d.y * CELL + 0.08);
+      } else if (d.type === 'bowl') y0 = sy(d.y * CELL + 0.1);
+      else if (d.type === 'drum' || d.type === 'bulb') y0 = sy(d.y * CELL + 0.2);
+      else if (d.type === 'pail' && !rt.popped) {
+        const p = this.sim.pose(id)!;
+        x0 = sx(p.x);
+        y0 = sy(p.y + 0.25);
+      }
+      dashedLine(w, x0, y0, x0, y1, 10, 7);
+      dashedLine(w, x0, y1, x1, y1, 10, 7);
+    }
+    w.stroke({ width: 3, color: hex(PAL.tomato), alpha, cap: 'round' });
   }
 
   private drawSelection(selected: string | null, editing: boolean, blocked: string | null) {
@@ -1493,13 +1595,15 @@ function livePrims(sim: Sim, d: PartDef): Prim[] {
   if (d.type === 'cart') { const [deck, , , mast, sail] = cartShape(); return [...at(rt.body, [deck, mast, sail]), ...rt.bodies!.flatMap((b: unknown) => at(b, [{ k: 'circle', x: 0, y: 0, r: CART.wheel.r }]))]; }
   if (d.type === 'pin' || d.type === 'fan' || d.type === 'spout' || d.type === 'bell' || d.type === 'drum' || d.type === 'bar' || d.type === 'battery' || d.type === 'bulb' || d.type === 'magnet' || d.type === 'socket' || d.type === 'motor' || d.type === 'tree' || d.type === 'mushroom' || d.type === 'candle' || d.type === 'vent' || d.type === 'pinwheel' || d.type === 'paper' || d.type === 'log') return partPrims(d);
   if (d.type === 'pot') return [...partPrims(d).slice(0, 1), ...at(rt.head, potHeadShape())];
+  if (d.type === 'winch') return partPrims(d);
+  if (d.type === 'flapdoor') return [...partPrims(d).slice(0, 1), ...at(rt.panel, flapdoorPanelShape(d.len * CELL))];
   if (d.type === 'waterwheel') return [...partPrims(d).slice(0, 3), ...at(rt.rotor, waterwheelShape())];
   const start = partPrims(d);
   const body = d.type === 'gear' ? rt.rotor : rt.body;
   if (!body || ['plank', 'bowl', 'hook', 'pulley', 'conveyor', 'hamster', 'button'].includes(d.type)) {
     if (d.type === 'button') {
       // move the cap prim to the live plunger position
-      const capY = sim.poseOf(rt.cap).y - (d.y * CELL + BUTTON.cap.y);
+      const capY = sim.poseOf(rt.cap).y - (d.y * CELL + (d.heavy ? HEAVY : BUTTON).cap.y);
       return start.map((p, i) => (i === 1 && p.k === 'rbox' ? { ...p, y: p.y + capY } : p));
     }
     return start;

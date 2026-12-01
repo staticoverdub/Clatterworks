@@ -9,7 +9,7 @@ import { DT, Sim } from './sim/sim.ts';
 import { normRot } from './sim/rot.ts';
 import { PPM, STAGE_H, STAGE_W, View, artForPart, loadLevelArt, partBoundsPx, sy } from './render/view.ts';
 import { overlapping } from './sim/placement.ts';
-import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, lessonKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
+import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, flipDoor, lessonKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
 import * as progress from './game/progress.ts';
 import { SET_NAMES, buildTitleHamster, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
 import { plankArt } from './art/parts.ts';
@@ -325,7 +325,7 @@ function renderTray() {
 }
 
 function partName(t: string) {
-  return ({ plank: 'Plank', ball: 'Ball', crate: 'Crate', weight: 'Weight', bowl: 'Snack bowl' } as Record<string, string>)[t] ?? t;
+  return ({ plank: 'Plank', ball: 'Ball', crate: 'Crate', weight: 'Weight', bowl: 'Snack bowl', button: 'Button', flapdoor: 'Trapdoor', winch: 'Winch', pail: 'Pail' } as Record<string, string>)[t] ?? t;
 }
 
 function freeCopy(slot: number) {
@@ -536,6 +536,8 @@ function rotateSelected(dir: number) {
   if (d.type === 'plank' || d.type === 'pin' || d.type === 'bar' || d.type === 'paper' || d.type === 'log') d.rot = normRot(d.rot + dir);
   else if (d.type === 'seesaw') d.pivot = d.len - d.pivot; // flip it end for end
   else if (d.type === 'fan' || d.type === 'plane') d.dir = d.dir === 1 ? -1 : 1; // turn it round
+  else if (d.type === 'winch') d.dir = d.dir === -1 ? 1 : -1; // the rope comes off the other side
+  else if (d.type === 'flapdoor') Object.assign(d, flipDoor(d)); // hinged at the other end
   if (overlapping(level, d).length) {
     Object.assign(d, undo);
     bump(tools);
@@ -545,9 +547,9 @@ function rotateSelected(dir: number) {
   afterEdit();
 }
 
-/** Planks and pins tilt; seesaws and fans flip round. */
+/** Planks and pins tilt; seesaws, fans, winches and trapdoors flip round. */
 function turnable(d: PartDef): boolean {
-  return ['plank', 'pin', 'seesaw', 'fan', 'bar', 'plane', 'paper', 'log'].includes(d.type);
+  return ['plank', 'pin', 'seesaw', 'fan', 'bar', 'plane', 'paper', 'log', 'winch', 'flapdoor'].includes(d.type);
 }
 
 function nudgeSelected(dx: number, dy: number) {
@@ -597,7 +599,7 @@ function placeTools() {
   tools.hidden = false;
   tools.classList.toggle('no-rotate', !turnable(d));
   // Seesaws and fans don't tilt, they flip round: one ⇆ button.
-  const flips = d.type === 'seesaw' || d.type === 'fan';
+  const flips = d.type === 'seesaw' || d.type === 'fan' || d.type === 'winch' || d.type === 'flapdoor';
   tools.classList.toggle('flip', flips);
   $('rotL').textContent = flips ? '⇆' : '⟲';
   $('rotL').setAttribute('aria-label', flips ? 'Flip it round' : 'Tilt left');
@@ -675,6 +677,12 @@ const EMOJI: Record<string, string> = {
   'The wood caught fire!': '🔥',
   'Boom!': '💥',
   'Crumble! The blocks broke': '🧱',
+  'The trapdoor swung open!': '🚪',
+  'The drawbridge came down!': '🏰',
+  'The winch is winding!': '🪝',
+  'The winch is all wound up': '🪝',
+  'The pail is full!': '🪣',
+  'Splash! The pail spilled': '💦',
 };
 
 app.ticker.add((t) => {

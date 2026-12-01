@@ -48,6 +48,8 @@ export const CONVEYOR = { r: 0.2, rollerR: 0.16 }; // origin = centre of the dri
 export const GEAR = { core: 0.2, pitch: 0.25, teeth: 10, toothX: 0.235, toothHw: 0.045, toothHh: 0.06, toothR: 0.02 };
 
 export const PULLEY = { r: 0.3, rod: { r: 0.03, top: 0.45 }, plate: { y: 0.5, hw: 0.2, hh: 0.05, r: 0.02 } };
+// A big pulley (big: true): its sides hang 1 m apart, so a pail and a weight can pass each other.
+export const PULLEY_BIG = { r: 0.5, rodTop: 0.65, plate: { y: 0.7, hw: 0.24, hh: 0.05, r: 0.02 } };
 
 export const HOOK = { plate: { hw: 0.18, hh: 0.05, r: 0.02 }, eye: { y: -0.13, r: 0.08 } };
 
@@ -58,6 +60,18 @@ export const BUTTON = {
   pressedAt: 0.04, // pressed once pushed down this far
   springHz: 2,
   preload: 0.2, // spring target above the top stop, in metres
+};
+
+// The heavy plate (a button with heavy: true): a wide iron plate on a stiff spring. It only goes
+// down (and stays down long enough to count) under about 2 kg: a bowling ball and a crate, a boulder
+// and a crate, a full pail. Same travel and press depth as a button.
+export const HEAVY = {
+  base: { y: 0.06, hw: 0.62, hh: 0.06, r: 0.03 },
+  cap: { y: 0.19, hw: 0.52, hh: 0.07, r: 0.05 },
+  density: 2,
+  mass: 2, // kg that holds it at the pressed depth
+  hold: 30, // ticks it must stay down, so a bouncing hit doesn't count
+  dampingRatio: 1,
 };
 
 // Seesaw (lever). origin = pivot pin. The frame is an A-frame 0.75 m tall; the beam is a plank.
@@ -269,6 +283,38 @@ export const MINECART = {
   density: 1.5,
 };
 
+// ---- Machine parts ----
+// A Flap Door: a wooden panel (as thick as a plank) on an iron hinge pin. origin = the hinge.
+export const FLAPDOOR = {
+  hh: 0.1, // half the panel's thickness: flush with a shelf plank at the same height
+  pin: 0.1, // the hinge pin's radius
+  density: 0.6,
+  friction: 0.6,
+  kick: 1.2, // rad/s it starts to swing with when it unlocks (so an upright drawbridge tips over)
+  damping: 0.4, // N·m of hinge friction: it settles instead of swinging on and on
+};
+// A winch: a drum on a ceiling bracket, with a little belt pulley on its face. origin = the axle.
+export const WINCH = {
+  drum: 0.2, // radius: the rope comes off its side
+  hubR: 0.09, // the belt pulley
+  rod: { y1: 0.18, y2: 0.42, r: 0.035 },
+  plate: { y: 0.45, hw: 0.22, hh: 0.05, r: 0.02 }, // its top is 2 cells above the axle
+  gear: 0.45, // rope speed ÷ belt speed (a hamster's belt runs at 1.8 m/s: 0.8 m/s of rope)
+  stop: 2, // cells of rope left when it's all wound in
+};
+// A pail. origin = bottom centre. Inner width 3 cells (a bowling ball fits), walls 2 cells tall.
+export const PAIL = {
+  inner: 0.375, // half the inside width
+  t: 0.1, // wall and floor thickness
+  wall: 0.5, // wall height (from the bottom)
+  r: 0.03,
+  density: 1.28, // 0.25 kg empty (a light tin pail: lighter than a weight, heavier than a crate)
+  handle: 0.9, // the handle's top (where ropes tie on), above the bottom
+  fill: 0.5, // kg of water per second while a tap pours into it
+  full: 2.5, // kg of water it holds
+  spill: 0.34, // tipped past 70° (cos 70°): the water pours out
+};
+
 // ---------- primitives per part ----------
 
 export function crateShape(): Prim[] {
@@ -323,8 +369,21 @@ export function gearShape(): Prim[] {
   return out;
 }
 
-export function pulleyShape(): Prim[] {
+/** A pulley's wheel radius: a big pulley's two sides hang 1 m apart (room for a pail). */
+export function pulleyR(big?: boolean): number {
+  return big ? PULLEY_BIG.r : PULLEY.r;
+}
+
+export function pulleyShape(big = false): Prim[] {
   const P = PULLEY;
+  if (big) {
+    const B = PULLEY_BIG;
+    return [
+      { k: 'circle', x: 0, y: 0, r: B.r },
+      { k: 'capsule', x1: 0, y1: B.r - 0.02, x2: 0, y2: B.rodTop, r: P.rod.r },
+      { k: 'rbox', x: 0, ...B.plate },
+    ];
+  }
   return [
     { k: 'circle', x: 0, y: 0, r: P.r },
     { k: 'capsule', x1: 0, y1: P.r - 0.02, x2: 0, y2: P.rod.top, r: P.rod.r },
@@ -339,13 +398,14 @@ export function hookShape(): Prim[] {
   ];
 }
 
-export function buttonBaseShape(): Prim[] {
-  return [{ k: 'rbox', x: 0, ...BUTTON.base }];
+export function buttonBaseShape(heavy = false): Prim[] {
+  return [{ k: 'rbox', x: 0, ...(heavy ? HEAVY : BUTTON).base }];
 }
 
-export function buttonCapShape(): Prim[] {
+export function buttonCapShape(heavy = false): Prim[] {
   // relative to the plunger body's own origin
-  return [{ k: 'rbox', x: 0, y: 0, hw: BUTTON.cap.hw, hh: BUTTON.cap.hh, r: BUTTON.cap.r }];
+  const C = (heavy ? HEAVY : BUTTON).cap;
+  return [{ k: 'rbox', x: 0, y: 0, hw: C.hw, hh: C.hh, r: C.r }];
 }
 
 export function seesawFrameShape(): Prim[] {
@@ -534,6 +594,41 @@ export function minecartShape(): Prim[] {
   ];
 }
 
+/** Which way a flap door opens unless it says: so its free end drops (clockwise when upright). */
+export function defaultSwing(rot: number): 1 | -1 {
+  return rotCos(rot) < -1e-9 ? 1 : -1;
+}
+
+/** The Flap Door's hinge pin (static). */
+export function flapdoorPinShape(): Prim[] {
+  return [{ k: 'circle', x: 0, y: 0, r: FLAPDOOR.pin }];
+}
+/** The panel in its own frame: from the hinge along +x, lenM long (its round tip at lenM). */
+export function flapdoorPanelShape(lenM: number): Prim[] {
+  return [{ k: 'capsule', x1: 0, y1: 0, x2: lenM - FLAPDOOR.hh, y2: 0, r: FLAPDOOR.hh }];
+}
+
+/** The winch: drum, rod and ceiling plate (all static; the belt pulley is drawn on the drum). */
+export function winchShape(): Prim[] {
+  const W = WINCH;
+  return [
+    { k: 'circle', x: 0, y: 0, r: W.drum },
+    { k: 'capsule', x1: 0, y1: W.rod.y1, x2: 0, y2: W.rod.y2, r: W.rod.r },
+    { k: 'rbox', x: 0, ...W.plate },
+  ];
+}
+
+/** A pail: floor and two walls (the handle is drawn, not solid, so things drop in past it). */
+export function pailShape(): Prim[] {
+  const P = PAIL;
+  const wx = P.inner + P.t / 2;
+  return [
+    { k: 'rbox', x: 0, y: P.t / 2, hw: P.inner + P.t, hh: P.t / 2, r: P.r },
+    { k: 'rbox', x: -wx, y: P.wall / 2, hw: P.t / 2, hh: P.wall / 2, r: P.r },
+    { k: 'rbox', x: wx, y: P.wall / 2, hw: P.t / 2, hh: P.wall / 2, r: P.r },
+  ];
+}
+
 // 45° steps from sqrt (correctly rounded everywhere).
 const H = Math.sqrt(0.5);
 const COS_SIN_45: [number, number][] = [[1, 0], [H, H], [0, 1], [-H, H], [-1, 0], [-H, -H], [0, -1], [H, -H]];
@@ -573,6 +668,7 @@ export function ropePoint(type: string): [number, number] {
     case 'weight': return [WEIGHT.eye.x, WEIGHT.eye.y];
     case 'crate': return [0, CRATE.hw];
     case 'balloon': return [0, BALLOON.knot.y - BALLOON.knot.r + 0.01];
+    case 'pail': return [0, PAIL.handle];
     default: return [0, 0];
   }
 }

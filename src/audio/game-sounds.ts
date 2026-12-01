@@ -5,7 +5,7 @@ import type { Hit, Sim } from '../sim/sim.ts';
 import { sound, type LoopHandle, type Sfx } from './sound.ts';
 import { STRIKE, barFreq, bellFreq } from '../sim/geometry.ts';
 
-const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout', 'bell', 'battery', 'magnet', 'socket', 'motor', 'vent', 'candle']);
+const METAL = new Set<PartDef['type']>(['hamster', 'gear', 'pulley', 'hook', 'fan', 'pin', 'spout', 'bell', 'battery', 'magnet', 'socket', 'motor', 'vent', 'candle', 'winch']);
 
 /** The sound a loose thing makes when it hits something. */
 function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
@@ -38,6 +38,8 @@ function voiceOf(d: PartDef): { sfx: Sfx; heavy: number } | null {
       return { sfx: 'crate', heavy: 0.4 };
     case 'minecart':
       return { sfx: 'metal', heavy: 0.6 };
+    case 'pail':
+      return { sfx: 'metal', heavy: 0.3 }; // a tin pail clanks
     default:
       return null;
   }
@@ -121,6 +123,12 @@ export class GameSounds {
     else if (text.startsWith('Boom!')) sound.play('boom', 1, { rate: 0.9 + Math.random() * 0.2 });
     else if (text.startsWith('Crumble')) sound.play('crumble', 0.9, { rate: 0.9 + Math.random() * 0.2 });
     else if (text.startsWith('Vent switched')) sound.play('button', 0.5, { rate: 0.8 });
+    else if (text.startsWith('The trapdoor') || text.startsWith('The drawbridge')) {
+      sound.play('pulley', 0.9, { rate: 0.75 }); // the hinge creaks…
+      sound.play('seesaw', 0.7, { rate: 0.8 }); // …and it swings down
+    } else if (text.startsWith('The winch is winding')) sound.play('pulley', 0.8, { rate: 1.1 });
+    else if (text.startsWith('The winch is all wound')) sound.play('button', 0.6, { rate: 0.7 });
+    else if (text.startsWith('The pail is full')) sound.play('bowl', 0.9, { rate: 0.8 });
   }
 
   /** Every frame while running: engines hum with their speed, pulleys creak when they move. */
@@ -182,6 +190,17 @@ export class GameSounds {
     if (burning && !this.fire) this.fire = sound.loop('fire-loop');
     this.fire?.setVolume(Math.min(1, burning * 0.45));
     const now = performance.now();
+    // A winch winding: its ratchet clicks every few centimetres of rope.
+    for (const rt of sim.parts.values()) {
+      if (rt.def.type !== 'winch') continue;
+      const w = rt.wound ?? 0, key = `winch|${rt.def.id}`;
+      const prev = this.pulleyLen.get(key) ?? w;
+      if (w - prev > 0.12) {
+        this.pulleyLen.set(key, w);
+        sound.play('tap', 0.5, { rate: 1.5 + Math.random() * 0.1 });
+      } else if (w < prev) this.pulleyLen.set(key, w);
+      else if (!this.pulleyLen.has(key)) this.pulleyLen.set(key, w);
+    }
     for (const p of sim.pulleyViews()) {
       const len = Math.hypot(p.ga[0] - p.a[0], p.ga[1] - p.a[1]);
       const prev = this.pulleyLen.get(p.pulley) ?? len;
