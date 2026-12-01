@@ -18,10 +18,23 @@
     <h2 class="ask">Who's building today?</h2>
     <div id="player-list" class="player-list"></div>
     <form id="new-player" class="new-player" hidden>
-      <label for="new-name">What's your name?</label>
-      <input id="new-name" maxlength="16" autocomplete="off" spellcheck="false">
-      <button type="submit" class="go">Let's go!</button>
-      <button type="button" id="new-cancel" class="pill">Cancel</button>
+      <h2 id="maker-title" class="maker-title">Make your builder!</h2>
+      <div class="maker">
+        <div class="maker-side">
+          <div id="maker-face" class="avatar big" aria-hidden="true"></div>
+          <button type="button" id="maker-dice" class="pill dice">🎲 Surprise me!</button>
+        </div>
+        <div class="maker-main">
+          <div id="maker-tabs" class="maker-tabs" role="tablist"></div>
+          <div id="maker-opts" class="maker-opts"></div>
+        </div>
+      </div>
+      <div class="maker-name">
+        <label for="new-name">What's your name?</label>
+        <input id="new-name" maxlength="16" autocomplete="off" spellcheck="false">
+        <button type="submit" id="new-go" class="go">Let's go!</button>
+        <button type="button" id="new-cancel" class="pill">Cancel</button>
+      </div>
     </form>
   </section>
 

@@ -11,7 +11,7 @@ import { PPM, STAGE_H, STAGE_W, View, artForPart, loadLevelArt, partBoundsPx, sy
 import { overlapping } from './sim/placement.ts';
 import { BENCH_LEVEL, LEVELS, SETS, prereqOf, assemble, solutionPlacements, lessonKey, quizKey, placedPart, placementRot, type LevelDef, type Placement } from './game/levels.ts';
 import * as progress from './game/progress.ts';
-import { SET_NAMES, buildTitleHamster, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
+import { SET_NAMES, buildTitleHamster, maker, renderLevels, renderPlayers, showNewPlayer, svgUrl } from './ui/screens.ts';
 import { plankArt } from './art/parts.ts';
 import { sound, type SoundMode } from './audio/sound.ts';
 import { GameSounds } from './audio/game-sounds.ts';
@@ -109,8 +109,20 @@ $('to-levels').onclick = () => go(BENCH ? '#/' : '#/levels');
 $('new-player').addEventListener('submit', (e) => {
   e.preventDefault();
   const name = ($('new-name') as HTMLInputElement).value;
-  if (!name.trim()) return;
-  progress.addPlayer(name);
+  if (!name.trim()) {
+    ($('new-name') as HTMLInputElement).focus();
+    $('new-name').classList.remove('nudge');
+    void $('new-name').offsetWidth;
+    $('new-name').classList.add('nudge');
+    return;
+  }
+  if (maker.editing) {
+    progress.updatePlayer(maker.editing, name, maker.avatar, maker.colour);
+    showNewPlayer(false);
+    renderPlayers(() => go('#/levels'));
+    return;
+  }
+  progress.addPlayer(name, maker.avatar, maker.colour);
   go('#/levels');
 });
 $('new-cancel').onclick = () => showNewPlayer(false);

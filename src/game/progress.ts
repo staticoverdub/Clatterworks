@@ -1,11 +1,14 @@
 // Players and their progress, saved on this device only (localStorage).
 
 import type { Placement } from './levels.ts';
+import { fixAvatar, type Avatar } from '../ui/avatar.ts';
 
 export interface Player {
   id: string;
   name: string;
   colour: string;
+  /** Their face (made in the avatar maker). Older saves get a random one. */
+  avatar?: Avatar;
   solved: Record<string, { parts: number; at: number }>;
   /** What they had built in each level, so they can come back to it. */
   layouts: Record<string, Placement[]>;
@@ -47,12 +50,27 @@ export function choose(id: string) {
   write();
 }
 
-export function addPlayer(name: string): Player {
+/** A player's avatar (filled in if missing). */
+export function avatarOf(p: Player): Avatar {
+  return (p.avatar = fixAvatar(p.avatar, p.id));
+}
+
+export function updatePlayer(id: string, name: string, avatar: Avatar, colour: string) {
+  const p = save.players.find((q) => q.id === id);
+  if (!p) return;
+  p.name = name.trim().slice(0, 16) || p.name;
+  p.avatar = avatar;
+  p.colour = colour;
+  write();
+}
+
+export function addPlayer(name: string, avatar?: Avatar, colour?: string): Player {
   const used = new Set(save.players.map((p) => p.colour));
   const p: Player = {
     id: `p${Date.now().toString(36)}`,
     name: name.trim().slice(0, 16) || 'Builder',
-    colour: COLOURS.find((c) => !used.has(c)) ?? COLOURS[save.players.length % COLOURS.length],
+    colour: colour ?? COLOURS.find((c) => !used.has(c)) ?? COLOURS[save.players.length % COLOURS.length],
+    avatar,
     solved: {},
     layouts: {},
   };
