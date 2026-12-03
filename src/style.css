@@ -305,6 +305,7 @@ body.running .tray { opacity: .5; }
 body.on-play .floating.corner { display: none; }
 .pill.full { display: inline-flex; align-items: center; justify-content: center; }
 .pill.full svg { display: block; }
+.pill.install { font-size: 17px; white-space: nowrap; }
 .pill[hidden] { display: none; }
 .title-hamster { cursor: pointer; }
 

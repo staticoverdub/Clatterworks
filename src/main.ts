@@ -2,6 +2,7 @@
 // The level (fixed parts + what the player placed) is the only source of truth; Go builds a
 // fresh deterministic physics world from it, Stop throws that world away.
 
+import { bindInstallButton } from './install.ts'; // first: catches Chrome's install offer early
 import { Application } from 'pixi.js';
 import Box2DFactory from 'box2d3-wasm/compat';
 import { CELL, TEST_BENCH, type Level, type PartDef } from './sim/level.ts';
@@ -956,6 +957,7 @@ const fsIcon = () => {
 };
 document.addEventListener('fullscreenchange', fsIcon);
 fsIcon();
+bindInstallButton($('install') as HTMLButtonElement);
 // A soft click for menu buttons (game buttons have their own sounds).
 const OWN_SOUND = new Set(['go', 'rotL', 'rotR', 'flip', 'remove', 'sound', 'sound-menu']);
 document.addEventListener('click', (e) => {
